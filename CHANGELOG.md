@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- 2026-12-14: Room database (schema v1, exported to `app/schemas/`) with tables `weight_entry`, `meal`, `meal_item`, `activity_preset` and `activity_entry`, and DAOs for daily totals, charts, preset auto-logging and backup. Records store the local calendar day (`epochDay`) as well as a timestamp, so days don't shift across time zones. (mt-lnx.1)
+- 2026-12-14: Settings stored as one JSON document via DataStore (`settings.json`): profile (sex, date of birth, height), goal (start and target weight, weekly rate, kcal floor), units (kg/lb/stone, cm/ft-in) and the chosen AI app. Unknown fields are ignored and missing ones take defaults, so old and new backups both load. (mt-lnx.2)
+- 2026-12-14: `MealTrackerApp` and `AppContainer` (manual dependency injection), with 15 unit tests covering the DAOs, settings and start-up wiring (Robolectric).
+
 ## [0.1.0] - 2026-12-14
 
 First installable release: a placeholder screen only. It confirms that downloading and installing from GitHub works on the phone.

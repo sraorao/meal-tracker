@@ -6,6 +6,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
+        android:name=".MealTrackerApp"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
