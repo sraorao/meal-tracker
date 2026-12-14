@@ -43,21 +43,47 @@ For **Claude**, then **ChatGPT**:
 
 ## Findings
 
-_To be filled in from the reports._
+### Run 1: 2026-12-14, Claude, Android 16 (SDK 36)
+
+Report from v0.1.4:
+
+```text
+Claude: version 1.261211.51; takes photos: yes, takes text: yes
+ChatGPT: not installed
+18:12:45  Photo from camera: 1536×2048, 752.1 KB
+18:13:05  Sent to Claude: photo yes, prompt in intent yes, prompt copied yes
+18:13:49  clipboard (on resume): empty or not readable
+18:13:49  clipboard (on window focus): 180 chars → JSON: 0 kcal
+18:14:53  clipboard (button): 180 chars → JSON: 0 kcal
+18:15:17  paste box: 180 chars → JSON: 0 kcal
+Seen in Claude: photo arrived; prompt NOT in the message box; had to paste the prompt.
+Share of the reply to Meal Tracker: not offered / not tried (to confirm).
+```
 
 | Question | Claude | ChatGPT |
 |---|---|---|
-| App version | | |
-| Accepts a shared photo (`setPackage`)? | | |
-| Request in `EXTRA_TEXT` appears in the message box? | | |
-| Clipboard readable on resume / on focus? | | |
-| Answer includes the JSON block? | | |
-| Share of the answer to Meal Tracker offered? | | |
-| Shared answer arrives intact (JSON included)? | | |
-| Scale reading read correctly? | | |
+| App version | 1.261211.51 | not installed |
+| Accepts a shared photo (`setPackage`)? | Yes | |
+| Request in `EXTRA_TEXT` appears in the message box? | **No**: dropped when a photo is shared | |
+| Clipboard readable on resume / on focus? | **Resume: no. Focus: yes** (Android 16) | |
+| Answer includes the JSON block? | A JSON object was found, but it gave 0 kcal (180 characters); cause to be checked | |
+| Share of the answer to Meal Tracker offered? | To confirm | |
+| Shared answer arrives intact (JSON included)? | Not tested | |
+| Scale reading read correctly? | Not known yet | |
 
-Android version:
+### What this settles
+
+- Sharing the photo straight to Claude with `setPackage` works.
+- Claude ignores `EXTRA_TEXT` alongside an image, so the request must go on the clipboard and
+  the user pastes it. Meal Tracker should say so at the moment of sending.
+- The clipboard can be read when the window regains focus, but not at `ON_RESUME`. E5 reads it on focus.
+
+### Open questions
+
+- Why the answer read as 0 kcal (needs the text of the answer).
+- Whether Claude's Share on a message offers Meal Tracker.
+- Whether ChatGPT is needed at all.
 
 ## Decisions for E5
 
-_To be filled in._
+_To be completed after the open questions._
