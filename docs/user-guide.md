@@ -1,0 +1,115 @@
+# Meal Tracker user guide
+
+Meal Tracker estimates the calories in your meals with the help of the Claude or ChatGPT app on
+your phone, works out how much you need each day, and tracks your weight towards a target.
+Everything is stored on the phone. The app has no internet access of its own.
+
+The figures are estimates for personal use, not medical advice.
+
+## First run
+
+Fill in your sex, date of birth, height, current weight, starting weight, target weight and how
+fast you want to lose (or gain) weight. Choose kg, lb or stone, and cm or feet and inches.
+These are used only to work out your daily calorie target.
+
+Moving from another phone? Tap **Moving from another phone? Restore a backup** instead
+(see [Backup and moving phones](#backup-and-moving-phones)).
+
+## The Today screen
+
+- **Calories today:** your target intake, what you've eaten, what's left, and how the target
+  is worked out.
+- **History and charts:** past days, weight and calorie trends.
+- **Meals**, **Activities** and **Weight** cards, each with a button to add more.
+- **Backup** and **Profile** at the top.
+
+## Logging a meal
+
+1. Today → **Add meal**.
+2. **Take photo** or **Choose photo**, and/or say (microphone) or type what it is. A description
+   alone is fine, e.g. "two slices of toast with butter and a mug of tea with milk".
+   - Weighing it? Put the plate or bowl on a kitchen scale so the display is in the photo, and
+     say what the empty bowl weighs ("the bowl weighs 160 g"). The AI is asked to read the
+     display and subtract the bowl.
+3. Choose **Claude** or **ChatGPT** and tap **Send**. The AI app opens with your photo. The request
+   is copied for you.
+4. In the AI app: long-press the message box, **Paste**, and send.
+5. When the answer arrives, tap the **copy button on its code block** (the box of text at the end).
+6. Switch back to Meal Tracker. The answer is read automatically. If not, tap **Read clipboard**,
+   or paste it into the box.
+7. Check the foods, grams and calories. Changing a food's grams recalculates its calories.
+   Add or remove foods, set the date, then **Save meal**.
+
+**Enter calories myself** skips the AI. Tap a meal on the Today screen (or on a day in History)
+to edit or delete it.
+
+The photo kept with a meal is a smaller copy with no location data. Only the photo and request
+you send go to Claude or ChatGPT, under that app's own terms.
+
+## Activities
+
+Today → **Log activity**. Say or type what you did, e.g. "forty minutes brisk walking",
+"cycled to work for half an hour" or "1.5 hours gardening". Check the match (or pick another
+from the list), adjust the minutes, or enter calories yourself (e.g. from a gym machine), then **Add**.
+
+**Default activities** are ones you do regularly, such as "Cycle to work, 25 min, Mon–Fri". Add them
+with one tap, or switch on **Log automatically on these days**. Automatic ones are added
+when you open the app, including any days you missed (up to a month). If you didn't do it one
+day, delete that day's entry: it won't come back.
+
+## Weight
+
+Today → **Log weight**. Say or type it: "72.4", "seventy-two point four kilos", "11 stone 6",
+"165 pounds". The app shows how it understood the number before you save.
+
+## History
+
+Today → **History and charts**. Choose 30 days, 90 days, 1 year or All.
+
+- **Weight:** dots are weigh-ins, the line is the 7-day average (it smooths out day-to-day
+  water changes), the dashed line is your target.
+- **Calories eaten:** bars against each day's target (dashed). Beyond a month, each bar is a
+  week: the average per day you logged meals.
+- Tap or drag on a chart to read a day's figures. Tap a day in the list to see its meals,
+  activities and weigh-ins, or to add a meal you forgot.
+
+## How the numbers are worked out
+
+- **Resting energy (BMR):** Mifflin–St Jeor equation, from sex, age, height and latest weight.
+- **Daily living:** BMR × 1.2 (a day without logged exercise).
+- **Activities:** (MET − 1) × weight in kg × hours. MET values come from the 2024 Adult
+  Compendium of Physical Activities; the 1 is subtracted because resting energy is already counted.
+- **Target intake:** requirement minus 7,700 kcal × your weekly rate ÷ 7 (e.g. 550 kcal a day
+  for 0.5 kg a week), never below your minimum (1,200 kcal unless you change it). Once you reach
+  your target weight, it switches to maintaining.
+- **Progress:** how far you are from your starting weight towards your target.
+
+## Backup and moving phones
+
+Today → **Backup** → **Back up now**, and choose a folder. Android won't let apps use the top of
+Downloads or of the phone's storage, so choose or create a folder inside one (e.g.
+Downloads/Backups). Meal Tracker creates `MealTracker-backup-<date>` there with your records,
+settings and meal photos.
+
+To move to a new phone, copy that folder across (USB cable, SD card or USB stick), install Meal
+Tracker, and on the first screen tap **Moving from another phone? Restore a backup**. Choose the
+folder (or the one containing it). Restoring replaces everything in Meal Tracker on that phone.
+
+Android's own cloud backup is switched off for this app, so keep a backup folder if you
+want to be able to recover your data. A backup put in a cloud folder (such as Google Drive) is
+uploaded there.
+
+## If something doesn't work
+
+| Problem | Try |
+|---|---|
+| The answer isn't picked up when I come back | Make sure you copied the answer (not the request); tap **Read clipboard**, or paste it into the box. |
+| "The clipboard still has the request" | You came back before copying the answer. Go back to the AI app and copy the code block. |
+| "The answer found no food" | The AI saw nothing to eat. Retake the photo or add a description. |
+| Claude or ChatGPT shows as "not installed" | Install it from the Play Store, or use the other one. |
+| The microphone doesn't understand me | Speech uses the phone's own recogniser; check the phone's language settings, or type instead. |
+| "Can't use this folder" when backing up | Choose or create a folder inside Downloads rather than Downloads itself. |
+| Installing an update says the app isn't compatible | Updates must be signed with the same key; see the README. Back up first. |
+
+The **AI link test** at the bottom of the Today screen checks the hand-over to Claude or ChatGPT
+step by step and produces a report, which is useful if something changes in those apps.

@@ -55,8 +55,8 @@ class ActivityLogger(
         log(preset.name, preset.met, preset.minutes, date, source, preset.id)
 
     /**
-     * Logs today's automatic default activities that haven't been logged yet.
-     * Safe to call repeatedly. Returns how many were added.
+     * Logs a day's automatic default activities that haven't been logged yet.
+     * Safe to call repeatedly. Returns how many were added. See [catchUp] for app start.
      */
     suspend fun autoLog(date: LocalDate): Int {
         var added = 0
@@ -64,6 +64,25 @@ class ActivityLogger(
             if (!p.runsOn(date) || activities.presetLoggedOn(p.id, date.toEpochDay())) continue
             if (logPreset(p, date, ActivitySource.PRESET_AUTO)) added++
         }
+        return added
+    }
+
+    /**
+     * Adds automatic default activities for every day since the app last did so (at most
+     * [maxDays], including today), once per day. Called when the app opens. Because each day is
+     * done only once, an automatic entry you delete (you didn't cycle that day) stays deleted.
+     */
+    suspend fun catchUp(today: LocalDate, maxDays: Long = 31): Int {
+        val checked = settings.current().autoLogCheckedThrough
+        if (checked != null && !checked.isBefore(today)) return 0
+        val from = maxOf(checked?.plusDays(1) ?: today, today.minusDays(maxDays - 1))
+        var added = 0
+        var d = from
+        while (!d.isAfter(today)) {
+            added += autoLog(d)
+            d = d.plusDays(1)
+        }
+        settings.update { it.copy(autoLogCheckedThrough = today) }
         return added
     }
 

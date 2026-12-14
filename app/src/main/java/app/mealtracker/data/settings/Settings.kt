@@ -20,6 +20,8 @@ data class Settings(
     val units: Units = Units(),
     val aiApp: AiApp = AiApp.CLAUDE,
     val onboardingComplete: Boolean = false,
+    /** Last day whose automatic default activities have been added (each day is done once). */
+    @Serializable(with = LocalDateIsoSerializer::class) val autoLogCheckedThrough: LocalDate? = null,
 )
 
 enum class Sex { FEMALE, MALE }

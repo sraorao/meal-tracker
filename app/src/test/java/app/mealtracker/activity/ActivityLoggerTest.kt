@@ -69,6 +69,37 @@ class ActivityLoggerTest {
         assertEquals(5.8 * 70 * 25 / 60, e.kcal, 1e-9)
     }
 
+    @Test fun catchUpFillsMissedDaysOnceAndRespectsDeletions() = runBlocking {
+        db.weightDao().insert(WeightEntry(epochDay = 1, timestamp = 1, weightKg = 70.0))
+        db.activityDao().insertPreset(ActivityPreset(name = "Cycle to work", met = 6.8, minutes = 25, daysMask = Weekdays.WEEKDAYS, autoLog = true))
+
+        // First run (e.g. after updating the app): today only.
+        val wednesday = monday.plusDays(2)
+        assertEquals(1, logger.catchUp(wednesday))
+        assertEquals(wednesday, settings.current().autoLogCheckedThrough)
+
+        // Deleting today's automatic entry sticks: opening the app again the same day adds nothing.
+        db.activityDao().deleteEntry(db.activityDao().allEntries().single())
+        assertEquals(0, logger.catchUp(wednesday))
+        assertTrue(db.activityDao().allEntries().isEmpty())
+
+        // Not opened Thu–Sun; opened the following Tuesday: Thu, Fri, Mon, Tue are filled in.
+        val nextTuesday = monday.plusDays(8)
+        assertEquals(4, logger.catchUp(nextTuesday))
+        assertEquals(
+            listOf(17, 18, 21, 22).map { LocalDate.of(2026, 12, it).toEpochDay() },
+            db.activityDao().allEntries().map { it.epochDay }.sorted(),
+        )
+    }
+
+    @Test fun catchUpIsCappedAfterLongAbsence() = runBlocking {
+        db.weightDao().insert(WeightEntry(epochDay = 1, timestamp = 1, weightKg = 70.0))
+        db.activityDao().insertPreset(ActivityPreset(name = "Stretch", met = 2.3, minutes = 10, daysMask = Weekdays.EVERY_DAY, autoLog = true))
+        settings.update { it.copy(autoLogCheckedThrough = monday.minusDays(100)) }
+        assertEquals(31, logger.catchUp(monday))
+        assertEquals(monday.minusDays(30).toEpochDay(), db.activityDao().allEntries().minOf { it.epochDay })
+    }
+
     @Test fun weekdayDescriptions() {
         assertEquals("Mon–Fri", Weekdays.describe(Weekdays.WEEKDAYS))
         assertEquals("Every day", Weekdays.describe(Weekdays.EVERY_DAY))

@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-14
+
+Missed automatic activities, and a user guide. Development release.
+
+### Added
+- 2026-12-14: Automatic default activities are filled in for days the app wasn't opened (up to 31 days back), when it is next opened. (mt-n23.5)
+- 2026-12-14: User guide, `docs/user-guide.md`, linked from the README: first run, meals, activities, weight, history, how the numbers are worked out, backup and moving phones, troubleshooting. (mt-c1m.2)
+- 2026-12-14: 121 unit tests.
+
+### Fixed
+- 2026-12-14: Deleting an automatic activity entry (e.g. on a day you didn't cycle) no longer brings it back the next time the app opens: each day's automatic activities are now added once.
+
 ## [0.1.7] - 2026-12-14
 
 History and charts. Development release.

@@ -42,8 +42,8 @@ class HomeViewModel(
     private val day = today.toEpochDay()
 
     init {
-        // Default activities set to log automatically on this weekday.
-        logger?.let { viewModelScope.launch { it.autoLog(today) } }
+        // Automatic default activities for today and any days since the app was last opened.
+        logger?.let { viewModelScope.launch { it.catchUp(today) } }
     }
 
     val state: StateFlow<HomeState?> = combine(
