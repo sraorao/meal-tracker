@@ -6,6 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -18,6 +21,8 @@ import androidx.lifecycle.createSavedStateHandle
 import app.mealtracker.ui.activity.ActivitiesScreen
 import app.mealtracker.ui.activity.ActivitiesViewModel
 import app.mealtracker.ui.aitest.AiTestScreen
+import app.mealtracker.ui.backup.BackupScreen
+import app.mealtracker.ui.backup.BackupViewModel
 import app.mealtracker.ui.aitest.AiTestViewModel
 import app.mealtracker.ui.meal.AddMealScreen
 import app.mealtracker.ui.meal.AddMealViewModel
@@ -46,6 +51,7 @@ class MainActivity : ComponentActivity() {
 @Serializable object WeightRoute
 @Serializable object ActivitiesRoute
 @Serializable object AiTestRoute
+@Serializable object BackupRoute
 @Serializable data class AddMealRoute(val mealId: Long = 0)
 
 @Composable
@@ -57,8 +63,14 @@ fun AppRoot(container: AppContainer) {
         val vm = viewModel(key = "onboarding") {
             ProfileViewModel(container.settings, container.database.weightDao(), isOnboarding = true)
         }
-        // When saved, settings change and this branch is left automatically.
-        ProfileScreen(vm, onDone = {})
+        // When saved (or a backup is restored), settings change and this branch is left automatically.
+        var restoring by rememberSaveable { mutableStateOf(false) }
+        if (restoring) {
+            val backupVm = viewModel(key = "onboardingRestore") { BackupViewModel(container.backup) }
+            BackupScreen(backupVm, onBack = { restoring = false }, restoreOnly = true)
+        } else {
+            ProfileScreen(vm, onDone = {}, onRestore = { restoring = true })
+        }
         return
     }
 
@@ -74,7 +86,7 @@ fun AppRoot(container: AppContainer) {
             }
             val state by vm.state.collectAsState()
             state?.let {
-                HomeScreen(it, onEditProfile = { nav.navigate(ProfileRoute) }, onLogWeight = { nav.navigate(WeightRoute) },
+                HomeScreen(it, onEditProfile = { nav.navigate(ProfileRoute) }, onBackup = { nav.navigate(BackupRoute) }, onLogWeight = { nav.navigate(WeightRoute) },
                     onActivities = { nav.navigate(ActivitiesRoute) },
                     onAddMeal = { nav.navigate(AddMealRoute()) },
                     onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
@@ -107,6 +119,10 @@ fun AppRoot(container: AppContainer) {
                 vm, container.aiSharer, container.replyInbox,
                 onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() },
             )
+        }
+        composable<BackupRoute> {
+            val vm = viewModel { BackupViewModel(container.backup) }
+            BackupScreen(vm, onBack = { nav.popBackStack() })
         }
         composable<AiTestRoute> {
             val vm = viewModel { AiTestViewModel() }

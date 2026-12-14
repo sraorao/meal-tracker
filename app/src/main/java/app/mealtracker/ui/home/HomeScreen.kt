@@ -43,6 +43,7 @@ private fun kcal(x: Double) = "%,d kcal".format(CalorieEngine.display(x))
 fun HomeScreen(
     state: HomeState,
     onEditProfile: () -> Unit,
+    onBackup: () -> Unit,
     onLogWeight: () -> Unit,
     onActivities: () -> Unit,
     onAddMeal: () -> Unit,
@@ -53,7 +54,10 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Today") },
-                actions = { TextButton(onClick = onEditProfile) { Text("Profile") } },
+                actions = {
+                    TextButton(onClick = onBackup) { Text("Backup") }
+                    TextButton(onClick = onEditProfile) { Text("Profile") }
+                },
             )
         },
     ) { padding ->
@@ -223,7 +227,7 @@ private fun HomePreview() {
                 plan = CalorieEngine.dailyPlan(profile, goal, 86.0, 154.0, today),
                 progress = CalorieEngine.progress(goal, 86.0),
             ),
-            onEditProfile = {}, onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onAiTest = {},
+            onEditProfile = {}, onBackup = {}, onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onAiTest = {},
         )
     }
 }

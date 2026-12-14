@@ -20,6 +20,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -58,7 +59,12 @@ import java.time.format.DateTimeFormatter
 /** First-run setup and the editable profile share this screen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(vm: ProfileViewModel, onDone: () -> Unit, onBack: (() -> Unit)? = null) {
+fun ProfileScreen(
+    vm: ProfileViewModel,
+    onDone: () -> Unit,
+    onBack: (() -> Unit)? = null,
+    onRestore: (() -> Unit)? = null,
+) {
     LaunchedEffect(vm.saved) { if (vm.saved) onDone() }
     val form = vm.form
     Scaffold(
@@ -76,6 +82,7 @@ fun ProfileScreen(vm: ProfileViewModel, onDone: () -> Unit, onBack: (() -> Unit)
             onChange = vm::edit,
             onSave = vm::save,
             modifier = Modifier.padding(padding),
+            onRestore = onRestore,
         )
     }
 }
@@ -87,6 +94,7 @@ fun ProfileFormContent(
     onChange: ((ProfileForm) -> ProfileForm) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
+    onRestore: (() -> Unit)? = null,
 ) {
     val weightUnit = form.units.weight
     Column(
@@ -103,6 +111,9 @@ fun ProfileFormContent(
                     "They stay on this phone.",
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (onRestore != null) {
+                OutlinedButton(onClick = onRestore) { Text("Moving from another phone? Restore a backup") }
+            }
         }
 
         Section("Units")

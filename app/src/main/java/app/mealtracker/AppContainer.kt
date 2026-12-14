@@ -6,6 +6,7 @@ import app.mealtracker.activity.ActivityLogger
 import app.mealtracker.activity.ActivityTextParser
 import app.mealtracker.ai.AiSharer
 import app.mealtracker.ai.ReplyInbox
+import app.mealtracker.backup.BackupManager
 import app.mealtracker.data.db.MealTrackerDatabase
 import app.mealtracker.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -40,4 +41,7 @@ class AppContainer(context: Context) {
 
     /** AI replies shared back into the app. */
     val replyInbox = ReplyInbox()
+
+    /** Single-folder backup and restore. */
+    val backup: BackupManager by lazy { BackupManager(database, settings, photoDir) }
 }

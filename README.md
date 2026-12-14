@@ -7,7 +7,7 @@ A personal, local-first Android app for estimating meal calories from photos (in
 
 See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap. Progress is tracked with [Beads](https://github.com/steveyegge/beads): run `bd ready` to see what to work on next.
 
-Status: development releases (0.1.x). v0.1.5 has first-run setup, the calorie target and its breakdown, meal logging via Claude or ChatGPT (photo and/or spoken or typed description) or by hand, weight logging, and activity logging (by text or speech, plus default activities). Backup and restore, history and charts are still to come.
+Status: development releases (0.1.x). v0.1.6 has first-run setup, the calorie target and its breakdown, meal logging via Claude or ChatGPT (photo and/or spoken or typed description) or by hand, weight logging, activity logging (by text or speech, plus default activities), and single-folder backup and restore. History and charts are still to come.
 
 ## Installing on your phone
 
@@ -15,6 +15,14 @@ Status: development releases (0.1.x). v0.1.5 has first-run setup, the calorie ta
 2. Download `MealTracker-vX.Y.Z.apk` from the latest release.
 3. Open the downloaded file. The first time, Android asks you to allow your browser to *install unknown apps*: allow it, then go back and tap **Install**.
 4. To update, install a newer release over the old one. Your data is kept.
+
+## Moving to a new phone
+
+1. On the old phone: Today → **Backup** → **Back up now**, and choose a folder (inside Downloads, for example). Meal Tracker creates `MealTracker-backup-YYYY-MM-DD` there, with `manifest.json`, `data.json`, `settings.json` and `photos/`.
+2. Copy that folder to the new phone (USB cable to a computer, SD card or USB stick).
+3. On the new phone, install Meal Tracker. On the first screen, tap **Moving from another phone? Restore a backup** and choose the copied folder (or the folder containing it).
+
+Restoring replaces everything in Meal Tracker on that phone. If you put the backup in a cloud folder such as Google Drive, it is uploaded there.
 
 ## Building
 

@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-14
+
+Backup and restore. Development release.
+
+### Added
+- 2026-12-14: Back up (Today → Backup): saves all meals with their photos, weights, activities, default activities and settings into a new folder `MealTracker-backup-YYYY-MM-DD` (then `-2`, `-3` the same day) inside a folder you choose: `manifest.json` (written last; app and schema version, time, counts), `data.json`, `settings.json` and `photos/`. Readable JSON rather than a copy of the database file. (mt-az7.1)
+- 2026-12-14: Restore: choose the backup folder or the folder holding it (the newest backup is used); see when it was made, by which version, and what it contains; confirm to replace everything. Backups from a newer app version are refused with an explanation. The data is replaced in one database transaction and photos are staged first, so a damaged backup leaves the phone unchanged. Only photos referenced by meals, with plain file names, are copied in. (mt-az7.2)
+- 2026-12-14: Restore is offered on the first-run screen, for setting up a new phone.
+- 2026-12-14: Round-trip tests: export from one "phone", restore onto another with leftover data, and compare every table, the settings and the photos; same-day naming; wrong, newer or unreadable backups; a broken backup changes nothing. 113 unit tests. (mt-az7.3)
+- 2026-12-14: README section on moving to a new phone.
+
 ## [0.1.5] - 2026-12-14
 
 Meal logging. Development release.
