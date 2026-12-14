@@ -2,11 +2,17 @@ package app.mealtracker.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -14,15 +20,22 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.mealtracker.data.db.WeightEntry
-import app.mealtracker.data.settings.Settings
+import app.mealtracker.data.settings.WeightUnit
+import app.mealtracker.domain.CalorieEngine
+import app.mealtracker.domain.DailyPlan
+import app.mealtracker.domain.GoalMode
 import app.mealtracker.domain.UnitConversions
+import kotlin.math.abs
+import kotlin.math.ceil
 
-/** Placeholder home screen until the Today dashboard (E7) is built. */
+private fun kcal(x: Double) = "%,d kcal".format(CalorieEngine.display(x))
+
+/** Today screen. Meal and activity sections arrive with E5/E6; the full dashboard with E7. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(settings: Settings, latestWeight: WeightEntry?, onEditProfile: () -> Unit) {
+fun HomeScreen(state: HomeState, onEditProfile: () -> Unit, onLogWeight: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -32,38 +45,111 @@ fun HomeScreen(settings: Settings, latestWeight: WeightEntry?, onEditProfile: ()
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(20.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            val u = settings.units
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Your goal", style = MaterialTheme.typography.titleMedium)
-                    latestWeight?.let { Text("Current: ${UnitConversions.formatWeight(it.weightKg, u.weight)}") }
-                    settings.goal.targetWeightKg?.let { Text("Target: ${UnitConversions.formatWeight(it, u.weight)}") }
-                    settings.goal.startWeightKg?.let { Text("Started at: ${UnitConversions.formatWeight(it, u.weight)}") }
-                    Text("Meal analysis: ${settings.aiApp.label}")
-                }
-            }
+            state.plan?.let { CaloriesCard(it, state.eatenKcal, state.settings.goal.rateKgPerWeek, state.settings.units.weight) }
+            WeightCard(state, onLogWeight)
             Text(
-                "Meals, activities and the calorie dashboard are coming in later versions.",
-                style = MaterialTheme.typography.bodyMedium,
+                "Meal logging, activities and the full dashboard are coming in later versions.",
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun CaloriesCard(plan: DailyPlan, eaten: Double, rate: Double, unit: WeightUnit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Calories today", style = MaterialTheme.typography.titleMedium)
+            Text(kcal(plan.intakeTarget), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            Text("target intake", style = MaterialTheme.typography.bodySmall)
+            LinearProgressIndicator(
+                progress = { (eaten / plan.intakeTarget).toFloat().coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(8.dp).padding(top = 4.dp),
+            )
+            Text("Eaten ${kcal(eaten)}  ·  Remaining ${kcal(plan.intakeTarget - eaten)}", style = MaterialTheme.typography.bodyMedium)
+
+            Text("How it's worked out", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+            Line("Resting energy (BMR)", kcal(plan.bmr))
+            Line("Daily living (BMR × ${CalorieEngine.SEDENTARY_FACTOR})", kcal(plan.baseline))
+            Line("Activities today", "+ " + kcal(plan.activityKcal))
+            Line("Requirement", kcal(plan.requirement))
+            val rateText = UnitConversions.formatWeight(rate, if (unit == WeightUnit.KG) WeightUnit.KG else WeightUnit.LB)
+            when (plan.mode) {
+                GoalMode.LOSE -> Line("To lose $rateText a week", "− " + kcal(abs(plan.adjustment)))
+                GoalMode.GAIN -> Line("To gain $rateText a week", "+ " + kcal(plan.adjustment))
+                GoalMode.MAINTAIN -> Line("Maintaining", "± 0 kcal")
+            }
+            if (plan.floorApplied) {
+                Text(
+                    "Raised to your minimum daily intake. At this rate the planned deficit would be too large.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Line(label: String, value: String) {
+    Row(Modifier.fillMaxWidth()) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+        Text(value, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun WeightCard(state: HomeState, onLogWeight: () -> Unit) {
+    val unit = state.settings.units.weight
+    val goal = state.settings.goal
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Weight", style = MaterialTheme.typography.titleMedium)
+            state.latestWeight?.let {
+                Text(UnitConversions.formatWeight(it.weightKg, unit), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            }
+            state.progress?.let { p ->
+                LinearProgressIndicator(
+                    progress = { p.fraction.toFloat() },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).padding(top = 4.dp),
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    Text("Start ${UnitConversions.formatWeight(goal.startWeightKg!!, unit)}", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    Text("Target ${UnitConversions.formatWeight(goal.targetWeightKg!!, unit)}", style = MaterialTheme.typography.bodySmall)
+                }
+                Text(
+                    if (p.reached) "Target reached. Eating to maintain."
+                    else "${UnitConversions.formatWeight(p.remainingKg, unit)} to go" +
+                        (p.weeksToGo?.let { ", about ${ceil(it).toInt()} weeks at your planned rate" } ?: ""),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Button(onClick = onLogWeight, modifier = Modifier.padding(top = 4.dp)) { Text("Log weight") }
+        }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, heightDp = 900)
 @Composable
 private fun HomePreview() {
+    val goal = app.mealtracker.data.settings.Goal(startWeightKg = 90.0, targetWeightKg = 80.0, rateKgPerWeek = 0.5)
+    val profile = app.mealtracker.data.settings.Profile(
+        app.mealtracker.data.settings.Sex.MALE, java.time.LocalDate.of(1985, 3, 2), 180.0,
+    )
+    val today = java.time.LocalDate.of(2026, 12, 14)
     app.mealtracker.ui.theme.MealTrackerTheme {
         HomeScreen(
-            settings = Settings(
-                goal = app.mealtracker.data.settings.Goal(startWeightKg = 82.0, targetWeightKg = 72.0),
-                onboardingComplete = true,
+            HomeState(
+                settings = app.mealtracker.data.settings.Settings(profile = profile, goal = goal, onboardingComplete = true),
+                latestWeight = app.mealtracker.data.db.WeightEntry(epochDay = 0, timestamp = 0, weightKg = 86.0),
+                eatenKcal = 640.0,
+                plan = CalorieEngine.dailyPlan(profile, goal, 86.0, 154.0, today),
+                progress = CalorieEngine.progress(goal, 86.0),
             ),
-            latestWeight = WeightEntry(epochDay = 0, timestamp = 0, weightKg = 80.4),
-            onEditProfile = {},
+            onEditProfile = {}, onLogWeight = {},
         )
     }
 }

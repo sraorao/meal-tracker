@@ -5,10 +5,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Speech input for meals, activities and weight. Requested only when the microphone is tapped. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!-- Lets the app see whether the Claude / ChatGPT apps are installed (Android 11+ package visibility). -->
     <queries>
         <package android:name="com.anthropic.claude" />
         <package android:name="com.openai.chatgpt" />
+        <!-- Speech recognition services (Android 11+ package visibility). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
     </queries>
 
     <application

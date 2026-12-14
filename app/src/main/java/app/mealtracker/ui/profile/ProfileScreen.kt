@@ -49,6 +49,7 @@ import app.mealtracker.data.settings.HeightUnit
 import app.mealtracker.data.settings.Sex
 import app.mealtracker.data.settings.WeightUnit
 import app.mealtracker.domain.UnitConversions
+import app.mealtracker.ui.common.DateField
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -131,6 +132,9 @@ fun ProfileFormContent(
             value = form.birthDate,
             onPick = { d -> onChange { it.copy(birthDate = d) } },
             error = errors[Field.BIRTH_DATE],
+            initial = LocalDate.now().minusYears(40),
+            yearsBack = 110,
+            tag = "birthDate",
         )
         TwoPartField(
             tag = "height",
@@ -296,47 +300,6 @@ private fun TwoPartField(
             }
         }
         if (error != null) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateField(label: String, value: LocalDate?, onPick: (LocalDate) -> Unit, error: String?) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    Box {
-        OutlinedTextField(
-            value = value?.format(DATE_FORMAT) ?: "",
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            placeholder = { Text("Tap to choose") },
-            isError = error != null,
-            supportingText = error?.let { { Text(it) } },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        // The read-only field swallows taps, so cover it with a clickable layer.
-        Box(Modifier.matchParentSize().clickable { open = true }.testTag("birthDate"))
-    }
-    if (open) {
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = (value ?: LocalDate.now().minusYears(40))
-                .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            yearRange = (LocalDate.now().year - 110)..LocalDate.now().year,
-        )
-        DatePickerDialog(
-            onDismissRequest = { open = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let {
-                        onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
-                    }
-                    open = false
-                }) { Text("OK") }
-            },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("Cancel") } },
-        ) { DatePicker(state = state) }
     }
 }
 

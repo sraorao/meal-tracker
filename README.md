@@ -7,7 +7,7 @@ A personal, local-first Android app for estimating meal calories from photos (in
 
 See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap. Progress is tracked with [Beads](https://github.com/steveyegge/beads): run `bd ready` to see what to work on next.
 
-Status: development releases (0.1.x). v0.1.1 has first-run setup and the profile screen; meals, activities and the dashboard are still to come.
+Status: development releases (0.1.x). v0.1.2 has first-run setup, the calorie target and its breakdown, and weight logging by text or speech; meals and activities are still to come.
 
 ## Installing on your phone
 

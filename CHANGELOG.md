@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-14
+
+Calorie maths, weight logging, and speech input. Development release.
+
+### Added
+- 2026-12-14: Calorie engine: Mifflin–St Jeor BMR; requirement = BMR × 1.2 + net activity kcal ((MET − 1) × kg × hours); intake target = requirement ∓ rate × 7700 / 7, never below the minimum. Loss or gain is decided from the start weight, so overshooting a loss target switches to maintenance (within 0.5 kg counts as reached). Weight progress fraction, kg to go and weeks to go. (mt-6zz.1)
+- 2026-12-14: Today screen shows the intake target, eaten and remaining calories with a bar, a line-by-line breakdown, and a weight card with a progress bar from start to target and a Log weight button.
+- 2026-12-14: Weight screen: type or say a weight, see how it was understood (e.g. "= 11 st 6 lb (72.6 kg)"), pick the date, save; history with change from the previous entry; tap to edit, or delete. (mt-ibu.3)
+- 2026-12-14: Weight parser for typed and spoken weights in kg, lb or stone and pounds, including number words ("seventy two point four kilos", "eleven stone six", "a hundred and sixty five and a half pounds"), comma decimals, and numbers within sentences. Implausible values (outside 30–300 kg) are rejected. (mt-ibu.2)
+- 2026-12-14: Speech input: a microphone button on text fields. It uses the phone's on-device recogniser when available, and otherwise asks the standard recogniser to work offline. The microphone permission is requested the first time it is tapped. (mt-ibu.1)
+- 2026-12-14: 50 unit tests (calorie engine, parsers, weight and Today view models).
+
 ## [0.1.1] - 2026-12-14
 
 First-run setup and profile screen. Development release: versions stay at 0.1.x until the app is ready for alpha testing.
