@@ -117,6 +117,10 @@ interface ActivityDao {
     @Query("DELETE FROM activity_entry") suspend fun clearEntries()
 
     // Band workouts (Health Connect)
+    @Query("SELECT * FROM activity_entry WHERE externalId = :id LIMIT 1")
+    suspend fun byExternalId(id: String): ActivityEntry?
+    @Query("SELECT * FROM activity_entry WHERE epochDay = :day ORDER BY timestamp")
+    suspend fun observeDayOnce(day: Long): List<ActivityEntry>
     @Query("SELECT externalId FROM activity_entry WHERE externalId IS NOT NULL")
     suspend fun importedIds(): List<String>
     @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE) suspend fun dismiss(d: DismissedWorkout)

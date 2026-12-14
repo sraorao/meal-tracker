@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
 enum class MealSource { CLAUDE, CHATGPT, MANUAL }
 
 /** How an activity entry was created. */
-enum class ActivitySource { MANUAL, PRESET_TAP, PRESET_AUTO, HEALTH_CONNECT }
+enum class ActivitySource { MANUAL, PRESET_TAP, PRESET_AUTO, HEALTH_CONNECT, STEPS }
 
 @Serializable
 @Entity(tableName = "weight_entry", indices = [Index("epochDay")])
@@ -124,7 +124,7 @@ data class ActivityEntry(
     val kcal: Double,
     val presetId: Long? = null,
     val source: ActivitySource = ActivitySource.MANUAL,
-    /** Health Connect record id, for workouts imported from a fitness band. */
+    /** Health Connect record id for a band workout, or "steps:YYYY-MM-DD" for a day's steps. */
     val externalId: String? = null,
 )
 

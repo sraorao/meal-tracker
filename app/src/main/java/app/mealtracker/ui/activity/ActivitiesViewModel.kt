@@ -105,7 +105,13 @@ class ActivitiesViewModel(
         }
     }
 
-    fun deleteEntry(e: ActivityEntry) = viewModelScope.launch { dao.deleteEntry(e) }
+    fun deleteEntry(e: ActivityEntry) = viewModelScope.launch {
+        dao.deleteEntry(e)
+        // A day's steps would otherwise be added again at the next sync.
+        if (e.source == ActivitySource.STEPS && e.externalId != null) {
+            dao.dismiss(app.mealtracker.data.db.DismissedWorkout(e.externalId, System.currentTimeMillis()))
+        }
+    }
 
     fun addPresetNow(p: ActivityPreset) = viewModelScope.launch {
         logger.logPreset(p, today(), ActivitySource.PRESET_TAP)

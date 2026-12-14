@@ -201,7 +201,11 @@ private fun EntryRow(e: ActivityEntry, onDelete: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(e.description, style = MaterialTheme.typography.bodyLarge)
             Text(
-                "${e.minutes} min · " + kcal(e.kcal) + if (e.source == ActivitySource.PRESET_AUTO) " · automatic" else "",
+                "${e.minutes} min · " + kcal(e.kcal) + when (e.source) {
+                    ActivitySource.PRESET_AUTO -> " · automatic"
+                    ActivitySource.STEPS -> " · from band, updates through the day"
+                    else -> ""
+                },
                 style = MaterialTheme.typography.bodySmall,
             )
         }

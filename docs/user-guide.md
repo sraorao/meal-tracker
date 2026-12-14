@@ -73,8 +73,16 @@ Health Connect), Meal Tracker can offer the workouts you record on the band.
 4. If you've already logged something by hand that day, it's shown in red so you don't count
    the same walk twice.
 
-Steps are shown for information only: everyday moving about is already in your baseline
-allowance, so steps aren't added to it. **Check band data** lists what Meal Tracker can see in
+**Steps** count too. Your baseline allowance already covers everyday moving about, so only
+steps above a daily level (5,000 to start with) are added, as walking: about 30 kcal per
+1,000 steps for a 70 kg person, scaled to your weight. Each day gets one entry, "Steps: 8,784
+(3,784 above 5,000)", which updates through the day whenever you open the app; the last 7 days
+are kept up to date. Steps during band workouts you've added aren't counted again. Change the
+level, or switch step counting off, under **From your band**. Deleting a day's steps entry
+stops that day being counted.
+
+If you count steps, don't also keep a default activity for your everyday walking, or it's
+counted twice. **Check band data** lists what Meal Tracker can see in
 Health Connect day by day, with a report you can copy.
 
 ## Weight

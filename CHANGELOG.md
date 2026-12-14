@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-14
+
+Band steps count as activity. Development release.
+
+### Added
+- 2026-12-14: Steps from the band (via Health Connect) above a daily level, 5,000 by default, are counted as walking: (3.5 − 1) MET × weight × steps ÷ 100 minutes. One entry per day ("Steps: 8,784 (3,784 above 5,000)"), updated whenever the app is opened; the last 7 days are kept up to date. (mt-0vz)
+- 2026-12-14: **Count steps as activity** switch and **Change daily level** under From your band.
+- 2026-12-14: 136 unit tests.
+
+### Changed
+- 2026-12-14: Steps taken during band workouts you've added aren't counted again; deleting a day's steps entry stops that day being counted.
+
 ## [0.1.9] - 2026-12-14
 
 Workouts from a fitness band, through Health Connect. Development release.

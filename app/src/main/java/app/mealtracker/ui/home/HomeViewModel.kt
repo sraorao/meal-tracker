@@ -38,12 +38,17 @@ class HomeViewModel(
     activities: ActivityDao,
     logger: ActivityLogger? = null,
     today: LocalDate = LocalDate.now(),
+    /** Counts the band's steps for recent days (Health Connect). */
+    stepSync: (suspend (LocalDate) -> Unit)? = null,
 ) : ViewModel() {
     private val day = today.toEpochDay()
 
     init {
         // Automatic default activities for today and any days since the app was last opened.
-        logger?.let { viewModelScope.launch { it.catchUp(today) } }
+        viewModelScope.launch {
+            logger?.catchUp(today)
+            stepSync?.let { sync -> runCatching { sync(today) } }
+        }
     }
 
     val state: StateFlow<HomeState?> = combine(

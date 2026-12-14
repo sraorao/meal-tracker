@@ -22,6 +22,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -73,12 +84,8 @@ fun BandCard(vm: BandViewModel, onCheck: () -> Unit) {
                     TextButton(onClick = vm::refresh) { Text("Try again") }
                 }
                 BandStatus.READY -> {
-                    vm.stepsToday?.let {
-                        Text(
-                            "Steps today: %,d (for information: everyday moving about is already in your allowance)".format(it),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
+                    StepsSection(vm)
+                    HorizontalDivider()
                     if (vm.suggestions.isEmpty()) {
                         Text("No new workouts in the last ${BandViewModel.DAYS} days.", style = MaterialTheme.typography.bodySmall)
                     }
@@ -87,6 +94,58 @@ fun BandCard(vm: BandViewModel, onCheck: () -> Unit) {
             }
             TextButton(onClick = onCheck) { Text("Check band data") }
         }
+    }
+}
+
+@Composable
+private fun StepsSection(vm: BandViewModel) {
+    var editing by rememberSaveable { mutableStateOf(false) }
+    val level = vm.stepSettings.dailyLevel
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Count steps as activity", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Switch(checked = vm.stepSettings.count, onCheckedChange = { vm.setSteps(count = it) }, modifier = Modifier.testTag("countSteps"))
+    }
+    val steps = vm.stepsToday
+    if (vm.stepSettings.count) {
+        val todayCount = vm.stepDays.firstOrNull()
+        Text(
+            when {
+                steps == null -> "No steps from the band yet today."
+                todayCount == null || todayCount.counted == 0L ->
+                    "Today: %,d steps. Only steps above %,d count; your allowance already covers everyday moving about.".format(steps, level)
+                else -> "Today: %,d steps, %,d above %,d: %s added.".format(steps, todayCount.counted, level, kcal(todayCount.kcal))
+            },
+            style = MaterialTheme.typography.bodySmall,
+        )
+        TextButton(onClick = { editing = true }) { Text("Change daily level (%,d)".format(level)) }
+    } else {
+        steps?.let { Text("Steps today: %,d (not counted).".format(it), style = MaterialTheme.typography.bodySmall) }
+    }
+    if (editing) {
+        var text by rememberSaveable { mutableStateOf(level.toString()) }
+        AlertDialog(
+            onDismissRequest = { editing = false },
+            title = { Text("Daily step level") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Steps up to this level each day are already covered by your baseline allowance. " +
+                            "Lower it to count more of your steps, raise it if your band overcounts (e.g. from arm movement).",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    OutlinedTextField(
+                        value = text, onValueChange = { text = it.filter(Char::isDigit).take(5) },
+                        label = { Text("Steps a day") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { text.toIntOrNull()?.let { vm.setSteps(dailyLevel = it) }; editing = false }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancel") } },
+        )
     }
 }
 

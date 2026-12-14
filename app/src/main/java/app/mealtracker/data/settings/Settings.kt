@@ -22,6 +22,15 @@ data class Settings(
     val onboardingComplete: Boolean = false,
     /** Last day whose automatic default activities have been added (each day is done once). */
     @Serializable(with = LocalDateIsoSerializer::class) val autoLogCheckedThrough: LocalDate? = null,
+    val steps: StepSettings = StepSettings(),
+)
+
+/** Counting band steps (from Health Connect) as activity. */
+@Serializable
+data class StepSettings(
+    val count: Boolean = true,
+    /** Steps a day already covered by the baseline allowance; only steps above this count. */
+    val dailyLevel: Int = 5000,
 )
 
 enum class Sex { FEMALE, MALE }

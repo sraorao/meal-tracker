@@ -93,6 +93,7 @@ fun AppRoot(container: AppContainer) {
                     container.settings, container.database.weightDao(),
                     container.database.mealDao(), container.database.activityDao(),
                     container.activityLogger,
+                    stepSync = { container.stepSync.sync(it) },
                 )
             }
             val state by vm.state.collectAsState()
@@ -114,7 +115,10 @@ fun AppRoot(container: AppContainer) {
                 )
             }
             val band = viewModel {
-                BandViewModel(container.health, container.activityCatalog, container.activityLogger, container.database.activityDao())
+                BandViewModel(
+                    container.health, container.activityCatalog, container.activityLogger, container.database.activityDao(),
+                    container.stepSync, container.settings,
+                )
             }
             ActivitiesScreen(vm, onBack = { nav.popBackStack() }, bandCard = {
                 BandCard(band, onCheck = { nav.navigate(BandCheckRoute) })

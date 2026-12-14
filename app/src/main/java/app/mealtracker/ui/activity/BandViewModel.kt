@@ -17,8 +17,10 @@ import app.mealtracker.health.BandWorkout
 import app.mealtracker.health.DayCheck
 import app.mealtracker.health.HealthAvailability
 import app.mealtracker.health.HealthSource
+import app.mealtracker.health.StepSync
 import app.mealtracker.health.WorkoutMatcher
-import kotlinx.coroutines.flow.first
+import app.mealtracker.data.settings.SettingsRepository
+import app.mealtracker.data.settings.StepSettings
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
@@ -48,6 +50,8 @@ class BandViewModel(
     private val catalog: ActivityCatalog,
     private val logger: ActivityLogger,
     private val dao: ActivityDao,
+    private val stepSync: StepSync? = null,
+    private val settings: SettingsRepository? = null,
     private val today: () -> LocalDate = { LocalDate.now() },
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModel() {
@@ -56,6 +60,9 @@ class BandViewModel(
     var availability by mutableStateOf(HealthAvailability.AVAILABLE); private set
     var suggestions by mutableStateOf<List<WorkoutSuggestion>>(emptyList()); private set
     var stepsToday by mutableStateOf<Long?>(null); private set
+    /** What step counting added for recent days, newest first. */
+    var stepDays by mutableStateOf<List<StepSync.DaySteps>>(emptyList()); private set
+    var stepSettings by mutableStateOf(StepSettings()); private set
     var error by mutableStateOf<String?>(null); private set
     var check by mutableStateOf<List<DayCheck>?>(null); private set
     var grantedCount by mutableStateOf(0); private set
@@ -91,11 +98,13 @@ class BandViewModel(
                             ourKcal = if (activity != null && weight != null)
                                 CalorieEngine.activityKcal(activity.met, weight, w.minutes.toDouble()) else null,
                             bandKcal = w.activeKcal?.takeIf { it > 0 },
-                            sameDay = dao.observeDay(date.toEpochDay()).first()
-                                .filter { it.source != ActivitySource.HEALTH_CONNECT },
+                            sameDay = dao.observeDayOnce(date.toEpochDay())
+                                .filter { it.source != ActivitySource.HEALTH_CONNECT && it.source != ActivitySource.STEPS },
                         )
                     }
                 stepsToday = source.steps(day.atStartOfDay(zone).toInstant(), to)
+                settings?.let { stepSettings = it.current().steps }
+                stepSync?.let { stepDays = it.sync(day) }
                 error = null
                 status = BandStatus.READY
             } catch (e: Exception) {
@@ -132,6 +141,15 @@ class BandViewModel(
     }
 
     fun onPermissionsResult() = refresh()
+
+    /** Turns step counting on or off, or changes the daily level; recent days are recounted. */
+    fun setSteps(count: Boolean = stepSettings.count, dailyLevel: Int = stepSettings.dailyLevel) {
+        val repo = settings ?: return
+        viewModelScope.launch {
+            stepSettings = repo.update { it.copy(steps = StepSettings(count, dailyLevel.coerceIn(0, 30_000))) }.steps
+            refresh()
+        }
+    }
 
     /** For the band-data check screen: what Health Connect holds for the last 7 days. */
     fun runCheck() {
