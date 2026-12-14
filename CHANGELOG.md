@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-14
+
+History and charts. Development release.
+
+### Added
+- 2026-12-14: History screen (Today → History and charts) with 30 days / 90 days / 1 year / All. (mt-xey.2)
+  - Weight chart: weigh-ins as dots, their 7-day average as a line (broken where there's no weigh-in in the window), and the target weight as a labelled dashed line.
+  - Calories chart: eaten per day against that day's target (dashed); for ranges longer than a month, one bar per week showing the average per logged day.
+  - Tap or drag on either chart to read a day's (or week's) values above it.
+  - Day list, newest first: eaten against target, weigh-in and activity calories. Tap a day to see its meals (tap one to edit), activities and weigh-ins, or to add a forgotten meal for that day.
+- 2026-12-14: Past days' targets are worked out from that day's weight (the latest weigh-in on or before it) and activities, with the current profile and goal.
+- 2026-12-14: Chart colours come from a palette checked for colour-blind separation and contrast in light and dark mode; charts carry a spoken description for screen readers.
+- 2026-12-14: 119 unit tests.
+
 ## [0.1.6] - 2026-12-14
 
 Backup and restore. Development release.

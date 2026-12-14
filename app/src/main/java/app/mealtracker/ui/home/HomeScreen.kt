@@ -15,6 +15,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,6 +50,7 @@ fun HomeScreen(
     onAddMeal: () -> Unit,
     onOpenMeal: (Long) -> Unit,
     onAiTest: () -> Unit,
+    onHistory: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -66,6 +68,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             state.plan?.let { CaloriesCard(it, state.eatenKcal, state.settings.goal.rateKgPerWeek, state.settings.units.weight) }
+            OutlinedButton(onClick = onHistory, modifier = Modifier.testTag("history")) { Text("History and charts") }
             MealsCard(state, onAddMeal, onOpenMeal)
             ActivitiesCard(state, onActivities)
             WeightCard(state, onLogWeight)
@@ -227,7 +230,7 @@ private fun HomePreview() {
                 plan = CalorieEngine.dailyPlan(profile, goal, 86.0, 154.0, today),
                 progress = CalorieEngine.progress(goal, 86.0),
             ),
-            onEditProfile = {}, onBackup = {}, onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onAiTest = {},
+            onEditProfile = {}, onBackup = {}, onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onAiTest = {}, onHistory = {},
         )
     }
 }

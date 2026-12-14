@@ -101,6 +101,10 @@ interface ActivityDao {
     @Query("SELECT COALESCE(SUM(kcal), 0) FROM activity_entry WHERE epochDay = :day")
     fun observeKcalForDay(day: Long): Flow<Double>
 
+    /** Daily activity totals for history: one row per day that has activities. */
+    @Query("SELECT epochDay AS day, SUM(kcal) AS kcal FROM activity_entry WHERE epochDay BETWEEN :fromDay AND :toDay GROUP BY epochDay ORDER BY epochDay")
+    fun observeDailyKcal(fromDay: Long, toDay: Long): Flow<List<DayKcal>>
+
     /** True if a preset was already logged on a day, so auto-logging never duplicates. */
     @Query("SELECT EXISTS(SELECT 1 FROM activity_entry WHERE presetId = :presetId AND epochDay = :day)")
     suspend fun presetLoggedOn(presetId: Long, day: Long): Boolean

@@ -41,6 +41,8 @@ class AddMealViewModel(
     private val meals: MealDao,
     private val photoDir: File,
     private val mealId: Long = 0,
+    /** For a new meal logged from a past day's screen. */
+    initialDate: LocalDate? = null,
     private val today: () -> LocalDate = { LocalDate.now() },
     private val nowMillis: () -> Long = { System.currentTimeMillis() },
 ) : ViewModel() {
@@ -56,7 +58,7 @@ class AddMealViewModel(
         private set
 
     var draft by mutableStateOf(MealDraft()); private set
-    var date by mutableStateOf(handle.get<Long>(K_DATE)?.let(LocalDate::ofEpochDay) ?: today()); private set
+    var date by mutableStateOf(handle.get<Long>(K_DATE)?.let(LocalDate::ofEpochDay) ?: initialDate ?: today()); private set
 
     /** Guidance or a problem with the answer, shown while waiting. */
     var message by mutableStateOf<String?>(null); private set

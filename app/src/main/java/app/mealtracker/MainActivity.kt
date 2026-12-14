@@ -23,6 +23,10 @@ import app.mealtracker.ui.activity.ActivitiesViewModel
 import app.mealtracker.ui.aitest.AiTestScreen
 import app.mealtracker.ui.backup.BackupScreen
 import app.mealtracker.ui.backup.BackupViewModel
+import app.mealtracker.ui.history.DayScreen
+import app.mealtracker.ui.history.DayViewModel
+import app.mealtracker.ui.history.HistoryScreen
+import app.mealtracker.ui.history.HistoryViewModel
 import app.mealtracker.ui.aitest.AiTestViewModel
 import app.mealtracker.ui.meal.AddMealScreen
 import app.mealtracker.ui.meal.AddMealViewModel
@@ -34,6 +38,7 @@ import app.mealtracker.ui.profile.ProfileScreen
 import app.mealtracker.ui.profile.ProfileViewModel
 import app.mealtracker.ui.theme.MealTrackerTheme
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,7 +57,9 @@ class MainActivity : ComponentActivity() {
 @Serializable object ActivitiesRoute
 @Serializable object AiTestRoute
 @Serializable object BackupRoute
-@Serializable data class AddMealRoute(val mealId: Long = 0)
+@Serializable data class AddMealRoute(val mealId: Long = 0, val epochDay: Long? = null)
+@Serializable object HistoryRoute
+@Serializable data class DayRoute(val epochDay: Long)
 
 @Composable
 fun AppRoot(container: AppContainer) {
@@ -91,6 +98,7 @@ fun AppRoot(container: AppContainer) {
                     onAddMeal = { nav.navigate(AddMealRoute()) },
                     onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
                     onAiTest = { nav.navigate(AiTestRoute) },
+                    onHistory = { nav.navigate(HistoryRoute) },
                 )
             }
         }
@@ -113,11 +121,35 @@ fun AppRoot(container: AppContainer) {
                 AddMealViewModel(
                     createSavedStateHandle(), container.settings, container.database.mealDao(),
                     container.photoDir, mealId = route.mealId,
+                    initialDate = route.epochDay?.let(LocalDate::ofEpochDay),
                 )
             }
             AddMealScreen(
                 vm, container.aiSharer, container.replyInbox,
                 onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() },
+            )
+        }
+        composable<HistoryRoute> {
+            val vm = viewModel {
+                HistoryViewModel(
+                    container.settings, container.database.weightDao(),
+                    container.database.mealDao(), container.database.activityDao(),
+                )
+            }
+            HistoryScreen(vm, onBack = { nav.popBackStack() }, onOpenDay = { nav.navigate(DayRoute(it.toEpochDay())) })
+        }
+        composable<DayRoute> { entry ->
+            val route = entry.toRoute<DayRoute>()
+            val vm = viewModel {
+                DayViewModel(
+                    container.settings, container.database.weightDao(),
+                    container.database.mealDao(), container.database.activityDao(), LocalDate.ofEpochDay(route.epochDay),
+                )
+            }
+            DayScreen(
+                vm, onBack = { nav.popBackStack() },
+                onOpenMeal = { nav.navigate(AddMealRoute(it)) },
+                onAddMeal = { nav.navigate(AddMealRoute(epochDay = route.epochDay)) },
             )
         }
         composable<BackupRoute> {
