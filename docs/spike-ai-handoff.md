@@ -70,7 +70,26 @@ Share of the reply to Meal Tracker: user could not find a share option.
 | Answer includes the JSON block? | Yes. Copied with the code block's copy button (180 characters, JSON only); 0 kcal is correct, as the test photo was a lawn | |
 | Share of the answer to Meal Tracker offered? | No share option found; not needed | |
 | Shared answer arrives intact (JSON included)? | Not tested | |
-| Scale reading read correctly? | Not known yet | |
+| Scale reading read correctly? | Read as 43 g in run 2 (to be confirmed against the display) | |
+
+### Run 2: 2026-12-14, Claude, food on a kitchen scale (v0.1.4)
+
+```text
+20:42:52  Photo from camera: 1536×2048, 485.5 KB
+20:43:07  Sent to Claude: photo yes, prompt in intent yes, prompt copied yes
+20:43:41  clipboard (on resume): empty or not readable
+20:43:41  clipboard (on window focus): still holds our prompt (reply not copied yet)
+20:44:06  clipboard (on resume): empty or not readable
+20:44:06  clipboard (on window focus): 309 chars → JSON: 161 kcal, 1 item, scale 43 g
+20:44:15  paste box: 309 chars → JSON: 161 kcal, 1 item, scale 43 g
+Seen in Claude: photo arrived; prompt not in the message box; had to paste it.
+```
+
+- The whole round trip worked: the code-block copy was picked up automatically on return.
+- Returning before copying the answer was recognised correctly ("still holds our prompt"),
+  and the next return picked up the answer.
+- Claude reported a scale reading of 43 g. Whether this matches the display is to be confirmed by the user.
+- Confirms run 1: the clipboard can never be read on resume, but always can on focus.
 
 ### What this settles
 
