@@ -57,7 +57,8 @@ ChatGPT: not installed
 18:14:53  clipboard (button): 180 chars → JSON: 0 kcal
 18:15:17  paste box: 180 chars → JSON: 0 kcal
 Seen in Claude: photo arrived; prompt NOT in the message box; had to paste the prompt.
-Share of the reply to Meal Tracker: not offered / not tried (to confirm).
+Answer copied with the code block copy button. Test photo was a lawn (no food), so 0 kcal is correct.
+Share of the reply to Meal Tracker: user could not find a share option.
 ```
 
 | Question | Claude | ChatGPT |
@@ -66,8 +67,8 @@ Share of the reply to Meal Tracker: not offered / not tried (to confirm).
 | Accepts a shared photo (`setPackage`)? | Yes | |
 | Request in `EXTRA_TEXT` appears in the message box? | **No**: dropped when a photo is shared | |
 | Clipboard readable on resume / on focus? | **Resume: no. Focus: yes** (Android 16) | |
-| Answer includes the JSON block? | A JSON object was found, but it gave 0 kcal (180 characters); cause to be checked | |
-| Share of the answer to Meal Tracker offered? | To confirm | |
+| Answer includes the JSON block? | Yes. Copied with the code block's copy button (180 characters, JSON only); 0 kcal is correct, as the test photo was a lawn | |
+| Share of the answer to Meal Tracker offered? | No share option found; not needed | |
 | Shared answer arrives intact (JSON included)? | Not tested | |
 | Scale reading read correctly? | Not known yet | |
 
@@ -78,12 +79,16 @@ Share of the reply to Meal Tracker: not offered / not tried (to confirm).
   the user pastes it. Meal Tracker should say so at the moment of sending.
 - The clipboard can be read when the window regains focus, but not at `ON_RESUME`. E5 reads it on focus.
 
-### Open questions
-
-- Why the answer read as 0 kcal (needs the text of the answer).
-- Whether Claude's Share on a message offers Meal Tracker.
-- Whether ChatGPT is needed at all.
+- Copying just the code block works well: the JSON is all the app needs.
 
 ## Decisions for E5
 
-_To be completed after the open questions._
+1. **Always copy the request to the clipboard** when sending, and say so: "Paste the request in
+   Claude, then copy the code block of the answer and come back." `EXTRA_TEXT` is still sent,
+   in case another app or version uses it.
+2. **Read the clipboard when the window regains focus** (not on resume). The paste box stays
+   as a fallback. The share-in route stays, but nothing depends on it.
+3. **An answer with 0 kcal and no items means "no food found"**: show that clearly instead of
+   offering to save a 0 kcal meal.
+4. **Support both Claude and ChatGPT.** ChatGPT is untested because it isn't installed; it uses
+   the same routes, and the AI link test screen stays in the app so it can be checked later.
