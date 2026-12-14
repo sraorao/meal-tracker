@@ -7,7 +7,7 @@ A personal, local-first Android app for estimating meal calories from photos (in
 
 See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap. Progress is tracked with [Beads](https://github.com/steveyegge/beads): run `bd ready` to see what to work on next.
 
-Status: v0.1.0 is a placeholder screen; features are not yet implemented.
+Status: development releases (0.1.x). v0.1.1 has first-run setup and the profile screen; meals, activities and the dashboard are still to come.
 
 ## Installing on your phone
 
@@ -26,11 +26,13 @@ scripts/build_install.sh                            # test, build, install on US
 
 ### Publishing a release
 
-1. Bump `versionCode` (by 1) and `versionName` in `app/build.gradle.kts`.
+1. Bump `versionCode` (by 1) and `versionName` in `app/build.gradle.kts`. During development only the last number changes (0.1.1, 0.1.2, …); 0.2.0 marks the first alpha.
 2. Move the `[Unreleased]` notes in `CHANGELOG.md` into a `## [X.Y.Z] - date` section, and commit.
 3. Run `scripts/release.sh`. It builds, signs and checks the APK, tags `vX.Y.Z`, pushes, and creates the GitHub Release.
 
 The signing key is `~/.android/meal-tracker-release.jks`, and its passwords are in `~/.android/meal-tracker-signing.properties`. Neither is in the repository. **Back both up somewhere safe**: without them, a new version can't be installed over the old one, and you would have to uninstall (losing data unless you have a backup folder).
+
+To see screens without a phone, render the `@Preview` functions to PNG: `source scripts/env.sh && android --no-metrics preview list "?:app"`, then `android --no-metrics preview render "?:app" --fqn=<name> --output=<dir>`.
 
 To build by hand: `source scripts/env.sh && ./gradlew test assembleDebug`. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
