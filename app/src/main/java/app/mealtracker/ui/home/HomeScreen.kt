@@ -1,6 +1,36 @@
 package app.mealtracker.ui.home
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import app.mealtracker.ui.common.Thumbnail
+import app.mealtracker.ui.theme.Section
+import app.mealtracker.ui.theme.SectionTheme
+import app.mealtracker.ui.theme.sectionColours
+import kotlinx.coroutines.launch
+import java.time.LocalDate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,10 +54,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.mealtracker.data.settings.WeightUnit
 import app.mealtracker.domain.CalorieEngine
-import app.mealtracker.domain.DailyPlan
 import app.mealtracker.domain.GoalMode
 import app.mealtracker.domain.UnitConversions
 import java.time.Instant
@@ -38,7 +68,18 @@ import kotlin.math.ceil
 
 private fun kcal(x: Double) = "%,d kcal".format(CalorieEngine.display(x))
 
-/** Today screen. History and trend charts arrive with E7. */
+/** The cards on the Today screen, in swipe order. */
+enum class HomePage(val title: String, val section: Section) {
+    CALORIES("Calories", Section.CALORIES),
+    MEALS("Meals", Section.MEALS),
+    ACTIVITY("Activity", Section.ACTIVITY),
+    WEIGHT("Weight", Section.WEIGHT),
+    HISTORY("History", Section.HISTORY),
+}
+
+private val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM")
+
+/** Today screen: one pastel card per topic, swiped sideways (or picked from the tabs above). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -51,64 +92,184 @@ fun HomeScreen(
     onOpenMeal: (Long) -> Unit,
     onAiTest: () -> Unit,
     onHistory: () -> Unit,
+    photoPath: (String) -> String? = { null },
+    today: LocalDate = LocalDate.now(),
+    initialPage: Int = 0,
 ) {
+    val pages = HomePage.entries
+    val pager = rememberPagerState(initialPage = initialPage) { pages.size }
+    val scope = rememberCoroutineScope()
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Today") },
+                title = {
+                    Column {
+                        Text("Today")
+                        Text(DATE.format(today), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
                 actions = {
                     TextButton(onClick = onBackup) { Text("Backup") }
                     TextButton(onClick = onEditProfile) { Text("Profile") }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            state.plan?.let { CaloriesCard(it, state.eatenKcal, state.settings.goal.rateKgPerWeek, state.settings.units.weight) }
-            OutlinedButton(onClick = onHistory, modifier = Modifier.testTag("history")) { Text("History and charts") }
-            MealsCard(state, onAddMeal, onOpenMeal)
-            ActivitiesCard(state, onActivities)
-            WeightCard(state, onLogWeight)
-            TextButton(onClick = onAiTest) { Text("AI link test") }
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // Tabs: each in its card's colour, the current one filled.
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                pages.forEachIndexed { i, p ->
+                    val c = sectionColours(p.section)
+                    val selected = pager.currentPage == i
+                    Surface(
+                        onClick = { scope.launch { pager.animateScrollToPage(i) } },
+                        shape = CircleShape,
+                        color = if (selected) c.accent else c.container,
+                        contentColor = if (selected) c.onAccent else c.ink,
+                        modifier = Modifier.weight(1f).semantics { this.selected = selected }.testTag("tab${p.name}"),
+                    ) {
+                        Text(
+                            p.title, Modifier.padding(vertical = 9.dp), style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.Center, maxLines = 1,
+                        )
+                    }
+                }
+            }
+            HorizontalPager(
+                state = pager,
+                contentPadding = PaddingValues(start = 20.dp, end = 36.dp, top = 8.dp, bottom = 20.dp),
+                pageSpacing = 12.dp,
+                beyondViewportPageCount = 1,
+                verticalAlignment = Alignment.Top,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) { i ->
+                val page = pages[i]
+                SectionTheme(page.section) {
+                    // The page scrolls if a card is taller than the screen (e.g. many meals).
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    HomeCard(page) {
+                        when (page) {
+                            HomePage.CALORIES -> CaloriesPage(state)
+                            HomePage.MEALS -> MealsPage(state, onAddMeal, onOpenMeal, photoPath)
+                            HomePage.ACTIVITY -> ActivitiesPage(state, onActivities)
+                            HomePage.WEIGHT -> WeightPage(state, onLogWeight)
+                            HomePage.HISTORY -> HistoryPage(onHistory, onAiTest)
+                        }
+                    }
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun CaloriesCard(plan: DailyPlan, eaten: Double, rate: Double, unit: WeightUnit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Calories today", style = MaterialTheme.typography.titleMedium)
-            Text(kcal(plan.intakeTarget), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-            Text("target intake", style = MaterialTheme.typography.bodySmall)
-            LinearProgressIndicator(
-                progress = { (eaten / plan.intakeTarget).toFloat().coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(8.dp).padding(top = 4.dp),
-            )
-            Text("Eaten ${kcal(eaten)}  ·  Remaining ${kcal(plan.intakeTarget - eaten)}", style = MaterialTheme.typography.bodyMedium)
-
-            Text("How it's worked out", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-            Line("Resting energy (BMR)", kcal(plan.bmr))
-            Line("Daily living (BMR × ${CalorieEngine.SEDENTARY_FACTOR})", kcal(plan.baseline))
-            Line("Activities today", "+ " + kcal(plan.activityKcal))
-            Line("Requirement", kcal(plan.requirement))
-            val rateText = UnitConversions.formatWeight(rate, if (unit == WeightUnit.KG) WeightUnit.KG else WeightUnit.LB)
-            when (plan.mode) {
-                GoalMode.LOSE -> Line("To lose $rateText a week", "− " + kcal(abs(plan.adjustment)))
-                GoalMode.GAIN -> Line("To gain $rateText a week", "+ " + kcal(plan.adjustment))
-                GoalMode.MAINTAIN -> Line("Maintaining", "± 0 kcal")
-            }
-            if (plan.floorApplied) {
-                Text(
-                    "Raised to your minimum daily intake. At this rate the planned deficit would be too large.",
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+private fun HomeCard(page: HomePage, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        Modifier.fillMaxWidth().testTag("card${page.name}"),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(page.title, style = MaterialTheme.typography.titleLarge)
+            content()
         }
+    }
+}
+
+/** A lighter tile inside a card, for list rows. */
+@Composable
+private fun Tile(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Surface(
+        modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+}
+
+/** Ring showing eaten against target; the middle says what's left. */
+@Composable
+private fun CalorieRing(eaten: Double, target: Double) {
+    val accent = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f)
+    val over = eaten > target
+    val fraction = (eaten / target).toFloat().coerceIn(0f, 1f)
+    val remaining = target - eaten
+    Box(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {
+            contentDescription = "Eaten ${kcal(eaten)} of ${kcal(target)}"
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(200.dp)) {
+            val stroke = 18.dp.toPx()
+            val inset = stroke / 2
+            val arcSize = Size(size.width - stroke, size.height - stroke)
+            drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+            drawArc(accent, -90f, 360f * fraction, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                "%,d".format(CalorieEngine.display(abs(remaining))),
+                style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold,
+            )
+            Text(if (over) "kcal over" else "kcal left", style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun CaloriesPage(state: HomeState) {
+    val plan = state.plan
+    if (plan == null) {
+        Text("Add your profile and a weight to see your daily target.", style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+    val unit = state.settings.units.weight
+    val rate = state.settings.goal.rateKgPerWeek
+    CalorieRing(state.eatenKcal, plan.intakeTarget)
+    Row(Modifier.fillMaxWidth()) {
+        Stat("Eaten", kcal(state.eatenKcal), Modifier.weight(1f))
+        Stat("Target", kcal(plan.intakeTarget), Modifier.weight(1f))
+        Stat("Activity", "+ " + kcal(plan.activityKcal), Modifier.weight(1f))
+    }
+    Text("How it's worked out", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+    Line("Resting energy (BMR)", kcal(plan.bmr))
+    Line("Daily living (BMR × ${CalorieEngine.SEDENTARY_FACTOR})", kcal(plan.baseline))
+    Line("Activities today", "+ " + kcal(plan.activityKcal))
+    Line("Requirement", kcal(plan.requirement))
+    val rateText = UnitConversions.formatWeight(rate, if (unit == WeightUnit.KG) WeightUnit.KG else WeightUnit.LB)
+    when (plan.mode) {
+        GoalMode.LOSE -> Line("To lose $rateText a week", "− " + kcal(abs(plan.adjustment)))
+        GoalMode.GAIN -> Line("To gain $rateText a week", "+ " + kcal(plan.adjustment))
+        GoalMode.MAINTAIN -> Line("Maintaining", "± 0 kcal")
+    }
+    Line("Target intake", kcal(plan.intakeTarget))
+    if (plan.floorApplied) {
+        Text(
+            "Raised to your minimum daily intake. At this rate the planned deficit would be too large.",
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+@Composable
+private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(label, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -121,42 +282,29 @@ private fun Line(label: String, value: String) {
 }
 
 @Composable
-private fun ActivitiesCard(state: HomeState, onActivities: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth()) {
-                Text("Activities", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (state.activities.isNotEmpty()) Text("+ " + kcal(state.activities.sumOf { it.kcal }), style = MaterialTheme.typography.titleSmall)
-            }
-            if (state.activities.isEmpty()) Text("None logged today.", style = MaterialTheme.typography.bodySmall)
-            state.activities.forEach { Line("${it.description} · ${it.minutes} min", kcal(it.kcal)) }
-            Button(onClick = onActivities, modifier = Modifier.padding(top = 4.dp)) { Text("Log activity") }
-        }
+private fun BigNumber(value: String, caption: String) {
+    Column {
+        Text(value, style = MaterialTheme.typography.headlineMedium)
+        Text(caption, style = MaterialTheme.typography.bodySmall)
     }
 }
 
 @Composable
-private fun MealsCard(state: HomeState, onAddMeal: () -> Unit, onOpenMeal: (Long) -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth()) {
-                Text("Meals", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (state.meals.isNotEmpty()) Text(kcal(state.eatenKcal), style = MaterialTheme.typography.titleSmall)
+private fun MealsPage(state: HomeState, onAddMeal: () -> Unit, onOpenMeal: (Long) -> Unit, photoPath: (String) -> String?) {
+    BigNumber(kcal(state.eatenKcal), if (state.meals.size == 1) "from 1 meal" else "from ${state.meals.size} meals")
+    Button(onClick = onAddMeal, modifier = Modifier.fillMaxWidth().testTag("addMeal")) { Text("Add meal") }
+    if (state.meals.isEmpty()) Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall)
+    state.meals.forEach { m ->
+        Tile(Modifier.clickable { onOpenMeal(m.meal.id) }.testTag("meal${m.meal.id}")) {
+            m.meal.photoFile?.let(photoPath)?.let { path ->
+                Thumbnail(path, Modifier.clip(MaterialTheme.shapes.small), size = 44.dp)
+                Spacer(Modifier.width(12.dp))
             }
-            if (state.meals.isEmpty()) Text("None logged today.", style = MaterialTheme.typography.bodySmall)
-            state.meals.forEach { m ->
-                Row(
-                    Modifier.fillMaxWidth().clickable { onOpenMeal(m.meal.id) }.padding(vertical = 4.dp)
-                        .testTag("meal${m.meal.id}"),
-                ) {
-                    Text(
-                        "${TIME.format(Instant.ofEpochMilli(m.meal.timestamp).atZone(ZoneId.systemDefault()))}  ${m.meal.name}",
-                        Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(kcal(m.meal.totalKcal), style = MaterialTheme.typography.bodyMedium)
-                }
+            Column(Modifier.weight(1f)) {
+                Text(m.meal.name, style = MaterialTheme.typography.bodyLarge)
+                Text(TIME.format(Instant.ofEpochMilli(m.meal.timestamp).atZone(ZoneId.systemDefault())), style = MaterialTheme.typography.bodySmall)
             }
-            Button(onClick = onAddMeal, modifier = Modifier.padding(top = 4.dp).testTag("addMeal")) { Text("Add meal") }
+            Text(kcal(m.meal.totalKcal), style = MaterialTheme.typography.titleSmall)
         }
     }
 }
@@ -164,39 +312,77 @@ private fun MealsCard(state: HomeState, onAddMeal: () -> Unit, onOpenMeal: (Long
 private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 @Composable
-private fun WeightCard(state: HomeState, onLogWeight: () -> Unit) {
-    val unit = state.settings.units.weight
-    val goal = state.settings.goal
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Weight", style = MaterialTheme.typography.titleMedium)
-            state.latestWeight?.let {
-                Text(UnitConversions.formatWeight(it.weightKg, unit), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+private fun ActivitiesPage(state: HomeState, onActivities: () -> Unit) {
+    BigNumber("+ " + kcal(state.activities.sumOf { it.kcal }), "added to today's allowance")
+    Button(onClick = onActivities, modifier = Modifier.fillMaxWidth()) { Text("Log activity") }
+    if (state.activities.isEmpty()) Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall)
+    state.activities.forEach { a ->
+        Tile {
+            Column(Modifier.weight(1f)) {
+                Text(a.description, style = MaterialTheme.typography.bodyLarge)
+                Text("${a.minutes} min", style = MaterialTheme.typography.bodySmall)
             }
-            state.progress?.let { p ->
-                LinearProgressIndicator(
-                    progress = { p.fraction.toFloat() },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).padding(top = 4.dp),
-                )
-                Row(Modifier.fillMaxWidth()) {
-                    Text("Start ${UnitConversions.formatWeight(goal.startWeightKg!!, unit)}", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                    Text("Target ${UnitConversions.formatWeight(goal.targetWeightKg!!, unit)}", style = MaterialTheme.typography.bodySmall)
-                }
-                Text(
-                    if (p.reached) "Target reached. Eating to maintain."
-                    else "${UnitConversions.formatWeight(p.remainingKg, unit)} to go" +
-                        (p.weeksToGo?.let { ", about ${ceil(it).toInt()} weeks at your planned rate" } ?: ""),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            Button(onClick = onLogWeight, modifier = Modifier.padding(top = 4.dp)) { Text("Log weight") }
+            Text(kcal(a.kcal), style = MaterialTheme.typography.titleSmall)
         }
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, heightDp = 900)
 @Composable
-private fun HomePreview() {
+private fun WeightPage(state: HomeState, onLogWeight: () -> Unit) {
+    val unit = state.settings.units.weight
+    val goal = state.settings.goal
+    state.latestWeight?.let { BigNumber(UnitConversions.formatWeight(it.weightKg, unit), "latest weigh-in") }
+        ?: Text("No weigh-ins yet.", style = MaterialTheme.typography.bodyMedium)
+    state.progress?.let { p ->
+        LinearProgressIndicator(
+            progress = { p.fraction.toFloat() },
+            modifier = Modifier.fillMaxWidth().height(12.dp).clip(CircleShape),
+            trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f),
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
+        Row(Modifier.fillMaxWidth()) {
+            Text("Start ${UnitConversions.formatWeight(goal.startWeightKg!!, unit)}", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            Text("Target ${UnitConversions.formatWeight(goal.targetWeightKg!!, unit)}", style = MaterialTheme.typography.bodySmall)
+        }
+        Text(
+            if (p.reached) "Target reached. Eating to maintain."
+            else "${UnitConversions.formatWeight(p.remainingKg, unit)} to go" +
+                (p.weeksToGo?.let { ", about ${ceil(it).toInt()} weeks at your planned rate" } ?: ""),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+    Button(onClick = onLogWeight, modifier = Modifier.fillMaxWidth()) { Text("Log weight") }
+}
+
+@Composable
+private fun HistoryPage(onHistory: () -> Unit, onAiTest: () -> Unit) {
+    Text(
+        "Your weight and calories over the last month, three months, year or all time, " +
+            "and every day's meals, activities and weigh-ins.",
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Button(onClick = onHistory, modifier = Modifier.fillMaxWidth().testTag("history")) { Text("History and charts") }
+    Spacer(Modifier.height(16.dp))
+    Text("Tools", style = MaterialTheme.typography.labelLarge)
+    Text(
+        "The AI link test checks the hand-over to Claude or ChatGPT step by step.",
+        style = MaterialTheme.typography.bodySmall,
+    )
+    OutlinedButton(onClick = onAiTest) { Text("AI link test") }
+}
+
+private class PageProvider : androidx.compose.ui.tooling.preview.PreviewParameterProvider<Int> {
+    override val values = sequenceOf(0, 1, 2, 3, 4)
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, widthDp = 400, heightDp = 860)
+@androidx.compose.ui.tooling.preview.Preview(
+    name = "dark", showBackground = true, widthDp = 400, heightDp = 860,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES or android.content.res.Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(PageProvider::class) page: Int) {
     val goal = app.mealtracker.data.settings.Goal(startWeightKg = 90.0, targetWeightKg = 80.0, rateKgPerWeek = 0.5)
     val profile = app.mealtracker.data.settings.Profile(
         app.mealtracker.data.settings.Sex.MALE, java.time.LocalDate.of(1985, 3, 2), 180.0,
@@ -231,6 +417,7 @@ private fun HomePreview() {
                 progress = CalorieEngine.progress(goal, 86.0),
             ),
             onEditProfile = {}, onBackup = {}, onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onAiTest = {}, onHistory = {},
+            today = today, initialPage = page,
         )
     }
 }

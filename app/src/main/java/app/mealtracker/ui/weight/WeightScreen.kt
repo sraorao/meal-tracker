@@ -1,5 +1,6 @@
 package app.mealtracker.ui.weight
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -150,8 +151,8 @@ private fun WeightRow(e: WeightEntry, older: WeightEntry?, unit: WeightUnit, onE
 @androidx.compose.ui.tooling.preview.Preview(showBackground = true)
 @Composable
 private fun WeightFormPreview() {
-    app.mealtracker.ui.theme.MealTrackerTheme {
-        Column(Modifier.padding(20.dp)) {
+    app.mealtracker.ui.theme.MealTrackerTheme { app.mealtracker.ui.theme.SectionTheme(app.mealtracker.ui.theme.Section.WEIGHT) {
+        Column(Modifier.background(MaterialTheme.colorScheme.background).padding(20.dp)) {
             WeightEntryForm(
                 input = "eleven stone six",
                 onInput = {},
@@ -165,5 +166,5 @@ private fun WeightFormPreview() {
                 onCancel = {},
             )
         }
-    }
+    } }
 }

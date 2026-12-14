@@ -72,7 +72,7 @@ private fun chartInk(): ChartInk {
     return ChartInk(
         series1 = if (dark) Color(0xFF338CED) else Color(0xFF257DE0),
         series2 = if (dark) Color(0xFFE76624) else Color(0xFFF47230),
-        surface = cs.surface,
+        surface = cs.surfaceContainerLowest,
         grid = cs.outlineVariant,
         text = cs.onSurfaceVariant,
         reference = cs.onSurfaceVariant,

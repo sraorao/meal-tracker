@@ -144,8 +144,13 @@ private fun barReadout(b: CalorieBar, barDays: Int): String {
 
 @Composable
 private fun ChartCard(title: String, content: @Composable () -> Unit) {
-    // Plain surface: the chart colours were checked against it.
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    // Plain white (or near-black) surface: the chart colours were checked against it.
+    OutlinedCard(
+        Modifier.fillMaxWidth(),
+        colors = androidx.compose.material3.CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ),
+    ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             content()
@@ -189,9 +194,9 @@ private fun HistoryPreview() {
     val meals = (0 until 30L).filter { it % 6 != 5L }.map { app.mealtracker.data.db.DayKcal(t - it, 1500.0 + (it * 137 % 600)) }
     val acts = (0 until 30L).filter { it % 7 < 5L }.map { app.mealtracker.data.db.DayKcal(t - it, 170.0) }
     val h = app.mealtracker.history.HistoryBuilder.build(settings, weights, meals, acts, HistoryRange.MONTH, today)
-    app.mealtracker.ui.theme.MealTrackerTheme {
+    app.mealtracker.ui.theme.MealTrackerTheme { app.mealtracker.ui.theme.SectionTheme(app.mealtracker.ui.theme.Section.HISTORY) {
         androidx.compose.material3.Surface {
             HistoryContent(h, WeightUnit.KG, HistoryRange.MONTH, {}, {})
         }
-    }
+    } }
 }

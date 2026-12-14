@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-14
+
+A more colourful interface. Development release; all features unchanged.
+
+### Changed
+- 2026-12-14: Pastel colours, one per part of the app: peach for calories, mint for meals, lavender for activity, blue for weight, yellow for history, on a warm cream background (dark mode has deep versions of each). Text on every colour meets WCAG AA contrast; `scripts/check_theme_contrast.py` checks it. The colours no longer follow the phone's wallpaper. (mt-3ke)
+- 2026-12-14: The Today screen is a row of cards you swipe sideways, with coloured tabs at the top: Calories (a ring showing what's left), Meals (with photo thumbnails), Activity, Weight, and History (with the AI link test).
+- 2026-12-14: Activities, Add meal, Weight, History and Day screens take their section's colours. History charts stay on a plain white card, which their colours were checked against.
+- 2026-12-14: Rounder cards and bolder headings.
+
 ## [0.1.10] - 2026-12-14
 
 Band steps count as activity. Development release.

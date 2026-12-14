@@ -40,6 +40,8 @@ import app.mealtracker.ui.weight.WeightViewModel
 import app.mealtracker.ui.profile.ProfileScreen
 import app.mealtracker.ui.profile.ProfileViewModel
 import app.mealtracker.ui.theme.MealTrackerTheme
+import app.mealtracker.ui.theme.Section
+import app.mealtracker.ui.theme.SectionTheme
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -98,7 +100,7 @@ fun AppRoot(container: AppContainer) {
             }
             val state by vm.state.collectAsState()
             state?.let {
-                HomeScreen(it, onEditProfile = { nav.navigate(ProfileRoute) }, onBackup = { nav.navigate(BackupRoute) }, onLogWeight = { nav.navigate(WeightRoute) },
+                HomeScreen(it, photoPath = { f -> java.io.File(container.photoDir, f).path }, onEditProfile = { nav.navigate(ProfileRoute) }, onBackup = { nav.navigate(BackupRoute) }, onLogWeight = { nav.navigate(WeightRoute) },
                     onActivities = { nav.navigate(ActivitiesRoute) },
                     onAddMeal = { nav.navigate(AddMealRoute()) },
                     onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
@@ -108,68 +110,80 @@ fun AppRoot(container: AppContainer) {
             }
         }
         composable<ActivitiesRoute> {
-            val vm = viewModel {
-                ActivitiesViewModel(
-                    container.activityCatalog, container.activityParser,
-                    container.activityLogger, container.database.activityDao(),
-                )
+            SectionTheme(Section.ACTIVITY) {
+                val vm = viewModel {
+                    ActivitiesViewModel(
+                        container.activityCatalog, container.activityParser,
+                        container.activityLogger, container.database.activityDao(),
+                    )
+                }
+                val band = viewModel {
+                    BandViewModel(
+                        container.health, container.activityCatalog, container.activityLogger, container.database.activityDao(),
+                        container.stepSync, container.settings,
+                    )
+                }
+                ActivitiesScreen(vm, onBack = { nav.popBackStack() }, bandCard = {
+                    BandCard(band, onCheck = { nav.navigate(BandCheckRoute) })
+                })
             }
-            val band = viewModel {
-                BandViewModel(
-                    container.health, container.activityCatalog, container.activityLogger, container.database.activityDao(),
-                    container.stepSync, container.settings,
-                )
-            }
-            ActivitiesScreen(vm, onBack = { nav.popBackStack() }, bandCard = {
-                BandCard(band, onCheck = { nav.navigate(BandCheckRoute) })
-            })
         }
         composable<BandCheckRoute> {
-            val band = viewModel {
-                BandViewModel(container.health, container.activityCatalog, container.activityLogger, container.database.activityDao())
+            SectionTheme(Section.ACTIVITY) {
+                val band = viewModel {
+                    BandViewModel(container.health, container.activityCatalog, container.activityLogger, container.database.activityDao())
+                }
+                BandCheckScreen(band, onBack = { nav.popBackStack() })
             }
-            BandCheckScreen(band, onBack = { nav.popBackStack() })
         }
         composable<WeightRoute> {
-            val vm = viewModel { WeightViewModel(container.settings, container.database.weightDao()) }
-            WeightScreen(vm, onBack = { nav.popBackStack() })
+            SectionTheme(Section.WEIGHT) {
+                val vm = viewModel { WeightViewModel(container.settings, container.database.weightDao()) }
+                WeightScreen(vm, onBack = { nav.popBackStack() })
+            }
         }
         composable<AddMealRoute> { entry ->
-            val route = entry.toRoute<AddMealRoute>()
-            val vm = viewModel {
-                AddMealViewModel(
-                    createSavedStateHandle(), container.settings, container.database.mealDao(),
-                    container.photoDir, mealId = route.mealId,
-                    initialDate = route.epochDay?.let(LocalDate::ofEpochDay),
+            SectionTheme(Section.MEALS) {
+                val route = entry.toRoute<AddMealRoute>()
+                val vm = viewModel {
+                    AddMealViewModel(
+                        createSavedStateHandle(), container.settings, container.database.mealDao(),
+                        container.photoDir, mealId = route.mealId,
+                        initialDate = route.epochDay?.let(LocalDate::ofEpochDay),
+                    )
+                }
+                AddMealScreen(
+                    vm, container.aiSharer, container.replyInbox,
+                    onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() },
                 )
             }
-            AddMealScreen(
-                vm, container.aiSharer, container.replyInbox,
-                onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() },
-            )
         }
         composable<HistoryRoute> {
-            val vm = viewModel {
-                HistoryViewModel(
-                    container.settings, container.database.weightDao(),
-                    container.database.mealDao(), container.database.activityDao(),
-                )
+            SectionTheme(Section.HISTORY) {
+                val vm = viewModel {
+                    HistoryViewModel(
+                        container.settings, container.database.weightDao(),
+                        container.database.mealDao(), container.database.activityDao(),
+                    )
+                }
+                HistoryScreen(vm, onBack = { nav.popBackStack() }, onOpenDay = { nav.navigate(DayRoute(it.toEpochDay())) })
             }
-            HistoryScreen(vm, onBack = { nav.popBackStack() }, onOpenDay = { nav.navigate(DayRoute(it.toEpochDay())) })
         }
         composable<DayRoute> { entry ->
-            val route = entry.toRoute<DayRoute>()
-            val vm = viewModel {
-                DayViewModel(
-                    container.settings, container.database.weightDao(),
-                    container.database.mealDao(), container.database.activityDao(), LocalDate.ofEpochDay(route.epochDay),
+            SectionTheme(Section.HISTORY) {
+                val route = entry.toRoute<DayRoute>()
+                val vm = viewModel {
+                    DayViewModel(
+                        container.settings, container.database.weightDao(),
+                        container.database.mealDao(), container.database.activityDao(), LocalDate.ofEpochDay(route.epochDay),
+                    )
+                }
+                DayScreen(
+                    vm, onBack = { nav.popBackStack() },
+                    onOpenMeal = { nav.navigate(AddMealRoute(it)) },
+                    onAddMeal = { nav.navigate(AddMealRoute(epochDay = route.epochDay)) },
                 )
             }
-            DayScreen(
-                vm, onBack = { nav.popBackStack() },
-                onOpenMeal = { nav.navigate(AddMealRoute(it)) },
-                onAddMeal = { nav.navigate(AddMealRoute(epochDay = route.epochDay)) },
-            )
         }
         composable<BackupRoute> {
             val vm = viewModel { BackupViewModel(container.backup) }

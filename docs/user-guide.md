@@ -17,10 +17,15 @@ Moving from another phone? Tap **Moving from another phone? Restore a backup** i
 
 ## The Today screen
 
-- **Calories today:** your target intake, what you've eaten, what's left, and how the target
-  is worked out.
-- **History and charts:** past days, weight and calorie trends.
-- **Meals**, **Activities** and **Weight** cards, each with a button to add more.
+The Today screen is a row of coloured cards. Swipe sideways to move between them, or tap a tab
+at the top. Each part of the app keeps its card's colour on its own screens.
+
+- **Calories** (peach): a ring showing what's left of today's target, what you've eaten, and
+  how the target is worked out.
+- **Meals** (mint): today's meals with their photos; **Add meal**.
+- **Activity** (lavender): today's activities, including band steps and workouts; **Log activity**.
+- **Weight** (blue): latest weigh-in and progress towards your target; **Log weight**.
+- **History** (yellow): **History and charts**, and the **AI link test**.
 - **Backup** and **Profile** at the top.
 
 ## Logging a meal
@@ -140,5 +145,5 @@ uploaded there.
 | No workouts under **From your band** | Workouts must be started on the band itself. Open **Check band data**: if steps show but no workouts, the band hasn't recorded any; if nothing shows, check Gadgetbridge has synced and exported (its Debug menu has **Trigger manual sync**). |
 | Installing an update says the app isn't compatible | Updates must be signed with the same key; see the README. Back up first. |
 
-The **AI link test** at the bottom of the Today screen checks the hand-over to Claude or ChatGPT
+The **AI link test** on the History card of the Today screen checks the hand-over to Claude or ChatGPT
 step by step and produces a report, which is useful if something changes in those apps.
