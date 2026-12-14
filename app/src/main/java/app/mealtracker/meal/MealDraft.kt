@@ -120,7 +120,9 @@ data class MealDraft(
                 name = p.mealName ?: "",
                 items = items,
                 scaleReadingG = p.scaleReadingG,
-                notes = p.notes ?: "",
+                notes = if (p.truncated) {
+                    listOfNotNull(p.notes?.let { "$it…" }, "(The AI's answer was cut off here: check the items.)").joinToString(" ")
+                } else p.notes ?: "",
                 aiTotalKcal = p.totalKcal.takeIf { p.totalMismatch },
             )
         }

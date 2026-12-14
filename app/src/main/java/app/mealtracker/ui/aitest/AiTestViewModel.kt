@@ -148,6 +148,7 @@ class AiTestViewModel(private val clock: () -> LocalTime = { LocalTime.now() }) 
             is ParseResult.Ok -> with(r.meal) {
                 buildString {
                     append(if (fromJson) "JSON" else "total line only")
+                    if (truncated) append(" (cut off, repaired)")
                     append(": ${"%,.0f".format(totalKcal)} kcal")
                     if (items.isNotEmpty()) append(", ${items.size} item${if (items.size == 1) "" else "s"}")
                     scaleReadingG?.let { append(", scale ${"%.0f".format(it)} g") }

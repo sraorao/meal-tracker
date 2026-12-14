@@ -28,6 +28,8 @@ data class ParsedMeal(
     val notes: String?,
     /** False when only a "Total: N kcal" line was found. */
     val fromJson: Boolean,
+    /** The JSON stopped part-way (e.g. copied before the AI finished); what was there was used. */
+    val truncated: Boolean = false,
 ) {
     val itemsKcal: Double get() = items.sumOf { it.kcal ?: 0.0 }
 
@@ -63,10 +65,9 @@ object ReplyParser {
         if (reply.isBlank()) return ParseResult.Failed("The reply is empty.")
         val text = normalise(reply)
 
-        for (candidate in jsonCandidates(text)) {
-            val element = runCatching { json.parseToJsonElement(candidate) }.getOrNull() as? JsonObject ?: continue
-            if (element == example) continue  // the example in our own prompt
-            fromJson(element)?.let { return ParseResult.Ok(it) }
+        candidates(text).forEach { (element, cutOff) ->
+            if (element == example) return@forEach  // the example in our own prompt
+            fromJson(element)?.let { return ParseResult.Ok(it.copy(truncated = cutOff)) }
         }
         totalLine(text)?.let { return ParseResult.Ok(it) }
 
@@ -83,18 +84,62 @@ object ReplyParser {
         .replace(' ', ' ').replace(' ', ' ')
         .replace("\r\n", "\n")
 
-    /** Balanced {...} blocks, in order; braces inside strings are ignored. */
-    internal fun jsonCandidates(text: String): List<String> {
-        val out = mutableListOf<String>()
+    /**
+     * JSON objects in the reply, in order, each with whether it was cut off. A `{` that is
+     * never closed (the reply was copied before the AI finished, or got truncated) is closed
+     * off and offered *before* the complete objects inside it, so a cut-off meal wins over its
+     * first item.
+     */
+    internal fun candidates(text: String): List<Pair<JsonObject, Boolean>> {
+        val out = mutableListOf<Pair<JsonObject, Boolean>>()
         var i = 0
         while (i < text.length) {
             if (text[i] != '{') { i++; continue }
             val end = matchingBrace(text, i)
-            if (end < 0) { i++; continue }
-            out += text.substring(i, end + 1)
-            i = end + 1
+            if (end >= 0) {
+                (runCatching { json.parseToJsonElement(text.substring(i, end + 1)) }.getOrNull() as? JsonObject)
+                    ?.let { out += it to false }
+                i = end + 1
+            } else {
+                repair(text.substring(i))?.let { out += it to true }
+                i++
+            }
         }
         return out
+    }
+
+    /**
+     * Closes off a fragment that starts with `{` and runs to the end of the reply: an open
+     * string is ended, then open arrays and objects are closed. If that doesn't parse (e.g. it
+     * stopped inside a key), it's cut back to each earlier comma in turn and closed again.
+     */
+    private fun repair(fragment: String): JsonObject? {
+        val stack = ArrayDeque<Char>()
+        var inString = false
+        var escaped = false
+        // Commas outside strings, with the closers needed at that point.
+        val cuts = mutableListOf<Pair<Int, String>>()
+        for ((j, c) in fragment.withIndex()) {
+            if (inString) {
+                when {
+                    escaped -> escaped = false
+                    c == '\\' -> escaped = true
+                    c == '"' -> inString = false
+                }
+                continue
+            }
+            when (c) {
+                '"' -> inString = true
+                '{' -> stack.addLast('}')
+                '[' -> stack.addLast(']')
+                '}', ']' -> if (stack.isNotEmpty()) stack.removeLast()
+                ',' -> cuts += j to stack.reversed().joinToString("")
+            }
+        }
+        val closers = stack.reversed().joinToString("")
+        val whole = fragment.trimEnd().let { if (escaped) it.dropLast(1) else it } + (if (inString) "\"" else "") + closers
+        val attempts = sequenceOf(whole) + cuts.asReversed().asSequence().map { (j, close) -> fragment.substring(0, j) + close }
+        return attempts.firstNotNullOfOrNull { runCatching { json.parseToJsonElement(it) as? JsonObject }.getOrNull() }
     }
 
     private fun matchingBrace(text: String, start: Int): Int {

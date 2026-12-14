@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-14
+
+Development release.
+
+### Fixed
+- 2026-12-14: An AI answer whose JSON is cut off part-way (copied before the AI finished, or truncated) only gave its first item, e.g. the oats but not the milk. The cut-off block is now closed off and read in full; the notes on the review screen say the answer was cut off so you can check the items. The AI link test report says "(cut off, repaired)".
+- 2026-12-14: 139 unit tests.
+
 ## [0.1.11] - 2026-12-14
 
 A more colourful interface. Development release; all features unchanged.

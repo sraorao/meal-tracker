@@ -120,4 +120,32 @@ class ReplyParserTest {
         assertEquals(450.0, ReplyParser.numberIn("400-500")!!, 0.0)
         assertNull(ReplyParser.numberIn("none"))
     }
+
+    // A reply cut off part-way, as reported on the phone: only the first item was being used.
+    private val cutOff = """{"meal_name": "Oats in milk", "scale_reading_g": 253, "items": [{"name": "rolled oats", "grams": 43, "kcal": 161, "protein_g": 4.7, "carbs_g": 25.8, "fat_g": 3.4, "confidence": "high"}, {"name": "semi-skimmed milk", "grams": 210, "kcal": 97, "protein_g": 7.6, "carbs_g": 10.1, "fat_g": 3.6, "confidence": "med"}], "total_kcal": 258, "notes": "Scale appears tar"""
+
+    @Test fun cutOffReplyKeepsEveryItem() {
+        val m = ok("Here's my estimate:\n\n```json\n$cutOff")
+        assertEquals(listOf("rolled oats", "semi-skimmed milk"), m.items.map { it.name })
+        assertEquals(258.0, m.totalKcal, 0.0)
+        assertEquals(253.0, m.scaleReadingG!!, 0.0)
+        assertEquals("Scale appears tar", m.notes)
+        assertTrue(m.truncated)
+    }
+
+    @Test fun cutOffInsideAKeyOrAnItem() {
+        val inKey = ok(cutOff.substringBefore(", \"notes\"") + ", \"no")
+        assertEquals(2, inKey.items.size)
+        assertEquals(258.0, inKey.totalKcal, 0.0)
+
+        val inItem = ok(cutOff.substringBefore("\"grams\": 210") + "\"gra")
+        assertEquals(listOf("rolled oats", "semi-skimmed milk"), inItem.items.map { it.name })
+        assertTrue(inItem.truncated)
+    }
+
+    @Test fun completeReplyIsNotMarkedCutOff() {
+        val m = ok("$cutOff\"}")
+        assertFalse(m.truncated)
+        assertEquals(2, m.items.size)
+    }
 }
