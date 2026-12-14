@@ -5,22 +5,24 @@
 # Usage: scripts/setup_android_sdk.sh
 # Env overrides:
 #   ANDROID_SDK_ROOT  install location        (default: ~/Android/Sdk)
-#   PLATFORM          SDK platform to install (default: android-36)
-#   BUILD_TOOLS       build-tools version     (default: 36.0.0)
+#   PLATFORM          SDK platform to install (default: android-37.1, matches compileSdk)
+#   BUILD_TOOLS       build-tools version     (default: 37.0.0)
+#
+# Packages are installed with Google's `android` CLI (the successor to sdkmanager)
+# using --no-metrics, so no usage data is sent to Google.
 set -euo pipefail
 
 SDK="${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}"
-PLATFORM="${PLATFORM:-android-36}"
-BUILD_TOOLS="${BUILD_TOOLS:-36.0.0}"
+PLATFORM="${PLATFORM:-android-37.1}"
+BUILD_TOOLS="${BUILD_TOOLS:-37.0.0}"
 REPO_URL="https://dl.google.com/android/repository"
 
-command -v java >/dev/null || { echo "Java (JDK 17+) is required" >&2; exit 1; }
 command -v curl >/dev/null && command -v unzip >/dev/null || { echo "curl and unzip are required" >&2; exit 1; }
 
 mkdir -p "$SDK"
-SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+ANDROID_CLI="$SDK/cmdline-tools/latest/bin/android"
 
-if [[ ! -x "$SDKMANAGER" ]]; then
+if [[ ! -x "$ANDROID_CLI" ]]; then
   echo "Finding latest command-line tools..."
   ZIP=$(curl -fsSL "$REPO_URL/repository2-3.xml" \
         | grep -o 'commandlinetools-linux-[0-9]*_latest.zip' \
@@ -35,20 +37,18 @@ if [[ ! -x "$SDKMANAGER" ]]; then
   rm -rf "$SDK/cmdline-tools/latest"
   mv "$TMP/cmdline-tools" "$SDK/cmdline-tools/latest"
 fi
+[[ -x "$ANDROID_CLI" ]] || { echo "This cmdline-tools release has no 'android' CLI; update the script" >&2; exit 1; }
 
-echo "Accepting SDK licences..."
-yes | "$SDKMANAGER" --no-metrics --sdk_root="$SDK" --licenses >/dev/null || true
+cli() { "$ANDROID_CLI" --no-metrics --sdk="$SDK" "$@" </dev/null; }
 
-echo "Installing platform-tools, platforms;$PLATFORM, build-tools;$BUILD_TOOLS..."
-"$SDKMANAGER" --no-metrics --sdk_root="$SDK" --install \
-  "platform-tools" "platforms;$PLATFORM" "build-tools;$BUILD_TOOLS"
+echo "Installing platform-tools, platforms/$PLATFORM, build-tools/$BUILD_TOOLS..."
+cli sdk install "platform-tools" "platforms/$PLATFORM" "build-tools/$BUILD_TOOLS"
 
 echo
 echo "Installed:"
-"$SDKMANAGER" --no-metrics --sdk_root="$SDK" --list_installed 2>/dev/null | grep -E '^\s*(platform|build-tools|cmdline)' || true
+cli sdk list 2>/dev/null | grep -E '^\s*(platforms|build-tools|platform-tools|cmdline-tools)' || true
 cat <<EOF
 
-Done. Add these lines to ~/.bashrc (or equivalent):
-  export ANDROID_HOME="$SDK"
-  export PATH="\$ANDROID_HOME/cmdline-tools/latest/bin:\$ANDROID_HOME/platform-tools:\$PATH"
+Done. To build, run:  source scripts/env.sh && ./gradlew assembleDebug
+(scripts/env.sh sets ANDROID_HOME=$SDK and the JDK from the meal-tracker conda env.)
 EOF

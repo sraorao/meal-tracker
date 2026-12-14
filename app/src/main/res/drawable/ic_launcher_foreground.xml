@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- plate: outer ring -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M58,54m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0M58,54m-14,0a14,14 0,1 0,28 0a14,14 0,1 0,-28 0" />
+    <!-- fork -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,34h2v10h1.5v-10h2v10h1.5v-10h2v12c0,2 -1.5,3.5 -3.5,3.8v24.2h-4v-24.2c-2,-0.3 -3.5,-1.8 -3.5,-3.8z" />
+</vector>

@@ -17,12 +17,12 @@ You want a personal Android app that:
 
 ## Stack
 
-- Kotlin, Jetpack Compose and Material 3. A single `app` module; `minSdk 26`, `targetSdk 35`.
+- Kotlin, Jetpack Compose and Material 3. A single `app` module; `minSdk 26`, `targetSdk 35`, `compileSdk 37.1` (required by current AndroidX libraries).
 - Room for records, DataStore for settings, and kotlinx.serialization for the AI reply and backup JSON.
 - The system camera via `ACTION_IMAGE_CAPTURE` and a FileProvider, so the app needs no CAMERA permission. Gallery photos come through the Photo Picker.
 - Android `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE`, using the on-device recogniser on Android 13+. The only runtime permission is RECORD_AUDIO.
 - Manual dependency injection with one `AppContainer`, because the app is small.
-- Build with the Gradle wrapper on the command line. The SDK goes into `~/Android/Sdk` via `scripts/setup_android_sdk.sh` (cmdline-tools, `platforms;android-35`, `build-tools`). Android Studio is optional.
+- Build with the Gradle wrapper (Gradle 9.9.4, AGP 9.5.3, Kotlin 2.4.21) on the command line. The SDK goes into `~/Android/Sdk` via `scripts/setup_android_sdk.sh` (cmdline-tools, `platforms/android-37.1`, `build-tools/37.0.0`, installed with `android --no-metrics`). The JDK is OpenJDK 21 from the `meal-tracker` conda env; `source scripts/env.sh` sets `JAVA_HOME` and `ANDROID_HOME`. Android Studio is optional.
 
 ## Key designs
 
