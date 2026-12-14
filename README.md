@@ -7,7 +7,7 @@ A personal, local-first Android app for estimating meal calories from photos (in
 
 See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap. Progress is tracked with [Beads](https://github.com/steveyegge/beads): run `bd ready` to see what to work on next.
 
-Status: development releases (0.1.x). v0.1.4 has first-run setup, the calorie target and its breakdown, weight logging, activity logging (by text or speech, plus default activities), and an AI link test screen for trying the Claude/ChatGPT round trip; meal logging is still to come.
+Status: development releases (0.1.x). v0.1.5 has first-run setup, the calorie target and its breakdown, meal logging via Claude or ChatGPT (photo and/or spoken or typed description) or by hand, weight logging, and activity logging (by text or speech, plus default activities). Backup and restore, history and charts are still to come.
 
 ## Installing on your phone
 

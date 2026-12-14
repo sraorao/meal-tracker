@@ -2,13 +2,7 @@ package app.mealtracker.ui.aitest
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -38,16 +31,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
@@ -62,9 +49,8 @@ import app.mealtracker.ai.PhotoPrep
 import app.mealtracker.ai.ReplyInbox
 import app.mealtracker.ai.ShareTarget
 import app.mealtracker.speech.SpeechTextField
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import app.mealtracker.ui.common.Thumbnail
+import app.mealtracker.ui.common.rememberPhotoPicker
 import java.io.File
 
 /**
@@ -75,7 +61,6 @@ import java.io.File
 @Composable
 fun AiTestScreen(vm: AiTestViewModel, sharer: AiSharer, inbox: ReplyInbox, onBack: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val support = remember { ShareTarget.entries.mapNotNull { t -> t.packageName?.let { t to sharer.support(it) } }.toMap() }
 
     // Reply routes 1 and 2: the clipboard, read when we come back. Android 10+ only allows
@@ -88,27 +73,11 @@ fun AiTestScreen(vm: AiTestViewModel, sharer: AiSharer, inbox: ReplyInbox, onBac
     val incoming by inbox.latest.collectAsState()
     LaunchedEffect(incoming) { inbox.take()?.let(vm::onShared) }
 
-    fun usePhoto(source: Uri, label: String) {
-        scope.launch {
-            try {
-                val prepared = withContext(Dispatchers.IO) {
-                    sharer.sharedDir.listFiles()?.forEach { it.delete() }
-                    PhotoPrep.prepare(context.contentResolver, source, File(sharer.sharedDir, "meal-${System.currentTimeMillis()}.jpg"))
-                }
-                vm.onPhotoReady(prepared.file.path, PhotoPrep.describe(prepared), label)
-            } catch (e: Exception) {
-                vm.onPhotoFailed(e.message ?: e.javaClass.simpleName)
-            }
-        }
-    }
-
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        uri?.let { usePhoto(it, "gallery") }
-    }
-    val captureUri = remember { sharer.uriFor(sharer.captureFile) }
-    val take = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        if (ok) usePhoto(captureUri, "camera") else vm.addLog("Camera: no photo taken")
-    }
+    val photos = rememberPhotoPicker(
+        sharer,
+        onReady = { p, label -> vm.onPhotoReady(p.file.path, PhotoPrep.describe(p), label) },
+        onError = vm::onPhotoFailed,
+    )
 
     fun send() {
         val prompt = vm.prompt()
@@ -153,10 +122,8 @@ fun AiTestScreen(vm: AiTestViewModel, sharer: AiSharer, inbox: ReplyInbox, onBac
 
             Section("1. Meal") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { take.launch(captureUri) }) { Text("Take photo") }
-                    OutlinedButton(onClick = {
-                        pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    }) { Text("Choose photo") }
+                    Button(onClick = photos.take) { Text("Take photo") }
+                    OutlinedButton(onClick = photos.choose) { Text("Choose photo") }
                 }
                 vm.photoPath?.let { path ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -268,17 +235,6 @@ private fun SwitchRow(label: String, checked: Boolean, enabled: Boolean = true, 
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
-}
-
-@Composable
-private fun Thumbnail(path: String) {
-    if (LocalInspectionMode.current) return
-    val bitmap by produceState<ImageBitmap?>(null, path) {
-        value = withContext(Dispatchers.IO) {
-            BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = 8 })?.asImageBitmap()
-        }
-    }
-    bitmap?.let { Image(it, contentDescription = "Meal photo", Modifier.size(96.dp), contentScale = ContentScale.Crop) }
 }
 
 @Composable

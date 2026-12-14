@@ -6,6 +6,7 @@ import app.mealtracker.activity.ActivityLogger
 import app.mealtracker.data.db.ActivityDao
 import app.mealtracker.data.db.ActivityEntry
 import app.mealtracker.data.db.MealDao
+import app.mealtracker.data.db.MealWithItems
 import app.mealtracker.data.db.WeightDao
 import app.mealtracker.data.db.WeightEntry
 import app.mealtracker.data.settings.Settings
@@ -23,6 +24,7 @@ import java.time.LocalDate
 data class HomeState(
     val settings: Settings,
     val latestWeight: WeightEntry?,
+    val meals: List<MealWithItems>,
     val eatenKcal: Double,
     val activities: List<ActivityEntry>,
     val plan: DailyPlan?,
@@ -47,15 +49,16 @@ class HomeViewModel(
     val state: StateFlow<HomeState?> = combine(
         settings.settings,
         weights.observeLatest(),
-        meals.observeKcalForDay(day),
+        meals.observeDay(day),
         activities.observeDay(day),
-    ) { s, latest, eaten, todays ->
+    ) { s, latest, todaysMeals, todays ->
         val activity = todays.sumOf { it.kcal }
         val current = latest?.weightKg ?: s.goal.startWeightKg
         HomeState(
             settings = s,
             latestWeight = latest,
-            eatenKcal = eaten,
+            meals = todaysMeals,
+            eatenKcal = todaysMeals.sumOf { it.meal.totalKcal },
             activities = todays,
             plan = current?.let { CalorieEngine.dailyPlan(s.profile, s.goal, it, activity, today) },
             progress = current?.let { CalorieEngine.progress(s.goal, it) },

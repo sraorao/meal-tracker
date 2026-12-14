@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-14
+
+Meal logging. Development release.
+
+### Added
+- 2026-12-14: Add meal: take or choose a photo and/or type or say what you ate, pick Claude or ChatGPT, and send. The AI app opens with the photo and the request is copied for you to paste (Claude ignores text sent with a photo, as found in the AI link test). Step-by-step guidance while you're in the AI app. (mt-ffr.1, mt-ffr.2)
+- 2026-12-14: The answer comes back when you return to Meal Tracker: the clipboard is read once the screen has focus. Also by Read clipboard, a paste box, or sharing the answer to Meal Tracker. An answer with no food (0 kcal) is reported instead of being saved. (mt-ffr.4)
+- 2026-12-14: Review before saving: meal name, date, scale reading, each food with grams and kcal (changing the grams rescales that food's kcal and macros), add or remove foods, total, notes. Or enter calories yourself without an AI. (mt-ffr.5)
+- 2026-12-14: Saved meals keep their photo (the downscaled copy, in the app's private folder), your description and the AI's full answer. Today screen lists today's meals with times and calories, and they count towards Eaten; tap one to edit or delete it. (mt-ffr.6)
+- 2026-12-14: A meal in progress (photo, description, chosen app, answer) survives Android closing the app in the background while you're in the AI app.
+- 2026-12-14: The chosen AI app is remembered for next time. The AI link test screen stays available at the bottom of the Today screen.
+- 2026-12-14: Meals logged for an earlier date are timed at noon on that day.
+- 2026-12-14: 106 unit tests.
+
 ## [0.1.4] - 2026-12-14
 
 AI link test. Development release.

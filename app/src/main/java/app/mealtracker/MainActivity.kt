@@ -13,10 +13,14 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import androidx.lifecycle.createSavedStateHandle
 import app.mealtracker.ui.activity.ActivitiesScreen
 import app.mealtracker.ui.activity.ActivitiesViewModel
 import app.mealtracker.ui.aitest.AiTestScreen
 import app.mealtracker.ui.aitest.AiTestViewModel
+import app.mealtracker.ui.meal.AddMealScreen
+import app.mealtracker.ui.meal.AddMealViewModel
 import app.mealtracker.ui.home.HomeScreen
 import app.mealtracker.ui.home.HomeViewModel
 import app.mealtracker.ui.weight.WeightScreen
@@ -42,6 +46,7 @@ class MainActivity : ComponentActivity() {
 @Serializable object WeightRoute
 @Serializable object ActivitiesRoute
 @Serializable object AiTestRoute
+@Serializable data class AddMealRoute(val mealId: Long = 0)
 
 @Composable
 fun AppRoot(container: AppContainer) {
@@ -71,6 +76,8 @@ fun AppRoot(container: AppContainer) {
             state?.let {
                 HomeScreen(it, onEditProfile = { nav.navigate(ProfileRoute) }, onLogWeight = { nav.navigate(WeightRoute) },
                     onActivities = { nav.navigate(ActivitiesRoute) },
+                    onAddMeal = { nav.navigate(AddMealRoute()) },
+                    onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
                     onAiTest = { nav.navigate(AiTestRoute) },
                 )
             }
@@ -88,6 +95,19 @@ fun AppRoot(container: AppContainer) {
             val vm = viewModel { WeightViewModel(container.settings, container.database.weightDao()) }
             WeightScreen(vm, onBack = { nav.popBackStack() })
         }
+        composable<AddMealRoute> { entry ->
+            val route = entry.toRoute<AddMealRoute>()
+            val vm = viewModel {
+                AddMealViewModel(
+                    createSavedStateHandle(), container.settings, container.database.mealDao(),
+                    container.photoDir, mealId = route.mealId,
+                )
+            }
+            AddMealScreen(
+                vm, container.aiSharer, container.replyInbox,
+                onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() },
+            )
+        }
         composable<AiTestRoute> {
             val vm = viewModel { AiTestViewModel() }
             AiTestScreen(vm, container.aiSharer, container.replyInbox, onBack = { nav.popBackStack() })
@@ -100,9 +120,13 @@ fun AppRoot(container: AppContainer) {
         }
     }
 
-    // A reply shared into the app (ShareReceiverActivity) opens the AI link test screen.
+    // An AI answer shared into the app (ShareReceiverActivity) goes to the meal being added,
+    // or starts a new one. The AI link test screen takes it if that is open.
     val incoming by container.replyInbox.latest.collectAsState()
     LaunchedEffect(incoming) {
-        if (incoming != null && nav.currentDestination?.hasRoute<AiTestRoute>() != true) nav.navigate(AiTestRoute)
+        val here = nav.currentDestination
+        if (incoming != null && here?.hasRoute<AiTestRoute>() != true && here?.hasRoute<AddMealRoute>() != true) {
+            nav.navigate(AddMealRoute())
+        }
     }
 }
