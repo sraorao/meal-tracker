@@ -8,10 +8,20 @@
     <!-- Speech input for meals, activities and weight. Requested only when the microphone is tapped. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- Read-only access to workouts, steps, calories and distance in Health Connect
+         (e.g. from a fitness band via Gadgetbridge). Asked for only when you tap Connect. -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+
     <!-- Lets the app see whether the Claude / ChatGPT apps are installed (Android 11+ package visibility). -->
     <queries>
         <package android:name="com.anthropic.claude" />
         <package android:name="com.openai.chatgpt" />
+        <!-- Health Connect app (Android 13 and earlier; built into Android 14+). -->
+        <package android:name="com.google.android.apps.healthdata" />
         <!-- Speech recognition services (Android 11+ package visibility). -->
         <intent>
             <action android:name="android.speech.RecognitionService" />
@@ -53,6 +63,27 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Health Connect's "why does this app need access" page (required by Health Connect). -->
+        <activity
+            android:name=".HealthPrivacyActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <!-- The same page on Android 14+. -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".HealthPrivacyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Shares the meal photo with the chosen AI app (one-off read grant) and receives
              camera photos. Only the cache folders below are exposed. -->

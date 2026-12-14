@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import app.mealtracker.BuildInfo
 import app.mealtracker.data.db.ActivityEntry
 import app.mealtracker.data.db.ActivityPreset
+import app.mealtracker.data.db.DismissedWorkout
 import app.mealtracker.data.db.Meal
 import app.mealtracker.data.db.MealItem
 import app.mealtracker.data.db.MealTrackerDatabase
@@ -50,6 +51,8 @@ data class BackupData(
     val mealItems: List<MealItem> = emptyList(),
     val activityPresets: List<ActivityPreset> = emptyList(),
     val activityEntries: List<ActivityEntry> = emptyList(),
+    /** Since schema 2. */
+    val dismissedWorkouts: List<DismissedWorkout> = emptyList(),
 )
 
 sealed interface Inspection {
@@ -81,6 +84,7 @@ class BackupManager(
             mealItems = db.mealDao().allItems(),
             activityPresets = db.activityDao().allPresets(),
             activityEntries = db.activityDao().allEntries(),
+            dismissedWorkouts = db.activityDao().allDismissed(),
         )
         val s = settings.current()
 
@@ -163,6 +167,7 @@ class BackupManager(
             db.withTransaction {
                 db.activityDao().clearEntries()
                 db.activityDao().clearPresets()
+                db.activityDao().clearDismissed()
                 db.mealDao().clear()
                 db.weightDao().clear()
                 db.weightDao().insertAll(data.weights)
@@ -170,6 +175,7 @@ class BackupManager(
                 db.mealDao().insertAllItems(data.mealItems)
                 db.activityDao().insertAllPresets(data.activityPresets)
                 db.activityDao().insertAllEntries(data.activityEntries)
+                db.activityDao().insertAllDismissed(data.dismissedWorkouts)
             }
             settings.replace(restoredSettings)
 
@@ -214,7 +220,9 @@ object BackupMigrations {
         var d = data
         for (v in from until to) {
             d = when (v) {
-                // 1 -> 2: example: d = JsonObject(d + ("newTable" to JsonArray(emptyList())))
+                // 1 -> 2 added activityEntries[].externalId and dismissedWorkouts; both have
+                // defaults, so version 1 files load unchanged.
+                1 -> d
                 else -> d
             }
         }

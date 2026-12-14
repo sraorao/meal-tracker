@@ -1,15 +1,23 @@
 package app.mealtracker.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import app.mealtracker.BuildInfo
 
 @Database(
-    entities = [WeightEntry::class, Meal::class, MealItem::class, ActivityPreset::class, ActivityEntry::class],
+    entities = [
+        WeightEntry::class, Meal::class, MealItem::class, ActivityPreset::class, ActivityEntry::class,
+        DismissedWorkout::class,
+    ],
     version = BuildInfo.SCHEMA_VERSION,
     exportSchema = true,
+    autoMigrations = [
+        // 1 -> 2: activity_entry.externalId and dismissed_workout, for band workouts.
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 abstract class MealTrackerDatabase : RoomDatabase() {
     abstract fun weightDao(): WeightDao
@@ -21,8 +29,8 @@ abstract class MealTrackerDatabase : RoomDatabase() {
 
         fun create(context: Context): MealTrackerDatabase =
             Room.databaseBuilder(context, MealTrackerDatabase::class.java, FILE_NAME)
-                // Add Migration objects here when SCHEMA_VERSION goes up; never
-                // fall back to destructive migration: this is the only copy of the data.
+                // Schema changes use autoMigrations above (or Migration objects added here);
+                // never fall back to destructive migration: this is the only copy of the data.
                 .build()
     }
 }

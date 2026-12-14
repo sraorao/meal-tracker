@@ -6,5 +6,5 @@ object BuildInfo {
     const val VERSION = BuildConfig.VERSION_NAME
 
     /** Bump when the backup/database layout changes; restore checks it. */
-    const val SCHEMA_VERSION = 1
+    const val SCHEMA_VERSION = 2
 }

@@ -54,7 +54,7 @@ private fun kcal(x: Double) = "%,d kcal".format(CalorieEngine.display(x))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ActivitiesScreen(vm: ActivitiesViewModel, onBack: () -> Unit) {
+fun ActivitiesScreen(vm: ActivitiesViewModel, onBack: () -> Unit, bandCard: @Composable () -> Unit = {}) {
     val entries by vm.entries.collectAsState()
     val presets by vm.presets.collectAsState()
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -86,6 +86,8 @@ fun ActivitiesScreen(vm: ActivitiesViewModel, onBack: () -> Unit) {
             } else {
                 item { TextButton(onClick = { picking = true }) { Text("Choose from the activity list") } }
             }
+
+            item { bandCard() }
 
             item { SectionTitle("Today", entries.sumOf { it.kcal }.takeIf { entries.isNotEmpty() }) }
             if (entries.isEmpty()) item { Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall) }

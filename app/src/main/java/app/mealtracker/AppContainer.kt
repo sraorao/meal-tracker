@@ -7,6 +7,8 @@ import app.mealtracker.activity.ActivityTextParser
 import app.mealtracker.ai.AiSharer
 import app.mealtracker.ai.ReplyInbox
 import app.mealtracker.backup.BackupManager
+import app.mealtracker.health.HealthConnectSource
+import app.mealtracker.health.HealthSource
 import app.mealtracker.data.db.MealTrackerDatabase
 import app.mealtracker.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -44,4 +46,7 @@ class AppContainer(context: Context) {
 
     /** Single-folder backup and restore. */
     val backup: BackupManager by lazy { BackupManager(database, settings, photoDir) }
+
+    /** Read-only Health Connect access, for band workouts. */
+    val health: HealthSource by lazy { HealthConnectSource(appContext) }
 }

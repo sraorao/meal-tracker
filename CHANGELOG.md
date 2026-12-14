@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-14
+
+Workouts from a fitness band, through Health Connect. Development release.
+
+### Added
+- 2026-12-14: **From your band** on the Activities screen: workouts from the last 7 days in Health Connect (e.g. Honor Band 5 → Gadgetbridge → Health Connect), each with Meal Tracker's calorie estimate and the band's own. **Add**, **Add with band's kcal** or **Ignore**; each workout is offered once, and activities already logged that day are flagged to avoid counting twice. (mt-0vz)
+- 2026-12-14: Workout types and speeds are matched to Compendium activities (e.g. a 6 km/h walk is "Walking, brisk").
+- 2026-12-14: Today's steps are shown for information; they aren't added to the allowance, which already includes everyday moving about.
+- 2026-12-14: **Check band data** screen: steps, active calories, workouts and their source app for each of the last 7 days, with a copyable report.
+- 2026-12-14: Health Connect privacy page explaining what is read and why.
+- 2026-12-14: 131 unit tests, including upgrading a version 1 database and restoring a version 1 backup.
+
+### Changed
+- 2026-12-14: Database schema version 2 (band workout id on activities, list of ignored workouts), upgraded automatically. Backups include ignored workouts; backups from earlier versions still restore.
+- 2026-12-14: Read-only Health Connect permissions (exercise, steps, active and total calories, distance), asked for only when you tap Connect. Still no internet permission.
+
 ## [0.1.8] - 2026-12-14
 
 Missed automatic activities, and a user guide. Development release.

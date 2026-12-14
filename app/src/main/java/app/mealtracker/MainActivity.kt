@@ -20,6 +20,9 @@ import androidx.navigation.toRoute
 import androidx.lifecycle.createSavedStateHandle
 import app.mealtracker.ui.activity.ActivitiesScreen
 import app.mealtracker.ui.activity.ActivitiesViewModel
+import app.mealtracker.ui.activity.BandCard
+import app.mealtracker.ui.activity.BandCheckScreen
+import app.mealtracker.ui.activity.BandViewModel
 import app.mealtracker.ui.aitest.AiTestScreen
 import app.mealtracker.ui.backup.BackupScreen
 import app.mealtracker.ui.backup.BackupViewModel
@@ -59,6 +62,7 @@ class MainActivity : ComponentActivity() {
 @Serializable object BackupRoute
 @Serializable data class AddMealRoute(val mealId: Long = 0, val epochDay: Long? = null)
 @Serializable object HistoryRoute
+@Serializable object BandCheckRoute
 @Serializable data class DayRoute(val epochDay: Long)
 
 @Composable
@@ -109,7 +113,18 @@ fun AppRoot(container: AppContainer) {
                     container.activityLogger, container.database.activityDao(),
                 )
             }
-            ActivitiesScreen(vm, onBack = { nav.popBackStack() })
+            val band = viewModel {
+                BandViewModel(container.health, container.activityCatalog, container.activityLogger, container.database.activityDao())
+            }
+            ActivitiesScreen(vm, onBack = { nav.popBackStack() }, bandCard = {
+                BandCard(band, onCheck = { nav.navigate(BandCheckRoute) })
+            })
+        }
+        composable<BandCheckRoute> {
+            val band = viewModel {
+                BandViewModel(container.health, container.activityCatalog, container.activityLogger, container.database.activityDao())
+            }
+            BandCheckScreen(band, onBack = { nav.popBackStack() })
         }
         composable<WeightRoute> {
             val vm = viewModel { WeightViewModel(container.settings, container.database.weightDao()) }

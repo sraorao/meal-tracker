@@ -57,6 +57,26 @@ with one tap, or switch on **Log automatically on these days**. Automatic ones a
 when you open the app, including any days you missed (up to a month). If you didn't do it one
 day, delete that day's entry: it won't come back.
 
+### Workouts from a fitness band
+
+If your band's data reaches Android's **Health Connect** (for example Honor Band → Gadgetbridge →
+Health Connect), Meal Tracker can offer the workouts you record on the band.
+
+1. In Gadgetbridge: **Settings → External Integrations → Health Connect**, turn on the export,
+   select your band, and turn on **Sync after device sync**.
+2. In Meal Tracker: **Log activity** → **From your band** → **Connect to Health Connect**, and allow
+   the permissions. Meal Tracker only reads; nothing leaves the phone.
+3. Workouts from the last 7 days appear with two calorie figures: Meal Tracker's own (worked out
+   like every other activity, from the workout type, speed where the band recorded distance,
+   your weight and the time) and the band's. Tap **Add** to use Meal Tracker's figure,
+   **Add with band's kcal** to use the band's, or **Ignore**. Each workout is offered once.
+4. If you've already logged something by hand that day, it's shown in red so you don't count
+   the same walk twice.
+
+Steps are shown for information only: everyday moving about is already in your baseline
+allowance, so steps aren't added to it. **Check band data** lists what Meal Tracker can see in
+Health Connect day by day, with a report you can copy.
+
 ## Weight
 
 Today → **Log weight**. Say or type it: "72.4", "seventy-two point four kilos", "11 stone 6",
@@ -109,6 +129,7 @@ uploaded there.
 | Claude or ChatGPT shows as "not installed" | Install it from the Play Store, or use the other one. |
 | The microphone doesn't understand me | Speech uses the phone's own recogniser; check the phone's language settings, or type instead. |
 | "Can't use this folder" when backing up | Choose or create a folder inside Downloads rather than Downloads itself. |
+| No workouts under **From your band** | Workouts must be started on the band itself. Open **Check band data**: if steps show but no workouts, the band hasn't recorded any; if nothing shows, check Gadgetbridge has synced and exported (its Debug menu has **Trigger manual sync**). |
 | Installing an update says the app isn't compatible | Updates must be signed with the same key; see the README. Back up first. |
 
 The **AI link test** at the bottom of the Today screen checks the hand-over to Claude or ChatGPT

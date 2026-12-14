@@ -48,7 +48,7 @@ class BackupManagerTest {
         val settings = SettingsRepository.fromFile(File(root, "settings.json"), CoroutineScope(SupervisorJob() + Dispatchers.IO))
         val photoDir = File(root, "photos").apply { mkdirs() }
         val backup = BackupManager(
-            db, settings, photoDir, appVersion = "0.1.6", schemaVersion = 1,
+            db, settings, photoDir, appVersion = "0.1.9", schemaVersion = 2,
             now = { OffsetDateTime.of(2026, 12, 14, 20, 0, 0, 0, ZoneOffset.UTC) },
         )
     }
@@ -82,6 +82,7 @@ class BackupManagerTest {
         old.db.activityDao().insertEntry(
             ActivityEntry(epochDay = 20436, timestamp = 5, description = "Cycle to work", met = 6.8, minutes = 25, kcal = 170.0, presetId = presetId, source = ActivitySource.PRESET_AUTO),
         )
+        old.db.activityDao().dismiss(app.mealtracker.data.db.DismissedWorkout("hc-123", 9))
         assertTrue(mealId > 0)
     }
 
@@ -94,7 +95,7 @@ class BackupManagerTest {
         val dir = File(usb, name)
         assertEquals(setOf("manifest.json", "data.json", "settings.json", "photos"), dir.list()!!.toSet())
         assertEquals(listOf("meal-a.jpg"), File(dir, "photos").list()!!.toList())
-        assertTrue(File(dir, "manifest.json").readText().contains("\"appVersion\": \"0.1.6\""))
+        assertTrue(File(dir, "manifest.json").readText().contains("\"appVersion\": \"0.1.9\""))
 
         // The new phone has its own leftovers, which the restore replaces.
         new.db.weightDao().insertAll(listOf(WeightEntry(epochDay = 1, timestamp = 1, weightKg = 99.0)))
@@ -110,6 +111,7 @@ class BackupManagerTest {
         assertEquals(old.db.mealDao().allItems(), new.db.mealDao().allItems())
         assertEquals(old.db.activityDao().allPresets(), new.db.activityDao().allPresets())
         assertEquals(old.db.activityDao().allEntries(), new.db.activityDao().allEntries())
+        assertEquals(listOf("hc-123"), new.db.activityDao().dismissedIds())
         assertEquals(settings, new.settings.current())
         assertEquals(listOf("meal-a.jpg"), new.photoDir.list()!!.toList())
         assertTrue(File(new.photoDir, "meal-a.jpg").readBytes().contentEquals(byteArrayOf(9, 8, 7)))
@@ -129,11 +131,28 @@ class BackupManagerTest {
         val (name, _) = old.backup.export(FileFolder(usb))
         val dir = File(usb, name)
         val manifest = File(dir, "manifest.json")
-        manifest.writeText(manifest.readText().replace("\"schemaVersion\": 1", "\"schemaVersion\": 2"))
+        manifest.writeText(manifest.readText().replace("\"schemaVersion\": 2", "\"schemaVersion\": 3"))
         assertTrue((new.backup.inspect(FileFolder(dir)) as Inspection.Problem).message.contains("newer Meal Tracker"))
 
         manifest.writeText("not json")
         assertTrue((new.backup.inspect(FileFolder(dir)) as Inspection.Problem).message.contains("can't be read"))
+    }
+
+    @Test fun version1BackupStillRestores() = runBlocking {
+        // A backup from v0.1.6–v0.1.8 (schema 1): no externalId, no dismissedWorkouts.
+        val (name, _) = old.backup.export(FileFolder(usb))
+        val dir = File(usb, name)
+        val manifest = File(dir, "manifest.json")
+        manifest.writeText(manifest.readText().replace("\"schemaVersion\": 2", "\"schemaVersion\": 1"))
+        val data = File(dir, "data.json")
+        data.writeText(
+            data.readText().replace(Regex(",\\s*\"externalId\": null"), "")
+                .replace(Regex(",\\s*\"dismissedWorkouts\": \\[[^\\]]*\\]"), ""),
+        )
+        assertFalse(data.readText().contains("dismissedWorkouts"))
+        val restored = new.backup.restore(new.backup.inspect(FileFolder(dir)) as Inspection.Found)
+        assertEquals(1, restored.activityEntries)
+        assertTrue(new.db.activityDao().dismissedIds().isEmpty())
     }
 
     @Test fun brokenDataLeavesPhoneUnchanged() = runBlocking {

@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
 enum class MealSource { CLAUDE, CHATGPT, MANUAL }
 
 /** How an activity entry was created. */
-enum class ActivitySource { MANUAL, PRESET_TAP, PRESET_AUTO }
+enum class ActivitySource { MANUAL, PRESET_TAP, PRESET_AUTO, HEALTH_CONNECT }
 
 @Serializable
 @Entity(tableName = "weight_entry", indices = [Index("epochDay")])
@@ -110,7 +110,7 @@ data class ActivityPreset(
         childColumns = ["presetId"],
         onDelete = ForeignKey.SET_NULL,
     )],
-    indices = [Index("epochDay"), Index("presetId")],
+    indices = [Index("epochDay"), Index("presetId"), Index("externalId")],
 )
 data class ActivityEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -124,4 +124,14 @@ data class ActivityEntry(
     val kcal: Double,
     val presetId: Long? = null,
     val source: ActivitySource = ActivitySource.MANUAL,
+    /** Health Connect record id, for workouts imported from a fitness band. */
+    val externalId: String? = null,
+)
+
+/** A band workout the user chose not to import, so it isn't offered again. */
+@Serializable
+@Entity(tableName = "dismissed_workout")
+data class DismissedWorkout(
+    @PrimaryKey val externalId: String,
+    val dismissedAt: Long,
 )

@@ -33,19 +33,22 @@ class ActivityLogger(
         source: ActivitySource = ActivitySource.MANUAL,
         presetId: Long? = null,
         kcalOverride: Double? = null,
+        externalId: String? = null,
+        timestamp: Long? = null,
     ): Boolean {
         val kcal = kcalOverride ?: currentWeightKg()?.let { CalorieEngine.activityKcal(met, it, minutes.toDouble()) }
             ?: return false
         activities.insertEntry(
             ActivityEntry(
                 epochDay = date.toEpochDay(),
-                timestamp = timestampFor(date),
+                timestamp = timestamp ?: timestampFor(date),
                 description = description,
                 met = met,
                 minutes = minutes,
                 kcal = kcal,
                 presetId = presetId,
                 source = source,
+                externalId = externalId,
             )
         )
         return true

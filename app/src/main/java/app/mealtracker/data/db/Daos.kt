@@ -115,6 +115,15 @@ interface ActivityDao {
     @Insert suspend fun insertAllPresets(presets: List<ActivityPreset>)
     @Insert suspend fun insertAllEntries(entries: List<ActivityEntry>)
     @Query("DELETE FROM activity_entry") suspend fun clearEntries()
+
+    // Band workouts (Health Connect)
+    @Query("SELECT externalId FROM activity_entry WHERE externalId IS NOT NULL")
+    suspend fun importedIds(): List<String>
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE) suspend fun dismiss(d: DismissedWorkout)
+    @Query("SELECT externalId FROM dismissed_workout") suspend fun dismissedIds(): List<String>
+    @Query("SELECT * FROM dismissed_workout ORDER BY externalId") suspend fun allDismissed(): List<DismissedWorkout>
+    @Insert suspend fun insertAllDismissed(items: List<DismissedWorkout>)
+    @Query("DELETE FROM dismissed_workout") suspend fun clearDismissed()
     @Query("DELETE FROM activity_preset") suspend fun clearPresets()
 }
 
