@@ -11,6 +11,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import app.mealtracker.ui.activity.ActivitiesScreen
+import app.mealtracker.ui.activity.ActivitiesViewModel
 import app.mealtracker.ui.home.HomeScreen
 import app.mealtracker.ui.home.HomeViewModel
 import app.mealtracker.ui.weight.WeightScreen
@@ -34,6 +36,7 @@ class MainActivity : ComponentActivity() {
 @Serializable object HomeRoute
 @Serializable object ProfileRoute
 @Serializable object WeightRoute
+@Serializable object ActivitiesRoute
 
 @Composable
 fun AppRoot(container: AppContainer) {
@@ -56,12 +59,24 @@ fun AppRoot(container: AppContainer) {
                 HomeViewModel(
                     container.settings, container.database.weightDao(),
                     container.database.mealDao(), container.database.activityDao(),
+                    container.activityLogger,
                 )
             }
             val state by vm.state.collectAsState()
             state?.let {
-                HomeScreen(it, onEditProfile = { nav.navigate(ProfileRoute) }, onLogWeight = { nav.navigate(WeightRoute) })
+                HomeScreen(it, onEditProfile = { nav.navigate(ProfileRoute) }, onLogWeight = { nav.navigate(WeightRoute) },
+                    onActivities = { nav.navigate(ActivitiesRoute) },
+                )
             }
+        }
+        composable<ActivitiesRoute> {
+            val vm = viewModel {
+                ActivitiesViewModel(
+                    container.activityCatalog, container.activityParser,
+                    container.activityLogger, container.database.activityDao(),
+                )
+            }
+            ActivitiesScreen(vm, onBack = { nav.popBackStack() })
         }
         composable<WeightRoute> {
             val vm = viewModel { WeightViewModel(container.settings, container.database.weightDao()) }

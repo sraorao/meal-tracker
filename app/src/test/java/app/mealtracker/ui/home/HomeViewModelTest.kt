@@ -58,7 +58,7 @@ class HomeViewModelTest {
             db.mealDao().insertWithItems(Meal(epochDay = day - 1, timestamp = 1, name = "Old", totalKcal = 999.0, source = MealSource.MANUAL), emptyList())
             db.activityDao().insertEntry(ActivityEntry(epochDay = day, timestamp = 1, description = "Walk", met = 4.0, minutes = 30, kcal = 300.0))
         }
-        val vm = HomeViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), today)
+        val vm = HomeViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), today = today)
         vm.state.launchIn(CoroutineScope(Dispatchers.Main))   // WhileSubscribed needs a collector
         waitForMain { vm.state.value?.latestWeight != null && vm.state.value?.plan?.activityKcal == 300.0 }
         val s = vm.state.value!!

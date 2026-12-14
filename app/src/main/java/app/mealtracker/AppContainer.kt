@@ -1,6 +1,9 @@
 package app.mealtracker
 
 import android.content.Context
+import app.mealtracker.activity.ActivityCatalog
+import app.mealtracker.activity.ActivityLogger
+import app.mealtracker.activity.ActivityTextParser
 import app.mealtracker.data.db.MealTrackerDatabase
 import app.mealtracker.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +20,15 @@ class AppContainer(context: Context) {
 
     val database: MealTrackerDatabase by lazy { MealTrackerDatabase.create(appContext) }
     val settings: SettingsRepository by lazy { SettingsRepository.create(appContext, appScope) }
+
+    /** Bundled Compendium activity table; read once, on first use. */
+    val activityCatalog: ActivityCatalog by lazy {
+        appContext.assets.open(ActivityCatalog.ASSET).bufferedReader().use { ActivityCatalog.parse(it.readText()) }
+    }
+    val activityParser: ActivityTextParser by lazy { ActivityTextParser(activityCatalog) }
+    val activityLogger: ActivityLogger by lazy {
+        ActivityLogger(database.activityDao(), database.weightDao(), settings)
+    }
 
     /** Private folder for meal photos; never visible to other apps except via FileProvider. */
     val photoDir: File by lazy { File(appContext.filesDir, "photos").apply { mkdirs() } }

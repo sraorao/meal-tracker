@@ -35,7 +35,7 @@ private fun kcal(x: Double) = "%,d kcal".format(CalorieEngine.display(x))
 /** Today screen. Meal and activity sections arrive with E5/E6; the full dashboard with E7. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(state: HomeState, onEditProfile: () -> Unit, onLogWeight: () -> Unit) {
+fun HomeScreen(state: HomeState, onEditProfile: () -> Unit, onLogWeight: () -> Unit, onActivities: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -49,9 +49,10 @@ fun HomeScreen(state: HomeState, onEditProfile: () -> Unit, onLogWeight: () -> U
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             state.plan?.let { CaloriesCard(it, state.eatenKcal, state.settings.goal.rateKgPerWeek, state.settings.units.weight) }
+            ActivitiesCard(state, onActivities)
             WeightCard(state, onLogWeight)
             Text(
-                "Meal logging, activities and the full dashboard are coming in later versions.",
+                "Meal logging and the full dashboard are coming in later versions.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -102,6 +103,21 @@ private fun Line(label: String, value: String) {
 }
 
 @Composable
+private fun ActivitiesCard(state: HomeState, onActivities: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth()) {
+                Text("Activities", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                if (state.activities.isNotEmpty()) Text("+ " + kcal(state.activities.sumOf { it.kcal }), style = MaterialTheme.typography.titleSmall)
+            }
+            if (state.activities.isEmpty()) Text("None logged today.", style = MaterialTheme.typography.bodySmall)
+            state.activities.forEach { Line("${it.description} · ${it.minutes} min", kcal(it.kcal)) }
+            Button(onClick = onActivities, modifier = Modifier.padding(top = 4.dp)) { Text("Log activity") }
+        }
+    }
+}
+
+@Composable
 private fun WeightCard(state: HomeState, onLogWeight: () -> Unit) {
     val unit = state.settings.units.weight
     val goal = state.settings.goal
@@ -146,10 +162,13 @@ private fun HomePreview() {
                 settings = app.mealtracker.data.settings.Settings(profile = profile, goal = goal, onboardingComplete = true),
                 latestWeight = app.mealtracker.data.db.WeightEntry(epochDay = 0, timestamp = 0, weightKg = 86.0),
                 eatenKcal = 640.0,
+                activities = listOf(
+                    app.mealtracker.data.db.ActivityEntry(id = 1, epochDay = 0, timestamp = 0, description = "Walking, brisk (3.5–3.9 mph)", met = 4.8, minutes = 40, kcal = 154.0),
+                ),
                 plan = CalorieEngine.dailyPlan(profile, goal, 86.0, 154.0, today),
                 progress = CalorieEngine.progress(goal, 86.0),
             ),
-            onEditProfile = {}, onLogWeight = {},
+            onEditProfile = {}, onLogWeight = {}, onActivities = {},
         )
     }
 }

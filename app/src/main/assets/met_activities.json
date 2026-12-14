@@ -1,0 +1,1999 @@
+{
+ "source": "2024 Adult Compendium of Physical Activities, https://pacompendium.com",
+ "citation": "Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical Activities: a third update of the energy costs of human activities. J Sport Health Sci. 2024;13(1):6-12.",
+ "activities": [
+  {
+   "code": "17160",
+   "met": 3.5,
+   "name": "Walking for pleasure",
+   "category": "Walking",
+   "keywords": [
+    "walk",
+    "stroll",
+    "leisurely",
+    "wander"
+   ]
+  },
+  {
+   "code": "17270",
+   "met": 4.0,
+   "name": "Walking to work or class",
+   "category": "Walking",
+   "keywords": [
+    "walk",
+    "commute",
+    "work",
+    "school",
+    "office"
+   ]
+  },
+  {
+   "code": "17190",
+   "met": 3.8,
+   "name": "Walking, moderate pace (2.8–3.4 mph)",
+   "category": "Walking",
+   "keywords": [
+    "walk",
+    "moderate",
+    "normal",
+    "average"
+   ]
+  },
+  {
+   "code": "17200",
+   "met": 4.8,
+   "name": "Walking, brisk (3.5–3.9 mph)",
+   "category": "Walking",
+   "keywords": [
+    "walk",
+    "brisk",
+    "exercise",
+    "power",
+    "quick"
+   ]
+  },
+  {
+   "code": "17220",
+   "met": 5.5,
+   "name": "Walking, very brisk (4.0–4.4 mph)",
+   "category": "Walking",
+   "keywords": [
+    "walk",
+    "very brisk",
+    "fast",
+    "power walk"
+   ]
+  },
+  {
+   "code": "17230",
+   "met": 7.0,
+   "name": "Walking, very, very brisk (4.5–4.9 mph)",
+   "category": "Walking",
+   "keywords": [
+    "walk",
+    "race walk",
+    "very fast"
+   ]
+  },
+  {
+   "code": "17165",
+   "met": 3.0,
+   "name": "Walking the dog",
+   "category": "Walking",
+   "keywords": [
+    "walk",
+    "dog",
+    "dogs"
+   ]
+  },
+  {
+   "code": "17100",
+   "met": 3.8,
+   "name": "Walking with a pushchair or children",
+   "category": "Walking",
+   "keywords": [
+    "walk",
+    "pram",
+    "pushchair",
+    "stroller",
+    "buggy",
+    "kids",
+    "children"
+   ]
+  },
+  {
+   "code": "17302",
+   "met": 4.3,
+   "name": "Nordic walking",
+   "category": "Walking",
+   "keywords": [
+    "walk",
+    "nordic",
+    "poles"
+   ]
+  },
+  {
+   "code": "17352",
+   "met": 3.5,
+   "name": "Treadmill walking, slow (2.5–2.9 mph)",
+   "category": "Walking",
+   "keywords": [
+    "treadmill",
+    "walk",
+    "slow"
+   ]
+  },
+  {
+   "code": "17358",
+   "met": 4.8,
+   "name": "Treadmill walking, brisk (3.5–3.9 mph)",
+   "category": "Walking",
+   "keywords": [
+    "treadmill",
+    "walk",
+    "brisk"
+   ]
+  },
+  {
+   "code": "17361",
+   "met": 5.8,
+   "name": "Treadmill walking, very brisk (4.0–4.4 mph)",
+   "category": "Walking",
+   "keywords": [
+    "treadmill",
+    "walk",
+    "fast",
+    "very brisk"
+   ]
+  },
+  {
+   "code": "17367",
+   "met": 8.3,
+   "name": "Treadmill walking, very fast (5.0–5.5 mph)",
+   "category": "Walking",
+   "keywords": [
+    "treadmill",
+    "walk",
+    "very fast"
+   ]
+  },
+  {
+   "code": "17131",
+   "met": 6.8,
+   "name": "Stair climbing",
+   "category": "Walking",
+   "keywords": [
+    "stairs",
+    "steps",
+    "climb",
+    "stair"
+   ]
+  },
+  {
+   "code": "17134",
+   "met": 9.3,
+   "name": "Stair climbing, fast",
+   "category": "Walking",
+   "keywords": [
+    "stairs",
+    "steps",
+    "climb",
+    "stair",
+    "fast"
+   ]
+  },
+  {
+   "code": "17070",
+   "met": 3.5,
+   "name": "Walking down stairs",
+   "category": "Walking",
+   "keywords": [
+    "stairs",
+    "descend",
+    "down"
+   ]
+  },
+  {
+   "code": "12010",
+   "met": 6.0,
+   "name": "Jog/walk combination",
+   "category": "Running",
+   "keywords": [
+    "jog",
+    "walk",
+    "couch to 5k",
+    "c25k",
+    "run walk"
+   ]
+  },
+  {
+   "code": "12020",
+   "met": 7.5,
+   "name": "Jogging",
+   "category": "Running",
+   "keywords": [
+    "jog",
+    "jogging"
+   ]
+  },
+  {
+   "code": "12025",
+   "met": 4.8,
+   "name": "Jogging on the spot",
+   "category": "Running",
+   "keywords": [
+    "jog",
+    "in place",
+    "spot"
+   ]
+  },
+  {
+   "code": "12028",
+   "met": 6.5,
+   "name": "Running, 13 min/mile (4 mph)",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "slow",
+    "very slow"
+   ]
+  },
+  {
+   "code": "12029",
+   "met": 7.8,
+   "name": "Running, slow (4.3–4.8 mph)",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "slow",
+    "easy"
+   ]
+  },
+  {
+   "code": "12050",
+   "met": 9.3,
+   "name": "Running, 10 min/mile (6 mph)",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "10 min mile",
+    "moderate",
+    "10k"
+   ]
+  },
+  {
+   "code": "12060",
+   "met": 10.5,
+   "name": "Running, 9 min/mile (6.7 mph)",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "9 min mile"
+   ]
+  },
+  {
+   "code": "12080",
+   "met": 11.8,
+   "name": "Running, 8 min/mile (7.5 mph)",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "8 min mile",
+    "fast"
+   ]
+  },
+  {
+   "code": "12090",
+   "met": 12.0,
+   "name": "Running, 7.5 min/mile (8 mph)",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "fast"
+   ]
+  },
+  {
+   "code": "12120",
+   "met": 14.8,
+   "name": "Running, 6 min/mile (10 mph)",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "very fast",
+    "race"
+   ]
+  },
+  {
+   "code": "12130",
+   "met": 16.8,
+   "name": "Running, 5.5 min/mile (11 mph)",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "sprint",
+    "very fast"
+   ]
+  },
+  {
+   "code": "12145",
+   "met": 10.5,
+   "name": "Running",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "running",
+    "ran",
+    "parkrun"
+   ]
+  },
+  {
+   "code": "12170",
+   "met": 15.0,
+   "name": "Running up stairs",
+   "category": "Running",
+   "keywords": [
+    "run",
+    "stairs",
+    "steps"
+   ]
+  },
+  {
+   "code": "12200",
+   "met": 13.3,
+   "name": "Running a marathon",
+   "category": "Running",
+   "keywords": [
+    "marathon",
+    "race",
+    "run"
+   ]
+  },
+  {
+   "code": "01010",
+   "met": 4.0,
+   "name": "Cycling, leisurely (<10 mph)",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "bicycle",
+    "leisurely",
+    "slow",
+    "easy"
+   ]
+  },
+  {
+   "code": "01011",
+   "met": 6.8,
+   "name": "Cycling to or from work",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "bicycle",
+    "commute",
+    "work"
+   ]
+  },
+  {
+   "code": "01014",
+   "met": 7.0,
+   "name": "Cycling",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "bicycle",
+    "biking",
+    "ride"
+   ]
+  },
+  {
+   "code": "01015",
+   "met": 4.3,
+   "name": "Cycling, easy pace",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "easy",
+    "gentle"
+   ]
+  },
+  {
+   "code": "01016",
+   "met": 7.0,
+   "name": "Cycling, moderate pace",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "moderate"
+   ]
+  },
+  {
+   "code": "01017",
+   "met": 9.0,
+   "name": "Cycling, vigorous pace",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "vigorous",
+    "hard",
+    "fast"
+   ]
+  },
+  {
+   "code": "01030",
+   "met": 8.0,
+   "name": "Cycling, 12–13.9 mph",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "road"
+   ]
+  },
+  {
+   "code": "01040",
+   "met": 10.0,
+   "name": "Cycling, 14–15.9 mph, fast",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "road",
+    "fast"
+   ]
+  },
+  {
+   "code": "01050",
+   "met": 12.0,
+   "name": "Cycling, 16–19 mph, racing",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "racing",
+    "race",
+    "very fast"
+   ]
+  },
+  {
+   "code": "01009",
+   "met": 8.5,
+   "name": "Mountain biking",
+   "category": "Cycling",
+   "keywords": [
+    "mountain",
+    "mtb",
+    "bike",
+    "trail"
+   ]
+  },
+  {
+   "code": "01080",
+   "met": 6.8,
+   "name": "E-bike, without assistance",
+   "category": "Cycling",
+   "keywords": [
+    "ebike",
+    "e-bike",
+    "electric bike"
+   ]
+  },
+  {
+   "code": "01200",
+   "met": 6.8,
+   "name": "Exercise bike",
+   "category": "Cycling",
+   "keywords": [
+    "stationary",
+    "exercise bike",
+    "static bike",
+    "indoor",
+    "turbo",
+    "peloton"
+   ]
+  },
+  {
+   "code": "01220",
+   "met": 6.0,
+   "name": "Exercise bike, 90–100 W",
+   "category": "Cycling",
+   "keywords": [
+    "stationary",
+    "exercise bike",
+    "watts"
+   ]
+  },
+  {
+   "code": "01270",
+   "met": 9.0,
+   "name": "Spin class",
+   "category": "Cycling",
+   "keywords": [
+    "spin",
+    "spinning",
+    "rpm",
+    "class",
+    "peloton"
+   ]
+  },
+  {
+   "code": "01305",
+   "met": 8.8,
+   "name": "Cycling intervals (HIIT)",
+   "category": "Cycling",
+   "keywords": [
+    "cycle",
+    "bike",
+    "hiit",
+    "intervals"
+   ]
+  },
+  {
+   "code": "02000",
+   "met": 7.3,
+   "name": "Aerobics",
+   "category": "Exercise",
+   "keywords": [
+    "aerobics",
+    "aerobic",
+    "workout"
+   ]
+  },
+  {
+   "code": "02005",
+   "met": 4.8,
+   "name": "Aerobics, low impact",
+   "category": "Exercise",
+   "keywords": [
+    "aerobics",
+    "low impact"
+   ]
+  },
+  {
+   "code": "02006",
+   "met": 8.0,
+   "name": "Aerobics, high impact",
+   "category": "Exercise",
+   "keywords": [
+    "aerobics",
+    "high impact",
+    "step"
+   ]
+  },
+  {
+   "code": "02020",
+   "met": 7.5,
+   "name": "Calisthenics, vigorous (press-ups, burpees)",
+   "category": "Exercise",
+   "keywords": [
+    "calisthenics",
+    "pushups",
+    "press ups",
+    "sit ups",
+    "pull ups",
+    "jumping jacks",
+    "star jumps",
+    "burpees",
+    "battle ropes"
+   ]
+  },
+  {
+   "code": "02034",
+   "met": 3.5,
+   "name": "Circuit training, light",
+   "category": "Exercise",
+   "keywords": [
+    "circuit",
+    "circuits",
+    "light"
+   ]
+  },
+  {
+   "code": "02040",
+   "met": 7.5,
+   "name": "Circuit training",
+   "category": "Exercise",
+   "keywords": [
+    "circuit",
+    "circuits",
+    "kettlebell",
+    "kettlebells",
+    "crossfit"
+   ]
+  },
+  {
+   "code": "02048",
+   "met": 5.0,
+   "name": "Cross-trainer (elliptical), moderate",
+   "category": "Exercise",
+   "keywords": [
+    "elliptical",
+    "cross trainer",
+    "crosstrainer"
+   ]
+  },
+  {
+   "code": "02049",
+   "met": 9.0,
+   "name": "Cross-trainer (elliptical), vigorous",
+   "category": "Exercise",
+   "keywords": [
+    "elliptical",
+    "cross trainer",
+    "vigorous",
+    "hard"
+   ]
+  },
+  {
+   "code": "02050",
+   "met": 6.0,
+   "name": "Weightlifting, vigorous",
+   "category": "Exercise",
+   "keywords": [
+    "weights",
+    "weightlifting",
+    "lifting",
+    "powerlifting",
+    "bodybuilding",
+    "heavy"
+   ]
+  },
+  {
+   "code": "02054",
+   "met": 3.5,
+   "name": "Weight training",
+   "category": "Exercise",
+   "keywords": [
+    "weights",
+    "weight training",
+    "resistance",
+    "lifting",
+    "strength",
+    "gym",
+    "dumbbells"
+   ]
+  },
+  {
+   "code": "02057",
+   "met": 6.5,
+   "name": "Bodyweight exercises, high intensity",
+   "category": "Exercise",
+   "keywords": [
+    "bodyweight",
+    "squats",
+    "lunges",
+    "crunches"
+   ]
+  },
+  {
+   "code": "02060",
+   "met": 5.5,
+   "name": "Gym workout",
+   "category": "Exercise",
+   "keywords": [
+    "gym",
+    "health club",
+    "workout"
+   ]
+  },
+  {
+   "code": "02062",
+   "met": 7.8,
+   "name": "Fitness class",
+   "category": "Exercise",
+   "keywords": [
+    "class",
+    "fitness class",
+    "bootcamp",
+    "boot camp",
+    "conditioning"
+   ]
+  },
+  {
+   "code": "02064",
+   "met": 3.8,
+   "name": "Home exercise",
+   "category": "Exercise",
+   "keywords": [
+    "home workout",
+    "exercise",
+    "video"
+   ]
+  },
+  {
+   "code": "02068",
+   "met": 11.0,
+   "name": "Skipping (jump rope)",
+   "category": "Exercise",
+   "keywords": [
+    "skipping",
+    "skip",
+    "jump rope",
+    "rope"
+   ]
+  },
+  {
+   "code": "02070",
+   "met": 7.3,
+   "name": "Rowing machine, vigorous",
+   "category": "Exercise",
+   "keywords": [
+    "rowing",
+    "rower",
+    "erg",
+    "ergometer",
+    "row",
+    "vigorous"
+   ]
+  },
+  {
+   "code": "02071",
+   "met": 5.0,
+   "name": "Rowing machine, moderate (<100 W)",
+   "category": "Exercise",
+   "keywords": [
+    "rowing",
+    "rower",
+    "erg",
+    "row",
+    "moderate"
+   ]
+  },
+  {
+   "code": "02073",
+   "met": 11.0,
+   "name": "Rowing machine, 150–199 W",
+   "category": "Exercise",
+   "keywords": [
+    "rowing",
+    "rower",
+    "erg",
+    "hard"
+   ]
+  },
+  {
+   "code": "02074",
+   "met": 14.0,
+   "name": "Rowing machine, 200 W or more",
+   "category": "Exercise",
+   "keywords": [
+    "rowing",
+    "rower",
+    "erg",
+    "very hard"
+   ]
+  },
+  {
+   "code": "02105",
+   "met": 2.8,
+   "name": "Pilates",
+   "category": "Exercise",
+   "keywords": [
+    "pilates",
+    "reformer"
+   ]
+  },
+  {
+   "code": "02150",
+   "met": 2.3,
+   "name": "Yoga, Hatha",
+   "category": "Exercise",
+   "keywords": [
+    "yoga",
+    "hatha",
+    "gentle"
+   ]
+  },
+  {
+   "code": "02153",
+   "met": 8.0,
+   "name": "Yoga, high intensity",
+   "category": "Exercise",
+   "keywords": [
+    "yoga",
+    "power yoga",
+    "ashtanga",
+    "hot yoga",
+    "intense"
+   ]
+  },
+  {
+   "code": "02185",
+   "met": 2.7,
+   "name": "Yoga, Vinyasa",
+   "category": "Exercise",
+   "keywords": [
+    "yoga",
+    "vinyasa",
+    "flow"
+   ]
+  },
+  {
+   "code": "02210",
+   "met": 7.0,
+   "name": "HIIT, moderate",
+   "category": "Exercise",
+   "keywords": [
+    "hiit",
+    "intervals",
+    "high intensity"
+   ]
+  },
+  {
+   "code": "02214",
+   "met": 11.0,
+   "name": "HIIT, vigorous (Tabata, burpees)",
+   "category": "Exercise",
+   "keywords": [
+    "hiit",
+    "tabata",
+    "burpees",
+    "mountain climbers",
+    "vigorous"
+   ]
+  },
+  {
+   "code": "02310",
+   "met": 6.5,
+   "name": "Zumba",
+   "category": "Exercise",
+   "keywords": [
+    "zumba",
+    "dance fitness"
+   ]
+  },
+  {
+   "code": "02101",
+   "met": 2.3,
+   "name": "Stretching",
+   "category": "Exercise",
+   "keywords": [
+    "stretch",
+    "stretching",
+    "mobility",
+    "cool down"
+   ]
+  },
+  {
+   "code": "03010",
+   "met": 5.0,
+   "name": "Ballet, modern or jazz dance class",
+   "category": "Dancing",
+   "keywords": [
+    "ballet",
+    "modern",
+    "dance",
+    "class"
+   ]
+  },
+  {
+   "code": "03014",
+   "met": 4.8,
+   "name": "Tap dancing",
+   "category": "Dancing",
+   "keywords": [
+    "tap",
+    "dance"
+   ]
+  },
+  {
+   "code": "03030",
+   "met": 5.5,
+   "name": "Ballroom dancing, fast",
+   "category": "Dancing",
+   "keywords": [
+    "ballroom",
+    "dance",
+    "fast",
+    "jive",
+    "quickstep"
+   ]
+  },
+  {
+   "code": "03040",
+   "met": 3.0,
+   "name": "Ballroom dancing, slow",
+   "category": "Dancing",
+   "keywords": [
+    "ballroom",
+    "dance",
+    "waltz",
+    "foxtrot",
+    "slow",
+    "tango",
+    "rumba"
+   ]
+  },
+  {
+   "code": "03042",
+   "met": 6.0,
+   "name": "Social dancing (waltz, swing, cha-cha)",
+   "category": "Dancing",
+   "keywords": [
+    "dance",
+    "dancing",
+    "swing",
+    "cha cha",
+    "social"
+   ]
+  },
+  {
+   "code": "03031",
+   "met": 9.8,
+   "name": "Dancing, vigorous (club, folk, line, ceilidh)",
+   "category": "Dancing",
+   "keywords": [
+    "dance",
+    "dancing",
+    "club",
+    "disco",
+    "folk",
+    "line dancing",
+    "ceilidh",
+    "irish"
+   ]
+  },
+  {
+   "code": "03078",
+   "met": 4.5,
+   "name": "Jazz dancing",
+   "category": "Dancing",
+   "keywords": [
+    "jazz",
+    "dance"
+   ]
+  },
+  {
+   "code": "03090",
+   "met": 4.8,
+   "name": "Salsa dancing",
+   "category": "Dancing",
+   "keywords": [
+    "salsa",
+    "dance",
+    "bachata"
+   ]
+  },
+  {
+   "code": "15020",
+   "met": 7.0,
+   "name": "Badminton, competitive",
+   "category": "Sports",
+   "keywords": [
+    "badminton",
+    "competitive",
+    "match"
+   ]
+  },
+  {
+   "code": "15030",
+   "met": 5.5,
+   "name": "Badminton, social",
+   "category": "Sports",
+   "keywords": [
+    "badminton",
+    "social"
+   ]
+  },
+  {
+   "code": "15040",
+   "met": 8.0,
+   "name": "Basketball, game",
+   "category": "Sports",
+   "keywords": [
+    "basketball",
+    "game",
+    "match"
+   ]
+  },
+  {
+   "code": "15055",
+   "met": 7.5,
+   "name": "Basketball",
+   "category": "Sports",
+   "keywords": [
+    "basketball",
+    "hoops"
+   ]
+  },
+  {
+   "code": "15210",
+   "met": 8.0,
+   "name": "American football, competitive",
+   "category": "Sports",
+   "keywords": [
+    "american football",
+    "gridiron"
+   ]
+  },
+  {
+   "code": "15255",
+   "met": 4.5,
+   "name": "Golf",
+   "category": "Sports",
+   "keywords": [
+    "golf"
+   ]
+  },
+  {
+   "code": "15265",
+   "met": 4.3,
+   "name": "Golf, walking and carrying clubs",
+   "category": "Sports",
+   "keywords": [
+    "golf",
+    "walking",
+    "carrying"
+   ]
+  },
+  {
+   "code": "15290",
+   "met": 3.5,
+   "name": "Golf, using a buggy",
+   "category": "Sports",
+   "keywords": [
+    "golf",
+    "buggy",
+    "cart"
+   ]
+  },
+  {
+   "code": "15350",
+   "met": 7.8,
+   "name": "Hockey (field)",
+   "category": "Sports",
+   "keywords": [
+    "hockey",
+    "field"
+   ]
+  },
+  {
+   "code": "15360",
+   "met": 8.0,
+   "name": "Ice hockey",
+   "category": "Sports",
+   "keywords": [
+    "ice hockey"
+   ]
+  },
+  {
+   "code": "15460",
+   "met": 8.0,
+   "name": "Lacrosse",
+   "category": "Sports",
+   "keywords": [
+    "lacrosse"
+   ]
+  },
+  {
+   "code": "15520",
+   "met": 10.0,
+   "name": "Racquetball, competitive",
+   "category": "Sports",
+   "keywords": [
+    "racquetball"
+   ]
+  },
+  {
+   "code": "15533",
+   "met": 8.0,
+   "name": "Rock or mountain climbing",
+   "category": "Sports",
+   "keywords": [
+    "climbing",
+    "climb",
+    "rock",
+    "mountain",
+    "mountaineering"
+   ]
+  },
+  {
+   "code": "15534",
+   "met": 8.8,
+   "name": "Bouldering",
+   "category": "Sports",
+   "keywords": [
+    "bouldering",
+    "boulder",
+    "climbing"
+   ]
+  },
+  {
+   "code": "15537",
+   "met": 5.8,
+   "name": "Rock climbing, easy to moderate",
+   "category": "Sports",
+   "keywords": [
+    "climbing",
+    "climbing wall",
+    "indoor climbing",
+    "easy"
+   ]
+  },
+  {
+   "code": "15550",
+   "met": 12.3,
+   "name": "Skipping, fast (120–160 skips/min)",
+   "category": "Sports",
+   "keywords": [
+    "skipping",
+    "jump rope",
+    "fast"
+   ]
+  },
+  {
+   "code": "15552",
+   "met": 8.3,
+   "name": "Skipping, slow",
+   "category": "Sports",
+   "keywords": [
+    "skipping",
+    "jump rope",
+    "slow"
+   ]
+  },
+  {
+   "code": "15560",
+   "met": 8.3,
+   "name": "Rugby, competitive",
+   "category": "Sports",
+   "keywords": [
+    "rugby",
+    "union",
+    "league",
+    "match"
+   ]
+  },
+  {
+   "code": "15562",
+   "met": 6.3,
+   "name": "Touch rugby",
+   "category": "Sports",
+   "keywords": [
+    "rugby",
+    "touch",
+    "tag"
+   ]
+  },
+  {
+   "code": "15591",
+   "met": 7.5,
+   "name": "Rollerblading",
+   "category": "Sports",
+   "keywords": [
+    "rollerblading",
+    "inline skating",
+    "roller skating",
+    "skating"
+   ]
+  },
+  {
+   "code": "15605",
+   "met": 9.5,
+   "name": "Football (soccer), competitive",
+   "category": "Sports",
+   "keywords": [
+    "football",
+    "soccer",
+    "match",
+    "competitive"
+   ]
+  },
+  {
+   "code": "15610",
+   "met": 7.0,
+   "name": "Football (soccer), casual",
+   "category": "Sports",
+   "keywords": [
+    "football",
+    "soccer",
+    "kickabout",
+    "five a side",
+    "5 a side",
+    "casual"
+   ]
+  },
+  {
+   "code": "15615",
+   "met": 3.5,
+   "name": "Walking football",
+   "category": "Sports",
+   "keywords": [
+    "walking football"
+   ]
+  },
+  {
+   "code": "15620",
+   "met": 5.0,
+   "name": "Softball, baseball or rounders",
+   "category": "Sports",
+   "keywords": [
+    "softball",
+    "baseball",
+    "rounders"
+   ]
+  },
+  {
+   "code": "15652",
+   "met": 7.3,
+   "name": "Squash",
+   "category": "Sports",
+   "keywords": [
+    "squash"
+   ]
+  },
+  {
+   "code": "15660",
+   "met": 4.0,
+   "name": "Table tennis",
+   "category": "Sports",
+   "keywords": [
+    "table tennis",
+    "ping pong"
+   ]
+  },
+  {
+   "code": "15675",
+   "met": 6.8,
+   "name": "Tennis",
+   "category": "Sports",
+   "keywords": [
+    "tennis"
+   ]
+  },
+  {
+   "code": "15676",
+   "met": 8.0,
+   "name": "Tennis, competitive",
+   "category": "Sports",
+   "keywords": [
+    "tennis",
+    "competitive",
+    "match"
+   ]
+  },
+  {
+   "code": "15685",
+   "met": 4.5,
+   "name": "Tennis, doubles",
+   "category": "Sports",
+   "keywords": [
+    "tennis",
+    "doubles"
+   ]
+  },
+  {
+   "code": "15690",
+   "met": 8.0,
+   "name": "Tennis, singles",
+   "category": "Sports",
+   "keywords": [
+    "tennis",
+    "singles"
+   ]
+  },
+  {
+   "code": "15720",
+   "met": 3.0,
+   "name": "Volleyball, casual",
+   "category": "Sports",
+   "keywords": [
+    "volleyball",
+    "casual"
+   ]
+  },
+  {
+   "code": "15725",
+   "met": 8.0,
+   "name": "Beach volleyball",
+   "category": "Sports",
+   "keywords": [
+    "volleyball",
+    "beach"
+   ]
+  },
+  {
+   "code": "15457",
+   "met": 7.3,
+   "name": "Kickboxing",
+   "category": "Sports",
+   "keywords": [
+    "kickboxing",
+    "boxing",
+    "martial arts"
+   ]
+  },
+  {
+   "code": "18240",
+   "met": 5.8,
+   "name": "Swimming, front crawl, slow",
+   "category": "Water",
+   "keywords": [
+    "swim",
+    "swimming",
+    "swam",
+    "lengths",
+    "laps",
+    "front crawl",
+    "freestyle",
+    "slow",
+    "leisurely"
+   ]
+  },
+  {
+   "code": "18230",
+   "met": 9.8,
+   "name": "Swimming, front crawl, fast",
+   "category": "Water",
+   "keywords": [
+    "swim",
+    "swimming",
+    "lengths",
+    "laps",
+    "front crawl",
+    "freestyle",
+    "fast",
+    "vigorous"
+   ]
+  },
+  {
+   "code": "18290",
+   "met": 8.0,
+   "name": "Swimming, front crawl, medium",
+   "category": "Water",
+   "keywords": [
+    "swim",
+    "swimming",
+    "lengths",
+    "crawl",
+    "medium"
+   ]
+  },
+  {
+   "code": "18255",
+   "met": 4.8,
+   "name": "Swimming, backstroke",
+   "category": "Water",
+   "keywords": [
+    "swim",
+    "backstroke"
+   ]
+  },
+  {
+   "code": "18260",
+   "met": 10.3,
+   "name": "Swimming, breaststroke (training)",
+   "category": "Water",
+   "keywords": [
+    "swim",
+    "breaststroke",
+    "training"
+   ]
+  },
+  {
+   "code": "18350",
+   "met": 3.5,
+   "name": "Treading water",
+   "category": "Water",
+   "keywords": [
+    "treading water",
+    "tread",
+    "pool"
+   ]
+  },
+  {
+   "code": "18355",
+   "met": 5.5,
+   "name": "Aqua aerobics",
+   "category": "Water",
+   "keywords": [
+    "aqua aerobics",
+    "water aerobics",
+    "aquafit",
+    "aqua"
+   ]
+  },
+  {
+   "code": "18358",
+   "met": 7.5,
+   "name": "Aqua aerobics, high intensity",
+   "category": "Water",
+   "keywords": [
+    "aqua aerobics",
+    "water aerobics",
+    "aqua",
+    "intense"
+   ]
+  },
+  {
+   "code": "18366",
+   "met": 9.8,
+   "name": "Water jogging / aqua running",
+   "category": "Water",
+   "keywords": [
+    "aqua jogging",
+    "water running",
+    "aqua running"
+   ]
+  },
+  {
+   "code": "18224",
+   "met": 6.5,
+   "name": "Stand-up paddleboarding",
+   "category": "Water",
+   "keywords": [
+    "paddleboard",
+    "paddleboarding",
+    "sup",
+    "paddle"
+   ]
+  },
+  {
+   "code": "18100",
+   "met": 5.0,
+   "name": "Kayaking or canoeing",
+   "category": "Water",
+   "keywords": [
+    "kayak",
+    "kayaking",
+    "canoe",
+    "canoeing",
+    "paddle"
+   ]
+  },
+  {
+   "code": "18440",
+   "met": 10.3,
+   "name": "Aqua cycling",
+   "category": "Water",
+   "keywords": [
+    "aqua cycling",
+    "aqua spin"
+   ]
+  },
+  {
+   "code": "19075",
+   "met": 7.0,
+   "name": "Skiing",
+   "category": "Winter",
+   "keywords": [
+    "ski",
+    "skiing"
+   ]
+  },
+  {
+   "code": "19150",
+   "met": 4.3,
+   "name": "Downhill skiing or snowboarding, light",
+   "category": "Winter",
+   "keywords": [
+    "ski",
+    "skiing",
+    "snowboard",
+    "downhill",
+    "light",
+    "easy"
+   ]
+  },
+  {
+   "code": "19160",
+   "met": 6.3,
+   "name": "Downhill skiing or snowboarding, moderate",
+   "category": "Winter",
+   "keywords": [
+    "ski",
+    "skiing",
+    "snowboard",
+    "downhill",
+    "piste"
+   ]
+  },
+  {
+   "code": "19170",
+   "met": 8.0,
+   "name": "Downhill skiing or snowboarding, vigorous",
+   "category": "Winter",
+   "keywords": [
+    "ski",
+    "skiing",
+    "snowboard",
+    "downhill",
+    "vigorous",
+    "hard"
+   ]
+  },
+  {
+   "code": "19201",
+   "met": 7.5,
+   "name": "Snowboarding",
+   "category": "Winter",
+   "keywords": [
+    "snowboard",
+    "snowboarding"
+   ]
+  },
+  {
+   "code": "19080",
+   "met": 6.8,
+   "name": "Cross-country skiing, slow",
+   "category": "Winter",
+   "keywords": [
+    "cross country",
+    "nordic",
+    "ski",
+    "slow"
+   ]
+  },
+  {
+   "code": "19090",
+   "met": 8.5,
+   "name": "Cross-country skiing, moderate",
+   "category": "Winter",
+   "keywords": [
+    "cross country",
+    "nordic",
+    "ski",
+    "langlauf"
+   ]
+  },
+  {
+   "code": "19100",
+   "met": 11.3,
+   "name": "Cross-country skiing, vigorous",
+   "category": "Winter",
+   "keywords": [
+    "cross country",
+    "nordic",
+    "ski",
+    "fast",
+    "vigorous"
+   ]
+  },
+  {
+   "code": "19020",
+   "met": 5.5,
+   "name": "Ice skating, gentle",
+   "category": "Winter",
+   "keywords": [
+    "ice skating",
+    "skating",
+    "skate",
+    "gentle"
+   ]
+  },
+  {
+   "code": "19030",
+   "met": 7.0,
+   "name": "Ice skating",
+   "category": "Winter",
+   "keywords": [
+    "ice skating",
+    "skating",
+    "skate"
+   ]
+  },
+  {
+   "code": "19180",
+   "met": 7.0,
+   "name": "Sledging",
+   "category": "Winter",
+   "keywords": [
+    "sledge",
+    "sledging",
+    "sled",
+    "toboggan"
+   ]
+  },
+  {
+   "code": "19190",
+   "met": 5.3,
+   "name": "Snowshoeing",
+   "category": "Winter",
+   "keywords": [
+    "snowshoe",
+    "snowshoeing"
+   ]
+  },
+  {
+   "code": "19252",
+   "met": 5.3,
+   "name": "Shovelling snow",
+   "category": "Winter",
+   "keywords": [
+    "snow",
+    "shovel",
+    "shovelling",
+    "shoveling"
+   ]
+  },
+  {
+   "code": "19254",
+   "met": 7.5,
+   "name": "Shovelling snow, vigorous",
+   "category": "Winter",
+   "keywords": [
+    "snow",
+    "shovel",
+    "shovelling",
+    "vigorous",
+    "heavy"
+   ]
+  },
+  {
+   "code": "05030",
+   "met": 3.3,
+   "name": "Housework / cleaning",
+   "category": "Home",
+   "keywords": [
+    "housework",
+    "cleaning",
+    "clean",
+    "tidying",
+    "chores",
+    "dusting"
+   ]
+  },
+  {
+   "code": "05010",
+   "met": 3.3,
+   "name": "Sweeping floors",
+   "category": "Home",
+   "keywords": [
+    "sweep",
+    "sweeping",
+    "floor"
+   ]
+  },
+  {
+   "code": "05021",
+   "met": 3.5,
+   "name": "Mopping",
+   "category": "Home",
+   "keywords": [
+    "mop",
+    "mopping",
+    "floor"
+   ]
+  },
+  {
+   "code": "05022",
+   "met": 3.3,
+   "name": "Cleaning windows",
+   "category": "Home",
+   "keywords": [
+    "windows",
+    "window cleaning"
+   ]
+  },
+  {
+   "code": "05020",
+   "met": 3.5,
+   "name": "Heavy cleaning (washing the car, garage)",
+   "category": "Home",
+   "keywords": [
+    "car",
+    "wash car",
+    "garage",
+    "heavy cleaning"
+   ]
+  },
+  {
+   "code": "05130",
+   "met": 3.5,
+   "name": "Scrubbing floors or bathroom",
+   "category": "Home",
+   "keywords": [
+    "scrub",
+    "scrubbing",
+    "bathroom",
+    "bath"
+   ]
+  },
+  {
+   "code": "05043",
+   "met": 3.0,
+   "name": "Vacuuming",
+   "category": "Home",
+   "keywords": [
+    "vacuum",
+    "vacuuming",
+    "hoover",
+    "hoovering"
+   ]
+  },
+  {
+   "code": "05035",
+   "met": 3.3,
+   "name": "Kitchen work (cooking and clearing up)",
+   "category": "Home",
+   "keywords": [
+    "kitchen",
+    "cooking",
+    "dishes",
+    "clearing up"
+   ]
+  },
+  {
+   "code": "05049",
+   "met": 3.5,
+   "name": "Cooking",
+   "category": "Home",
+   "keywords": [
+    "cook",
+    "cooking",
+    "baking",
+    "food prep"
+   ]
+  },
+  {
+   "code": "05041",
+   "met": 2.0,
+   "name": "Washing up",
+   "category": "Home",
+   "keywords": [
+    "washing up",
+    "dishes",
+    "wash dishes"
+   ]
+  },
+  {
+   "code": "05070",
+   "met": 1.8,
+   "name": "Ironing",
+   "category": "Home",
+   "keywords": [
+    "iron",
+    "ironing"
+   ]
+  },
+  {
+   "code": "05092",
+   "met": 4.0,
+   "name": "Laundry",
+   "category": "Home",
+   "keywords": [
+    "laundry",
+    "washing",
+    "clothes"
+   ]
+  },
+  {
+   "code": "05100",
+   "met": 3.0,
+   "name": "Making beds, changing sheets",
+   "category": "Home",
+   "keywords": [
+    "bed",
+    "beds",
+    "sheets",
+    "linen"
+   ]
+  },
+  {
+   "code": "05060",
+   "met": 3.3,
+   "name": "Food shopping",
+   "category": "Home",
+   "keywords": [
+    "shopping",
+    "groceries",
+    "supermarket"
+   ]
+  },
+  {
+   "code": "05120",
+   "met": 5.8,
+   "name": "Moving furniture or boxes",
+   "category": "Home",
+   "keywords": [
+    "moving",
+    "furniture",
+    "boxes",
+    "carrying",
+    "house move"
+   ]
+  },
+  {
+   "code": "05150",
+   "met": 9.0,
+   "name": "Carrying boxes or furniture upstairs",
+   "category": "Home",
+   "keywords": [
+    "moving",
+    "upstairs",
+    "boxes",
+    "furniture",
+    "carrying"
+   ]
+  },
+  {
+   "code": "05180",
+   "met": 5.8,
+   "name": "Playing actively with children",
+   "category": "Home",
+   "keywords": [
+    "playing",
+    "children",
+    "kids",
+    "running around"
+   ]
+  },
+  {
+   "code": "05186",
+   "met": 3.5,
+   "name": "Childcare (dressing, bathing, feeding)",
+   "category": "Home",
+   "keywords": [
+    "childcare",
+    "baby",
+    "children",
+    "kids",
+    "bathing",
+    "feeding"
+   ]
+  },
+  {
+   "code": "08245",
+   "met": 3.8,
+   "name": "Gardening",
+   "category": "Garden",
+   "keywords": [
+    "garden",
+    "gardening",
+    "allotment",
+    "planting"
+   ]
+  },
+  {
+   "code": "08095",
+   "met": 5.5,
+   "name": "Mowing the lawn (walking)",
+   "category": "Garden",
+   "keywords": [
+    "mow",
+    "mowing",
+    "lawn",
+    "grass",
+    "cutting grass"
+   ]
+  },
+  {
+   "code": "08125",
+   "met": 4.5,
+   "name": "Mowing with a power mower",
+   "category": "Garden",
+   "keywords": [
+    "mow",
+    "mowing",
+    "lawn",
+    "power mower",
+    "petrol mower"
+   ]
+  },
+  {
+   "code": "08110",
+   "met": 6.0,
+   "name": "Mowing with a hand mower",
+   "category": "Garden",
+   "keywords": [
+    "mow",
+    "mowing",
+    "lawn",
+    "hand mower",
+    "push mower"
+   ]
+  },
+  {
+   "code": "08100",
+   "met": 2.5,
+   "name": "Mowing with a ride-on mower",
+   "category": "Garden",
+   "keywords": [
+    "mow",
+    "ride on",
+    "riding mower",
+    "tractor"
+   ]
+  },
+  {
+   "code": "08160",
+   "met": 4.0,
+   "name": "Raking leaves or lawn",
+   "category": "Garden",
+   "keywords": [
+    "rake",
+    "raking",
+    "leaves"
+   ]
+  },
+  {
+   "code": "08050",
+   "met": 5.0,
+   "name": "Digging",
+   "category": "Garden",
+   "keywords": [
+    "dig",
+    "digging",
+    "spade",
+    "compost",
+    "composting"
+   ]
+  },
+  {
+   "code": "08052",
+   "met": 7.3,
+   "name": "Digging, vigorous",
+   "category": "Garden",
+   "keywords": [
+    "dig",
+    "digging",
+    "heavy",
+    "vigorous"
+   ]
+  },
+  {
+   "code": "08240",
+   "met": 4.5,
+   "name": "Weeding",
+   "category": "Garden",
+   "keywords": [
+    "weed",
+    "weeding",
+    "hoeing"
+   ]
+  },
+  {
+   "code": "08230",
+   "met": 4.0,
+   "name": "Watering the garden",
+   "category": "Garden",
+   "keywords": [
+    "water",
+    "watering",
+    "hose"
+   ]
+  },
+  {
+   "code": "08020",
+   "met": 6.5,
+   "name": "Chopping or splitting logs",
+   "category": "Garden",
+   "keywords": [
+    "chop",
+    "chopping",
+    "wood",
+    "logs",
+    "axe"
+   ]
+  },
+  {
+   "code": "08261",
+   "met": 4.0,
+   "name": "Yard or garden work",
+   "category": "Garden",
+   "keywords": [
+    "yard",
+    "garden work",
+    "outdoor jobs",
+    "hedge",
+    "trimming"
+   ]
+  },
+  {
+   "code": "08200",
+   "met": 6.0,
+   "name": "Shovelling (snow or earth)",
+   "category": "Garden",
+   "keywords": [
+    "shovel",
+    "shovelling",
+    "shoveling"
+   ]
+  }
+ ]
+}

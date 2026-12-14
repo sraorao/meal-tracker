@@ -2,7 +2,9 @@ package app.mealtracker.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.mealtracker.activity.ActivityLogger
 import app.mealtracker.data.db.ActivityDao
+import app.mealtracker.data.db.ActivityEntry
 import app.mealtracker.data.db.MealDao
 import app.mealtracker.data.db.WeightDao
 import app.mealtracker.data.db.WeightEntry
@@ -15,12 +17,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 data class HomeState(
     val settings: Settings,
     val latestWeight: WeightEntry?,
     val eatenKcal: Double,
+    val activities: List<ActivityEntry>,
     val plan: DailyPlan?,
     val progress: WeightProgress?,
 )
@@ -30,21 +34,29 @@ class HomeViewModel(
     weights: WeightDao,
     meals: MealDao,
     activities: ActivityDao,
+    logger: ActivityLogger? = null,
     today: LocalDate = LocalDate.now(),
 ) : ViewModel() {
     private val day = today.toEpochDay()
+
+    init {
+        // Default activities set to log automatically on this weekday.
+        logger?.let { viewModelScope.launch { it.autoLog(today) } }
+    }
 
     val state: StateFlow<HomeState?> = combine(
         settings.settings,
         weights.observeLatest(),
         meals.observeKcalForDay(day),
-        activities.observeKcalForDay(day),
-    ) { s, latest, eaten, activity ->
+        activities.observeDay(day),
+    ) { s, latest, eaten, todays ->
+        val activity = todays.sumOf { it.kcal }
         val current = latest?.weightKg ?: s.goal.startWeightKg
         HomeState(
             settings = s,
             latestWeight = latest,
             eatenKcal = eaten,
+            activities = todays,
             plan = current?.let { CalorieEngine.dailyPlan(s.profile, s.goal, it, activity, today) },
             progress = current?.let { CalorieEngine.progress(s.goal, it) },
         )
