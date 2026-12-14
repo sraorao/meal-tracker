@@ -14,6 +14,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,10 +33,16 @@ import kotlin.math.ceil
 
 private fun kcal(x: Double) = "%,d kcal".format(CalorieEngine.display(x))
 
-/** Today screen. Meal and activity sections arrive with E5/E6; the full dashboard with E7. */
+/** Today screen. Meals arrive with E5; the full dashboard with E7. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(state: HomeState, onEditProfile: () -> Unit, onLogWeight: () -> Unit, onActivities: () -> Unit) {
+fun HomeScreen(
+    state: HomeState,
+    onEditProfile: () -> Unit,
+    onLogWeight: () -> Unit,
+    onActivities: () -> Unit,
+    onAiTest: () -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -51,10 +58,7 @@ fun HomeScreen(state: HomeState, onEditProfile: () -> Unit, onLogWeight: () -> U
             state.plan?.let { CaloriesCard(it, state.eatenKcal, state.settings.goal.rateKgPerWeek, state.settings.units.weight) }
             ActivitiesCard(state, onActivities)
             WeightCard(state, onLogWeight)
-            Text(
-                "Meal logging and the full dashboard are coming in later versions.",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            MealsComingCard(onAiTest)
         }
     }
 }
@@ -118,6 +122,21 @@ private fun ActivitiesCard(state: HomeState, onActivities: () -> Unit) {
 }
 
 @Composable
+private fun MealsComingCard(onAiTest: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Meals", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Meal logging comes next. First, please try sending a test meal to Claude or ChatGPT " +
+                    "and getting the answer back, so the app can be built around what works on your phone.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            OutlinedButton(onClick = onAiTest, modifier = Modifier.padding(top = 4.dp)) { Text("AI link test") }
+        }
+    }
+}
+
+@Composable
 private fun WeightCard(state: HomeState, onLogWeight: () -> Unit) {
     val unit = state.settings.units.weight
     val goal = state.settings.goal
@@ -168,7 +187,7 @@ private fun HomePreview() {
                 plan = CalorieEngine.dailyPlan(profile, goal, 86.0, 154.0, today),
                 progress = CalorieEngine.progress(goal, 86.0),
             ),
-            onEditProfile = {}, onLogWeight = {}, onActivities = {},
+            onEditProfile = {}, onLogWeight = {}, onActivities = {}, onAiTest = {},
         )
     }
 }

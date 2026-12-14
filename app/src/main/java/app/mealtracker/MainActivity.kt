@@ -5,14 +5,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.mealtracker.ui.activity.ActivitiesScreen
 import app.mealtracker.ui.activity.ActivitiesViewModel
+import app.mealtracker.ui.aitest.AiTestScreen
+import app.mealtracker.ui.aitest.AiTestViewModel
 import app.mealtracker.ui.home.HomeScreen
 import app.mealtracker.ui.home.HomeViewModel
 import app.mealtracker.ui.weight.WeightScreen
@@ -37,6 +41,7 @@ class MainActivity : ComponentActivity() {
 @Serializable object ProfileRoute
 @Serializable object WeightRoute
 @Serializable object ActivitiesRoute
+@Serializable object AiTestRoute
 
 @Composable
 fun AppRoot(container: AppContainer) {
@@ -66,6 +71,7 @@ fun AppRoot(container: AppContainer) {
             state?.let {
                 HomeScreen(it, onEditProfile = { nav.navigate(ProfileRoute) }, onLogWeight = { nav.navigate(WeightRoute) },
                     onActivities = { nav.navigate(ActivitiesRoute) },
+                    onAiTest = { nav.navigate(AiTestRoute) },
                 )
             }
         }
@@ -82,11 +88,21 @@ fun AppRoot(container: AppContainer) {
             val vm = viewModel { WeightViewModel(container.settings, container.database.weightDao()) }
             WeightScreen(vm, onBack = { nav.popBackStack() })
         }
+        composable<AiTestRoute> {
+            val vm = viewModel { AiTestViewModel() }
+            AiTestScreen(vm, container.aiSharer, container.replyInbox, onBack = { nav.popBackStack() })
+        }
         composable<ProfileRoute> {
             val vm = viewModel {
                 ProfileViewModel(container.settings, container.database.weightDao(), isOnboarding = false)
             }
             ProfileScreen(vm, onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() })
         }
+    }
+
+    // A reply shared into the app (ShareReceiverActivity) opens the AI link test screen.
+    val incoming by container.replyInbox.latest.collectAsState()
+    LaunchedEffect(incoming) {
+        if (incoming != null && nav.currentDestination?.hasRoute<AiTestRoute>() != true) nav.navigate(AiTestRoute)
     }
 }

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Meal Tracker</string>
+    <string name="share_receiver_label">Meal Tracker</string>
 </resources>

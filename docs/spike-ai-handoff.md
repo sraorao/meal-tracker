@@ -1,0 +1,63 @@
+# Spike: handing meals to Claude and ChatGPT (E1, mt-czx)
+
+Meal Tracker has no internet access. It sends the meal photo and a written request to the
+Claude or ChatGPT app on the phone, and the answer has to come back by one of three routes.
+This spike checks, on a real phone, which parts of that work before meal logging (E5) is built.
+
+## What v0.1.4 adds for the test
+
+Today screen → **Meals** card → **AI link test**.
+
+1. **Meal:** take a photo with the camera or choose one, and/or type or say a description.
+   The photo sent is a copy: upright, at most 2048 px on the long side, re-encoded as JPEG,
+   so it carries no location or other metadata.
+2. **Send:** to Claude, ChatGPT, or the system share sheet. Two switches:
+   - *Put the request in the message box*: adds the request as `EXTRA_TEXT` to the photo share.
+   - *Also copy the request to the clipboard*: so it can be pasted if the app ignores `EXTRA_TEXT`.
+3. **Get the answer back**, by any of:
+   - **Clipboard:** copy the whole answer in the AI app and come back. Meal Tracker reads the
+     clipboard when it resumes and again when its window regains focus (Android 10+ only allows
+     reads with focus), and logs which worked. **Read clipboard now** retries by hand.
+   - **Share:** use the AI app's Share on the answer and pick Meal Tracker.
+   - **Paste box:** paste the answer in by hand.
+4. The answer is read by `ReplyParser` and shown (total, items, scale reading).
+5. Tick what you saw in the AI app, then **Copy report** or **Share report**.
+
+The top of the screen also shows, for each AI app, its version and whether its manifest says
+it accepts shared photos and text.
+
+## Test steps
+
+For **Claude**, then **ChatGPT**:
+
+1. Photo of a plate on a kitchen scale, with a description such as "the plate weighs 450 g".
+   Both switches on. Send.
+2. Note whether the photo arrived and whether the request was already in the message box.
+   If not, paste it.
+3. When the answer arrives, copy it (the app's copy button on the message) and switch back
+   to Meal Tracker with the recent-apps button or Back.
+4. Send again, and this time use **Share** on the answer → Meal Tracker.
+5. Send once with *Put the request in the message box* off.
+6. Try once with **Share sheet** as the target.
+7. Tick the boxes, then copy or share the report and send it back for this document.
+
+## Findings
+
+_To be filled in from the reports._
+
+| Question | Claude | ChatGPT |
+|---|---|---|
+| App version | | |
+| Accepts a shared photo (`setPackage`)? | | |
+| Request in `EXTRA_TEXT` appears in the message box? | | |
+| Clipboard readable on resume / on focus? | | |
+| Answer includes the JSON block? | | |
+| Share of the answer to Meal Tracker offered? | | |
+| Shared answer arrives intact (JSON included)? | | |
+| Scale reading read correctly? | | |
+
+Android version:
+
+## Decisions for E5
+
+_To be filled in._

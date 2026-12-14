@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only these cache folders can be shared through the FileProvider. -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+    <cache-path name="capture" path="capture/" />
+</paths>

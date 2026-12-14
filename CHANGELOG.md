@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-14
+
+AI link test. Development release.
+
+### Added
+- 2026-12-14: AI link test screen (Today → Meals → AI link test): take or choose a photo and/or describe the meal, send it to Claude, ChatGPT or the share sheet (switches for putting the request in the message box and copying it to the clipboard), get the answer back from the clipboard, a share to Meal Tracker, or a paste box, see what was understood, tick what happened in the AI app, and copy or share a test report. Shows each AI app's version and whether it accepts shared photos and text. Test steps in `docs/spike-ai-handoff.md`. (mt-czx.4)
+- 2026-12-14: Request writer: asks the AI to identify foods and portions, read any kitchen scale display in preference to a visual estimate (subtracting a stated bowl or plate weight), and end with one JSON block of items, grams, kcal and macros. (mt-ffr.2)
+- 2026-12-14: Answer reader: finds the JSON block even after copying has changed it (curly quotes, trailing commas, numbers written as "450 kcal" or "400-500"), accepts common alternative field names, totals the items if no total is given, flags totals that disagree with the items, skips the example in the request itself, and otherwise falls back to a "Total: N kcal" line. (mt-ffr.3)
+- 2026-12-14: Meal Tracker appears as a Share target for text, so an AI answer can be shared straight back to it.
+- 2026-12-14: Photos sent to an AI app are a downscaled copy (at most 2048 px, upright), re-encoded so they carry no location or other metadata; they are shared with a one-off read permission through a file provider limited to two cache folders.
+- 2026-12-14: 92 unit tests.
+
 ## [0.1.3] - 2026-12-14
 
 Activities. Development release.

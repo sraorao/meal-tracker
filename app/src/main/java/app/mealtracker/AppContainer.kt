@@ -4,6 +4,8 @@ import android.content.Context
 import app.mealtracker.activity.ActivityCatalog
 import app.mealtracker.activity.ActivityLogger
 import app.mealtracker.activity.ActivityTextParser
+import app.mealtracker.ai.AiSharer
+import app.mealtracker.ai.ReplyInbox
 import app.mealtracker.data.db.MealTrackerDatabase
 import app.mealtracker.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -32,4 +34,10 @@ class AppContainer(context: Context) {
 
     /** Private folder for meal photos; never visible to other apps except via FileProvider. */
     val photoDir: File by lazy { File(appContext.filesDir, "photos").apply { mkdirs() } }
+
+    /** Sending meals to the AI apps, and the clipboard. */
+    val aiSharer: AiSharer by lazy { AiSharer(appContext) }
+
+    /** AI replies shared back into the app. */
+    val replyInbox = ReplyInbox()
 }
