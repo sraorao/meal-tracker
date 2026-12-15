@@ -54,7 +54,8 @@ pastel section colours and the sideways Today cards.
   screen, with the value large as you type or speak, a unit switch, a big microphone button, a date chip
   ("Today ▾"), the previous value for comparison, and one Save button. The full lists of past entries
   stay, reached from Trends or by tapping the card.
-- **Swipe to delete with Undo** for meals, activities and readings; no confirmation dialogs.
+- **Swipe to delete with Undo** for meals, activities and readings; no confirmation dialogs. (0.1.24: on the Today cards, touch and hold instead, because a row's swipe clashed with
+  swiping between cards; swipe stays in the list screens.)
 - **Meal flow** (6) as three visible steps (Photo or description → Ask Claude/ChatGPT → Check and save).
   On the review step: what the AI read off the scale as a chip on the photo, gram steppers (− 250 g +)
   that update kcal, confidence in words ("Sure", "Fairly sure", "Guess: check it") with a coloured dot,

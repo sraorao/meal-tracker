@@ -19,6 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -84,6 +87,50 @@ fun UndoSnackbar(host: SnackbarHostState, deleted: Deleted?, onHandled: () -> Un
         } finally {
             withContext(NonCancellable) { if (!undone) d.finish() }
             onHandled()
+        }
+    }
+}
+
+/** One choice in a row's touch-and-hold menu. */
+class RowAction(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val onClick: () -> Unit)
+
+/**
+ * A row inside something that already swipes sideways (the Today cards), so it can't be swiped
+ * itself: tap does [onClick]; touch and hold buzzes and opens a small menu of [actions] (e.g. Edit,
+ * Delete). TalkBack offers the same actions directly.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+fun HoldForMenu(
+    actions: List<RowAction>,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box(
+        modifier
+            .clip(MaterialTheme.shapes.medium)
+            .combinedClickable(
+                onClick = { onClick?.invoke() },
+                onLongClickLabel = "Options",
+                onLongClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    open = true
+                },
+            )
+            .semantics { customActions = actions.map { a -> CustomAccessibilityAction(a.label) { a.onClick(); true } } },
+    ) {
+        content()
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            actions.forEach { a ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(a.label) },
+                    leadingIcon = { Icon(a.icon, contentDescription = null) },
+                    onClick = { open = false; a.onClick() },
+                )
+            }
         }
     }
 }

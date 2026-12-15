@@ -478,9 +478,17 @@ private fun MealsPage(
         QuickStart("By hand", AppIcons.Edit, "mealHand", Modifier.weight(1f)) { onMeal(MealStart.HAND) }
     }
     if (state.meals.isEmpty()) Text("No meals yet. Take a photo of your plate to start.", style = MaterialTheme.typography.bodySmall)
+    // Touch and hold rather than swipe: the cards themselves swipe sideways.
     state.meals.forEach { m -> key(m.meal.id) {
-        app.mealtracker.ui.common.SwipeToDelete(onDelete = { onDelete(m) }) {
-        Tile(Modifier.clickable { onOpenMeal(m.meal.id) }.testTag("meal${m.meal.id}")) {
+        app.mealtracker.ui.common.HoldForMenu(
+            listOf(
+                app.mealtracker.ui.common.RowAction("Edit", AppIcons.Edit) { onOpenMeal(m.meal.id) },
+                app.mealtracker.ui.common.RowAction("Delete", AppIcons.Delete) { onDelete(m) },
+            ),
+            Modifier.testTag("meal${m.meal.id}"),
+            onClick = { onOpenMeal(m.meal.id) },
+        ) {
+        Tile {
             m.meal.photoFile?.let(photoPath)?.let { path ->
                 Thumbnail(path, Modifier.clip(MaterialTheme.shapes.small), size = 44.dp)
                 Spacer(Modifier.width(12.dp))
@@ -493,6 +501,7 @@ private fun MealsPage(
         }
         }
     } }
+    if (state.meals.isNotEmpty()) Text("Touch and hold a meal to edit or delete it.", style = MaterialTheme.typography.bodySmall)
 }
 
 /** A small button with an icon over its label (the Meals card's Photo, Describe, By hand). */
@@ -536,7 +545,7 @@ private fun ActivitiesPage(
         style = MaterialTheme.typography.bodySmall,
     )
     state.activities.forEach { a -> key(a.id) {
-        app.mealtracker.ui.common.SwipeToDelete(onDelete = { onDelete(a) }) {
+        app.mealtracker.ui.common.HoldForMenu(listOf(app.mealtracker.ui.common.RowAction("Delete", AppIcons.Delete) { onDelete(a) })) {
         Tile {
             Column(Modifier.weight(1f)) {
                 Text(a.description, style = MaterialTheme.typography.bodyLarge)
@@ -546,6 +555,7 @@ private fun ActivitiesPage(
         }
         }
     } }
+    if (state.activities.isNotEmpty()) Text("Touch and hold an activity to delete it.", style = MaterialTheme.typography.bodySmall)
     SubHeading("Resting heart rate")
     val hr = state.restingHeartRate
     if (hr == null) {

@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.24] - 2026-12-15
+
+Development release.
+
+### Fixed
+- 2026-12-15: Swiping between the Today cards could delete a meal or activity if the swipe started on it. On the Today cards, rows are now deleted by **touch and hold** (a buzz, then a small menu: Edit and Delete for meals, Delete for activities), with Undo as before; a sideways swipe there only changes card. Swipe to delete stays in the list screens (weigh-ins, waist, heart rate, activities), where nothing else swipes sideways.
+
 ## [0.1.23] - 2026-12-15
 
 UI refresh, step 10 (the last). Development release.

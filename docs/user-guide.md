@@ -77,9 +77,11 @@ at the top (the current card's is named). Each part of the app keeps its card's 
 **Enter calories myself** skips the AI. Tap a meal on the Today screen (or on a day in History)
 to edit it.
 
-**Deleting.** Swipe a meal, activity, weigh-in or reading sideways to delete it; **Undo** at the
-bottom of the screen puts it back for a few seconds afterwards. (With TalkBack, use the item's
-**Delete** action.) A meal can also be deleted from its own screen.
+**Deleting.** On the Today cards, touch and hold a meal or activity, then choose **Delete** (the
+cards themselves swipe sideways, so a swipe there only changes card). In the lists of weigh-ins,
+waist measurements, heart rates and activities, swipe an entry sideways. Either way, **Undo** at
+the bottom of the screen puts it back for a few seconds afterwards. (With TalkBack, use the
+item's **Delete** action.) A meal can also be deleted from its own screen.
 
 The photo kept with a meal is a smaller copy with no location data. Only the photo and request
 you send go to Claude or ChatGPT, under that app's own terms.
