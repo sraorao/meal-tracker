@@ -28,17 +28,19 @@ checks under Help).
 The **Log** button at the bottom right of the Today screen is how you add anything: a meal (from
 a photo, a description or by hand), an activity, your weight, waist or resting heart rate.
 
-The Today screen is a row of coloured cards. Swipe sideways to move between them, or tap a tab
-at the top. Each part of the app keeps its card's colour on its own screens.
+The Today screen is a row of coloured cards. Swipe sideways to move between them, or tap an icon
+at the top (the current card's is named). Each part of the app keeps its card's colour on its own screens.
 
 - **Meals** (mint): today's meals with their photos, and three quick starts: **Photo**,
   **Describe** and **By hand**.
-- **Calories** (peach): a ring showing what's left of today's target, what you've eaten, and
-  how the target is worked out.
+- **Calories** (peach): a ring showing what's left of today's target, an "On track" or "Over by"
+  chip, what you've eaten, where the calories came from (protein, carbs and fat, from the AI's
+  estimates), and, folded away, how the target is worked out.
 - **Activity** (lavender): today's activities, including band steps and workouts. Below them,
   your latest resting heart rate.
-- **Weight** (blue): latest weigh-in and progress towards your target. Below it, your latest
-  waist measurement and the change since your first.
+- **Weight** (blue): latest weigh-in, the week's change, a 30-day line, and progress towards your
+  target with a rough date. Below it, your latest waist measurement, the change since your first,
+  and your waist-to-height ratio on a gauge (tap the ⓘ for what it means).
 - **History** (yellow): weight, calorie, waist and resting heart rate charts for the last 30 days
   (the last two once you have readings); tap one, or **Trends** in the bottom bar, for longer
   periods and day-by-day values.

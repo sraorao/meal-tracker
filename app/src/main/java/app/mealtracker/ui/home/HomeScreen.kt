@@ -65,6 +65,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.rotate
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.heightIn
 import app.mealtracker.ui.theme.AppIcons
@@ -94,12 +97,12 @@ import kotlin.math.ceil
 private fun kcal(x: Double) = "%,d kcal".format(CalorieEngine.display(x))
 
 /** The cards on the Today screen, in swipe order. */
-enum class HomePage(val title: String, val section: Section) {
-    MEALS("Meals", Section.MEALS),
-    CALORIES("Calories", Section.CALORIES),
-    ACTIVITY("Activity", Section.ACTIVITY),
-    WEIGHT("Weight", Section.WEIGHT),
-    HISTORY("History", Section.HISTORY),
+enum class HomePage(val title: String, val section: Section, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    MEALS("Meals", Section.MEALS, AppIcons.Meals),
+    CALORIES("Calories", Section.CALORIES, AppIcons.Calories),
+    ACTIVITY("Activity", Section.ACTIVITY, AppIcons.Activity),
+    WEIGHT("Weight", Section.WEIGHT, AppIcons.Weight),
+    HISTORY("History", Section.HISTORY, AppIcons.History),
 }
 
 private val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM")
@@ -148,10 +151,11 @@ fun HomeScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            // Tabs: each in its card's colour, the current one filled.
+            // Card switcher: an icon chip per card in its colour; the current one filled and named.
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 pages.forEachIndexed { i, p ->
                     val c = sectionColours(p.section)
@@ -161,12 +165,21 @@ fun HomeScreen(
                         shape = CircleShape,
                         color = if (selected) c.accent else c.container,
                         contentColor = if (selected) c.onAccent else c.ink,
-                        modifier = Modifier.weight(1f).semantics { this.selected = selected }.testTag("tab${p.name}"),
+                        modifier = Modifier.height(44.dp).then(if (selected) Modifier.weight(1f) else Modifier.width(44.dp))
+                            .semantics { this.selected = selected; contentDescription = "${p.title} card" }
+                            .testTag("tab${p.name}"),
                     ) {
-                        Text(
-                            p.title, Modifier.padding(vertical = 9.dp), style = MaterialTheme.typography.labelLarge,
-                            textAlign = TextAlign.Center, maxLines = 1,
-                        )
+                        Row(
+                            Modifier.padding(horizontal = if (selected) 14.dp else 0.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(p.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                            if (selected) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(p.title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }
+                        }
                     }
                 }
             }
@@ -182,7 +195,7 @@ fun HomeScreen(
                 SectionTheme(page.section) {
                     // The page scrolls if a card is taller than the screen (e.g. many meals).
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    HomeCard(page) {
+                    HomeCard(page, chip = cardChip(page, state, today)) {
                         when (page) {
                             HomePage.CALORIES -> CaloriesPage(state)
                             HomePage.MEALS -> MealsPage(state, onMeal, onOpenMeal, photoPath, onDeleteMeal)
@@ -203,7 +216,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeCard(page: HomePage, content: @Composable ColumnScope.() -> Unit) {
+private fun HomeCard(page: HomePage, chip: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     Card(
         Modifier.fillMaxWidth().testTag("card${page.name}"),
         shape = MaterialTheme.shapes.large,
@@ -213,10 +226,37 @@ private fun HomeCard(page: HomePage, content: @Composable ColumnScope.() -> Unit
             Modifier.fillMaxWidth().padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(page.title, style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(page.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                chip?.invoke()
+            }
             content()
         }
     }
+}
+
+/** The chip at the top right of a card: calorie status, or the week's weight change. */
+private fun cardChip(page: HomePage, state: HomeState, today: LocalDate): (@Composable () -> Unit)? = when (page) {
+    HomePage.CALORIES -> state.plan?.let { plan ->
+        {
+            val st = CardFacts.calorieStatus(state.eatenKcal, plan.intakeTarget)
+            val c = sectionColours(if (st.over) Section.CALORIES else Section.MEALS)
+            InfoChip(st.text, if (st.over) c.accent else c.container, if (st.over) c.onAccent else c.ink, if (st.over) null else AppIcons.Check)
+        }
+    }
+    HomePage.WEIGHT -> state.history?.let { CardFacts.weekChange(it.average) }?.let { ch ->
+        {
+            val unit = state.settings.units.weight.let { if (it == WeightUnit.STONE) WeightUnit.LB else it }
+            val c = sectionColours(Section.WEIGHT)
+            val sign = if (ch < -0.05) "−" else if (ch > 0.05) "+" else "±"
+            InfoChip(
+                "$sign${UnitConversions.formatWeight(abs(ch), unit)} this week",
+                MaterialTheme.colorScheme.surface, c.ink,
+                if (ch < -0.05) AppIcons.TrendDown else if (ch > 0.05) AppIcons.Trends else null,
+            )
+        }
+    }
+    else -> null
 }
 
 /** A lighter tile inside a card, for list rows. */
@@ -279,7 +319,35 @@ private fun CaloriesPage(state: HomeState) {
         Stat("Target", kcal(plan.intakeTarget), Modifier.weight(1f))
         Stat("Activity", "+ " + kcal(plan.activityKcal), Modifier.weight(1f))
     }
-    Text("How it's worked out", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+    CardFacts.macros(state.meals)?.let { m ->
+        Tile {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Where today's calories came from" + if (m.mealsWith < m.meals) " (${m.mealsWith} of ${m.meals} meals)" else "",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                MacroSplit(m)
+            }
+        }
+    }
+    var open by rememberSaveable { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable { open = !open }
+            .padding(vertical = 10.dp).testTag("breakdown"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("How your target is worked out", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+        Icon(
+            AppIcons.ChevronDown, contentDescription = if (open) "Hide" else "Show",
+            modifier = Modifier.size(20.dp).rotate(if (open) 180f else 0f),
+        )
+    }
+    if (!open) {
+        if (plan.floorApplied) Text(
+            "Raised to your minimum daily intake.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+        )
+        return
+    }
     Line("Resting energy (BMR)", kcal(plan.bmr))
     Line("Daily living (BMR × ${CalorieEngine.SEDENTARY_FACTOR})", kcal(plan.baseline))
     Line("Activities today", "+ " + kcal(plan.activityKcal))
@@ -423,6 +491,12 @@ private fun ActivitiesPage(
                 avg?.let { "7-day average %.0f".format(it.value) },
             ).joinToString(" · "),
         )
+        state.history?.takeIf { it.heartRates.size >= 2 }?.let { h ->
+            Sparkline(
+                h.heartRates.map { it.date to it.value }, h.from, h.to, sectionColours(Section.ACTIVITY).accent,
+                "Resting heart rate over the last 30 days: from ${h.heartRates.first().value.toInt()} to ${h.heartRates.last().value.toInt()} beats a minute",
+            )
+        }
     }
 }
 
@@ -437,8 +511,16 @@ private fun SubHeading(text: String) {
 private fun WeightPage(state: HomeState, today: LocalDate) {
     val unit = state.settings.units.weight
     val goal = state.settings.goal
-    state.latestWeight?.let { BigNumber(UnitConversions.formatWeight(it.weightKg, unit), "latest weigh-in") }
+    state.latestWeight?.let { BigNumber(UnitConversions.formatWeight(it.weightKg, unit), "latest weigh-in, " + LocalDate.ofEpochDay(it.epochDay).display(today).let { d -> if (d.contains(' ')) d else d.lowercase() }) }
         ?: Text("No weigh-ins yet. Tap Log, then Weight.", style = MaterialTheme.typography.bodyMedium)
+    state.history?.takeIf { it.weighIns.size >= 2 }?.let { h ->
+        val c = sectionColours(Section.WEIGHT)
+        Sparkline(
+            h.weighIns.map { it.date to it.kg }, h.from, h.to, c.accent,
+            "Weight over the last 30 days: from ${UnitConversions.formatWeight(h.weighIns.first().kg, unit)} " +
+                "to ${UnitConversions.formatWeight(h.weighIns.last().kg, unit)}",
+        )
+    }
     state.progress?.let { p ->
         LinearProgressIndicator(
             progress = { p.fraction.toFloat() },
@@ -454,7 +536,9 @@ private fun WeightPage(state: HomeState, today: LocalDate) {
         Text(
             if (p.reached) "Target reached. Eating to maintain."
             else "${UnitConversions.formatWeight(p.remainingKg, unit)} to go" +
-                (p.weeksToGo?.let { ", about ${ceil(it).toInt()} weeks at your planned rate" } ?: ""),
+                (p.weeksToGo?.let {
+                    ", about ${ceil(it).toInt()} weeks (${CardFacts.roughly(CardFacts.goalDate(today, it), today)}) at your planned rate"
+                } ?: ""),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -478,10 +562,34 @@ private fun WeightPage(state: HomeState, today: LocalDate) {
         )
         state.settings.profile.heightCm?.let { h ->
             val ratio = waist.waistCm / h
-            Text(
-                "Waist-to-height ratio %.2f. ".format(ratio) +
-                    if (ratio < 0.5) "Below 0.5, as advised." else "The usual advice is to keep it below 0.5 (half your height).",
-                style = MaterialTheme.typography.bodySmall,
+            var info by rememberSaveable { mutableStateOf(false) }
+            Tile {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Waist-to-height %.2f".format(ratio), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        IconButton(onClick = { info = true }, modifier = Modifier.size(32.dp)) {
+                            Icon(AppIcons.Info, contentDescription = "About waist-to-height", modifier = Modifier.size(20.dp))
+                        }
+                    }
+                    WaistGauge(
+                        ratio,
+                        good = sectionColours(Section.MEALS).container,
+                        high = sectionColours(Section.CALORIES).container,
+                        ink = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
+            if (info) AlertDialog(
+                onDismissRequest = { info = false },
+                confirmButton = { TextButton(onClick = { info = false }) { Text("OK") } },
+                title = { Text("Waist-to-height ratio") },
+                text = {
+                    Text(
+                        "Your waist divided by your height. The usual advice (for example from the UK's NICE) is to keep " +
+                            "it below 0.5: your waist less than half your height. Yours is %.2f. ".format(ratio) +
+                            "Waist often keeps shrinking when the scales stall, so it's a useful second measure."
+                    )
+                },
             )
         }
     }
@@ -570,19 +678,19 @@ private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(Pa
         HomeScreen(
             HomeState(
                 settings = app.mealtracker.data.settings.Settings(profile = profile, goal = goal, onboardingComplete = true),
-                latestWeight = app.mealtracker.data.db.WeightEntry(epochDay = 0, timestamp = 0, weightKg = 86.0),
+                latestWeight = app.mealtracker.data.db.WeightEntry(epochDay = today.toEpochDay(), timestamp = 0, weightKg = 86.0),
                 meals = listOf(
                     app.mealtracker.data.db.MealWithItems(
                         app.mealtracker.data.db.Meal(
                             id = 1, epochDay = 0, timestamp = 1_765_710_000_000, name = "Porridge with banana",
-                            totalKcal = 390.0, source = app.mealtracker.data.db.MealSource.CLAUDE,
+                            totalKcal = 390.0, proteinG = 12.0, carbsG = 68.0, fatG = 8.0, source = app.mealtracker.data.db.MealSource.CLAUDE,
                         ),
                         emptyList(),
                     ),
                     app.mealtracker.data.db.MealWithItems(
                         app.mealtracker.data.db.Meal(
                             id = 2, epochDay = 0, timestamp = 1_765_724_400_000, name = "Chicken salad sandwich",
-                            totalKcal = 250.0, source = app.mealtracker.data.db.MealSource.MANUAL,
+                            totalKcal = 250.0, proteinG = 17.0, carbsG = 15.0, fatG = 13.0, source = app.mealtracker.data.db.MealSource.CLAUDE,
                         ),
                         emptyList(),
                     ),

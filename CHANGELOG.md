@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.19] - 2026-12-15
+
+UI refresh, step 6. Development release.
+
+### Changed
+- 2026-12-15: **Card switcher**: icon chips instead of five text tabs; the current card's chip is filled and named, so the row no longer clips at large font sizes.
+- 2026-12-15: **Calories card**: an "On track" or "Over by … kcal" chip; **where today's calories came from**, a bar split into protein, carbs and fat (from the AI's estimates; it says how many meals it covers when some have none); the target's breakdown folds away under "How your target is worked out".
+- 2026-12-15: **Weight card**: the week's change in the 7-day average as a chip ("−0.5 kg this week"), a 30-day line of weigh-ins, the goal date in words ("about 12 weeks (early March 2027)"), and the waist-to-height ratio as a gauge against the 0.5 line, with the advice behind an info button.
+- 2026-12-15: **Activity card**: a 30-day line of resting heart rate.
+
 ## [0.1.18] - 2026-12-15
 
 UI refresh, step 5. Development release.

@@ -52,7 +52,7 @@ fun LogButton(onOpen: () -> Unit) {
     ExtendedFloatingActionButton(
         onClick = onOpen,
         containerColor = c.ink,
-        contentColor = Color.White,
+        contentColor = c.container,
         icon = { Icon(AppIcons.Add, contentDescription = null) },
         text = { Text("Log", fontWeight = FontWeight.SemiBold) },
         modifier = Modifier.testTag("logButton").semantics { contentDescription = "Log something" },
