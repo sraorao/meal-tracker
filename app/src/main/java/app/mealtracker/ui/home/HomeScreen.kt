@@ -420,7 +420,7 @@ private fun MiniChart(title: String, onOpen: () -> Unit, content: @Composable Co
 }
 
 private class PageProvider : androidx.compose.ui.tooling.preview.PreviewParameterProvider<Int> {
-    override val values = sequenceOf(0, 1, 4)
+    override val values = sequenceOf(0, 1, 2, 3, 4)
 }
 
 @androidx.compose.ui.tooling.preview.Preview(showBackground = true, widthDp = 400, heightDp = 860)
@@ -459,8 +459,9 @@ private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(Pa
                 eatenKcal = 640.0,
                 activities = listOf(
                     app.mealtracker.data.db.ActivityEntry(id = 1, epochDay = 0, timestamp = 0, description = "Walking, brisk (3.5–3.9 mph)", met = 4.8, minutes = 40, kcal = 154.0),
+                    app.mealtracker.data.db.ActivityEntry(id = 2, epochDay = 0, timestamp = 0, description = "Steps: 8,200 (3,200 above 5,000)", met = 3.5, minutes = 32, kcal = 115.0, source = app.mealtracker.data.db.ActivitySource.STEPS),
                 ),
-                plan = CalorieEngine.dailyPlan(profile, goal, 86.0, 154.0, today),
+                plan = CalorieEngine.dailyPlan(profile, goal, 86.0, 269.0, today),
                 progress = CalorieEngine.progress(goal, 86.0),
                 history = run {
                     // Fictional example data: weighing most mornings, a slow downward drift.

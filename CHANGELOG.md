@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- 2026-12-15: Overview picture for new users (`docs/images/overview.png`, shown in the README): the five Today cards with captions and the steps for logging a meal, made by `scripts/make_overview.py` from the Today screen previews. The previews now show all five cards and an example band-steps entry.
+
 ## [0.1.14] - 2026-12-15
 
 Automatic backup. Development release.

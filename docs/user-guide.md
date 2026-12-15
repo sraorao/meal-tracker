@@ -6,6 +6,8 @@ Everything is stored on the phone. The app has no internet access of its own.
 
 The figures are estimates for personal use, not medical advice.
 
+![The five Today cards and how a meal is logged](images/overview.png)
+
 ## First run
 
 Fill in your sex, date of birth, height, current weight, starting weight, target weight and how

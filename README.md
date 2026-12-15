@@ -6,6 +6,8 @@ A personal, local-first Android app for estimating meal calories from photos (in
 - Workouts recorded on a fitness band can be added from Android's Health Connect (read-only), e.g. via Gadgetbridge.
 - All data stays on the phone. Backup and restore use a single folder you can copy to a new phone.
 
+![The five Today cards and how a meal is logged](docs/images/overview.png)
+
 **How to use it:** [docs/user-guide.md](docs/user-guide.md).
 
 See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap. Progress is tracked with [Beads](https://github.com/steveyegge/beads): run `bd ready` to see what to work on next.
