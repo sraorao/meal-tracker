@@ -26,6 +26,9 @@ import app.mealtracker.domain.WeightProgress
 import app.mealtracker.history.History
 import app.mealtracker.history.HistoryBuilder
 import app.mealtracker.history.HistoryRange
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -48,22 +51,34 @@ data class HomeState(
     val firstWaist: WaistEntry? = null,
     /** The most recent day's resting heart rate. */
     val restingHeartRate: RestingHeartRate? = null,
+    /** The day shown. */
+    val day: LocalDate = LocalDate.now(),
+    /** Recent days with something logged, for the dots on the week strip. */
+    val loggedDays: Set<LocalDate> = emptySet(),
 )
 
+/** The seven days shown above the cards. */
+object WeekStrip {
+    /** The strip's last day: today while the day shown is in the last week, else a few days after it. */
+    fun end(day: LocalDate, today: LocalDate): LocalDate =
+        if (!day.isBefore(today.minusDays(6))) today else day.plusDays(3)
+
+    fun days(day: LocalDate, today: LocalDate): List<LocalDate> = end(day, today).let { e -> (6 downTo 0).map { e.minusDays(it.toLong()) } }
+}
+
 class HomeViewModel(
-    settings: SettingsRepository,
-    weights: WeightDao,
+    private val settings: SettingsRepository,
+    private val weights: WeightDao,
     private val meals: MealDao,
     private val activities: ActivityDao,
     logger: ActivityLogger? = null,
     today: LocalDate = LocalDate.now(),
     /** Reads recent days' steps and heart rate from the band (Health Connect). */
     bandSync: (suspend (LocalDate) -> Unit)? = null,
-    body: BodyDao? = null,
+    private val body: BodyDao? = null,
     /** Where meal photos are kept (a deleted meal's photo goes once Undo has passed). */
     private val photoDir: java.io.File? = null,
 ) : ViewModel() {
-    private val day = today.toEpochDay()
 
     /** What was just deleted from a card, while Undo is offered. */
     var deleted by androidx.compose.runtime.mutableStateOf<app.mealtracker.data.Deleted?>(null)
@@ -89,37 +104,52 @@ class HomeViewModel(
         val waists: List<WaistEntry>, val heartRates: List<RestingHeartRate>,
     )
 
-    private val monthInputs = combine(
-        weights.observeAll(),
-        meals.observeDailyKcal(day - 40, day),
-        activities.observeDailyKcal(day - 40, day),
-        body?.observeWaists() ?: flowOf(emptyList()),
-        body?.observeHeartRates() ?: flowOf(emptyList()),
-    ) { w, m, a, waists, rates -> Month(w, m, a, waists, rates) }
+    private val realToday = today
+    private val selected = MutableStateFlow(today)
 
-    val state: StateFlow<HomeState?> = combine(
-        settings.settings,
-        weights.observeLatest(),
-        meals.observeDay(day),
-        activities.observeDay(day),
-        monthInputs,
-    ) { s, latest, todaysMeals, todays, month ->
-        val activity = todays.sumOf { it.kcal }
-        val current = latest?.weightKg ?: s.goal.startWeightKg
-        HomeState(
-            settings = s,
-            latestWeight = latest,
-            meals = todaysMeals,
-            eatenKcal = todaysMeals.sumOf { it.meal.totalKcal },
-            activities = todays,
-            plan = current?.let { CalorieEngine.dailyPlan(s.profile, s.goal, it, activity, today) },
-            progress = current?.let { CalorieEngine.progress(s.goal, it) },
-            history = HistoryBuilder.build(
-                s, month.weights, month.meals, month.activities, HistoryRange.MONTH, today, month.waists, month.heartRates,
-            ),
-            latestWaist = month.waists.firstOrNull(),
-            firstWaist = month.waists.lastOrNull(),
-            restingHeartRate = BodyReadings.latestHeartRate(month.heartRates),
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    /** The day the cards show: today unless another was picked from the week strip or calendar. */
+    val day: StateFlow<LocalDate> = selected
+
+    fun selectDay(d: LocalDate) { selected.value = if (d.isAfter(realToday)) realToday else d }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val state: StateFlow<HomeState?> = selected.flatMapLatest { d -> stateFor(d) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Everything the cards show for day [d], as it stood that day (weight, waist and heart rate as of then). */
+    private fun stateFor(d: LocalDate): Flow<HomeState> {
+        val end = WeekStrip.end(d, realToday).toEpochDay()
+        val month = combine(
+            weights.observeAll(),
+            meals.observeDailyKcal(end - 40, end),
+            activities.observeDailyKcal(end - 40, end),
+            body?.observeWaists() ?: flowOf(emptyList()),
+            body?.observeHeartRates() ?: flowOf(emptyList()),
+        ) { w, m, a, waists, rates -> Month(w, m, a, waists, rates) }
+        val dayNo = d.toEpochDay()
+        return combine(settings.settings, meals.observeDay(dayNo), activities.observeDay(dayNo), month) { s, dayMeals, dayActs, month ->
+            val activity = dayActs.sumOf { it.kcal }
+            val latest = month.weights.filter { it.epochDay <= dayNo }.maxWithOrNull(compareBy({ it.epochDay }, { it.timestamp }))
+            val current = latest?.weightKg ?: s.goal.startWeightKg
+            val waists = month.waists.filter { it.epochDay <= dayNo }
+            HomeState(
+                settings = s,
+                latestWeight = latest,
+                meals = dayMeals,
+                eatenKcal = dayMeals.sumOf { it.meal.totalKcal },
+                activities = dayActs,
+                plan = current?.let { CalorieEngine.dailyPlan(s.profile, s.goal, it, activity, d) },
+                progress = current?.let { CalorieEngine.progress(s.goal, it) },
+                history = HistoryBuilder.build(
+                    s, month.weights, month.meals, month.activities, HistoryRange.MONTH, d, month.waists, month.heartRates,
+                ),
+                latestWaist = waists.firstOrNull(),
+                firstWaist = waists.lastOrNull(),
+                restingHeartRate = BodyReadings.latestHeartRate(month.heartRates.filter { it.epochDay <= dayNo }),
+                day = d,
+                loggedDays = (month.meals.filter { it.kcal > 0 }.map { it.day } + month.activities.map { it.day } +
+                    month.weights.map { it.epochDay }).mapTo(HashSet()) { LocalDate.ofEpochDay(it) },
+            )
+        }
+    }
 }

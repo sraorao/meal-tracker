@@ -83,7 +83,7 @@ fun DateChip(value: LocalDate, onPick: (LocalDate) -> Unit, modifier: Modifier =
 /** The date picker dialog; future dates can't be chosen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PickDate(initial: LocalDate, yearsBack: Int, onPick: (LocalDate) -> Unit, onClose: () -> Unit) {
+fun PickDate(initial: LocalDate, yearsBack: Int, onPick: (LocalDate) -> Unit, onClose: () -> Unit) {
     val todayMillis = LocalDate.now().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),

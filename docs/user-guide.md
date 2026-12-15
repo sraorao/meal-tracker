@@ -28,6 +28,12 @@ checks under Help).
 The **Log** button at the bottom right of the Today screen is how you add anything: a meal (from
 a photo, a description or by hand), an activity, your weight, waist or resting heart rate.
 
+**Other days.** The strip of seven days under the title shows any of the last week (a dot marks
+days with something logged); ‹ and › step a day at a time, and the calendar button picks any
+day. The cards then show that day as it was (its meals and activities, and your weight, waist
+and heart rate as of then), and **Log** adds to that day: handy for a forgotten meal. **Today**
+at the top brings you back.
+
 The Today screen is a row of coloured cards. Swipe sideways to move between them, or tap an icon
 at the top (the current card's is named). Each part of the app keeps its card's colour on its own screens.
 

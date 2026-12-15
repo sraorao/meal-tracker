@@ -67,4 +67,33 @@ class HomeViewModelTest {
         assertEquals(1880.0, s.plan!!.intakeTarget, 1e-9)   // matches CalorieEngineTest
         assertEquals(0.5, s.progress!!.fraction, 1e-9)
     }
+
+    @Test fun aPastDayShowsItsOwnRecordsAndTheWeightAsItWasThen() {
+        runBlocking {
+            settings.update { it.copy(goal = Goal(startWeightKg = 90.0, targetWeightKg = 80.0), onboardingComplete = true) }
+            db.weightDao().insert(WeightEntry(epochDay = day - 5, timestamp = 1, weightKg = 87.0))
+            db.weightDao().insert(WeightEntry(epochDay = day, timestamp = 2, weightKg = 85.0))
+            db.mealDao().insertWithItems(Meal(epochDay = day, timestamp = 1, name = "Lunch", totalKcal = 600.0, source = MealSource.MANUAL), emptyList())
+            db.mealDao().insertWithItems(Meal(epochDay = day - 2, timestamp = 1, name = "Old", totalKcal = 999.0, source = MealSource.MANUAL), emptyList())
+        }
+        val vm = HomeViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), today = today)
+        vm.state.launchIn(CoroutineScope(Dispatchers.Main))
+        waitForMain { vm.state.value?.eatenKcal == 600.0 }
+        assertEquals(setOf(today, today.minusDays(2), today.minusDays(5)), vm.state.value!!.loggedDays)
+
+        vm.selectDay(today.minusDays(2))
+        waitForMain { vm.state.value?.day == today.minusDays(2) }
+        val s = vm.state.value!!
+        assertEquals(listOf("Old"), s.meals.map { it.meal.name })
+        assertEquals(87.0, s.latestWeight!!.weightKg, 1e-9)   // the weigh-in before that day, not today's
+
+        vm.selectDay(today.plusDays(3))   // no future days
+        waitForMain { vm.state.value?.day == today }
+    }
+
+    @Test fun weekStripFollowsTheDayShown() {
+        assertEquals(today, WeekStrip.end(today.minusDays(6), today))
+        assertEquals(today.minusDays(7), WeekStrip.end(today.minusDays(10), today))
+        assertEquals((8..14).map { LocalDate.of(2026, 12, it) }, WeekStrip.days(today, today))
+    }
 }

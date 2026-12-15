@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
 @Serializable object HomeRoute
 @Serializable object ProfileRoute
 @Serializable object WeightRoute
-@Serializable object ActivitiesRoute
+@Serializable data class ActivitiesRoute(val epochDay: Long? = null)
 @Serializable object AiTestRoute
 @Serializable object BackupRoute
 @Serializable data class AddMealRoute(val mealId: Long = 0, val epochDay: Long? = null, val start: String? = null)
@@ -177,7 +177,13 @@ fun AppRoot(container: AppContainer) {
             val heartVm = viewModel(key = "quickHeart") { ReadingsViewModel(container.settings, ReadingKind.HeartRate(container.database.bodyDao())) }
             var sheet by rememberSaveable { mutableStateOf<String?>(null) }
             fun open(which: String) {
-                when (which) { "weight" -> weightVm.reset(); "waist" -> waistVm.reset(); else -> heartVm.reset() }
+                // Logged for the day shown.
+                val d = vm.day.value
+                when (which) {
+                    "weight" -> { weightVm.reset(); weightVm.onDate(d) }
+                    "waist" -> { waistVm.reset(); waistVm.onDate(d) }
+                    else -> { heartVm.reset(); heartVm.onDate(d) }
+                }
                 sheet = which
             }
             when (sheet) {
@@ -187,8 +193,9 @@ fun AppRoot(container: AppContainer) {
             }
             state?.let {
                 HomeScreen(it, photoPath = { f -> java.io.File(container.photoDir, f).path }, onLogWeight = { open("weight") },
-                    onActivities = { nav.navigate(ActivitiesRoute) },
-                    onMeal = { how -> nav.navigate(AddMealRoute(start = how.name)) },
+                    onActivities = { nav.navigate(ActivitiesRoute(it.day.toEpochDay())) },
+                    onMeal = { how -> nav.navigate(AddMealRoute(epochDay = it.day.toEpochDay(), start = how.name)) },
+                    onSelectDay = vm::selectDay,
                     onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
                     onHistory = {
                         nav.navigate(HistoryRoute) {
@@ -206,12 +213,14 @@ fun AppRoot(container: AppContainer) {
                 )
             }
         }
-        composable<ActivitiesRoute> {
+        composable<ActivitiesRoute> { entry ->
             SectionTheme(Section.ACTIVITY) {
+                val day = entry.toRoute<ActivitiesRoute>().epochDay?.let(LocalDate::ofEpochDay) ?: LocalDate.now()
                 val vm = viewModel {
                     ActivitiesViewModel(
                         container.activityCatalog, container.activityParser,
                         container.activityLogger, container.database.activityDao(),
+                        today = { day }, realToday = LocalDate::now,
                     )
                 }
                 val band = viewModel {

@@ -65,6 +65,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.mealtracker.ui.common.tabular
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.draw.rotate
@@ -106,6 +109,43 @@ enum class HomePage(val title: String, val section: Section, val icon: androidx.
 }
 
 private val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM")
+private val WEEKDAY: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE")
+private val DAY_LETTER: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEEE")
+
+/** The last seven days (or a week round the day shown): tap one to show it; a dot marks days with records. */
+@Composable
+private fun WeekStripRow(state: HomeState, today: LocalDate, onSelect: (LocalDate) -> Unit) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        WeekStrip.days(state.day, today).forEach { d ->
+            val selected = d == state.day
+            val logged = d in state.loggedDays
+            Column(
+                Modifier.weight(1f).clip(MaterialTheme.shapes.medium)
+                    .then(if (selected) Modifier.background(MaterialTheme.colorScheme.inverseSurface) else Modifier)
+                    .clickable(onClickLabel = "Show this day") { onSelect(d) }
+                    .padding(vertical = 6.dp)
+                    .semantics(mergeDescendants = true) {
+                        this.selected = selected
+                        contentDescription = d.display(today) + (if (d != today && d != today.minusDays(1)) "" else ", " + DATE.format(d)) +
+                            if (logged) ", has records" else ""
+                    }
+                    .testTag("day${d.toEpochDay()}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                val colour = if (selected) MaterialTheme.colorScheme.inverseOnSurface else ink
+                Text(DAY_LETTER.format(d), style = MaterialTheme.typography.labelSmall, color = colour.copy(alpha = 0.75f))
+                Text(
+                    d.dayOfMonth.toString(), color = colour,
+                    style = MaterialTheme.typography.titleSmall.tabular(),
+                    fontWeight = if (d == today) FontWeight.Bold else FontWeight.Normal,
+                )
+                Box(Modifier.size(5.dp).clip(CircleShape).background(if (logged) colour else Color.Transparent))
+            }
+        }
+    }
+}
 
 /** Today screen: one pastel card per topic, swiped sideways (or picked from the tabs above). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -126,8 +166,10 @@ fun HomeScreen(
     onDeleteActivity: (ActivityEntry) -> Unit = {},
     deleted: app.mealtracker.data.Deleted? = null,
     onDeletedHandled: () -> Unit = {},
+    onSelectDay: (LocalDate) -> Unit = {},
 ) {
     val pages = HomePage.entries
+    val day = state.day
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     app.mealtracker.ui.common.UndoSnackbar(snackbar, deleted, onDeletedHandled)
     val pager = rememberPagerState(initialPage = initialPage) { pages.size }
@@ -141,16 +183,29 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text("Today")
-                        Text(DATE.format(today), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(Modifier.semantics(mergeDescendants = true) {}) {
+                        Text(day.display(today).let { if (it.contains(' ')) WEEKDAY.format(day) else it })
+                        Text(DATE.format(day), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                },
+                actions = {
+                    var picking by rememberSaveable { mutableStateOf(false) }
+                    if (day != today) TextButton(onClick = { onSelectDay(today) }, modifier = Modifier.testTag("backToToday")) { Text("Today") }
+                    IconButton(onClick = { onSelectDay(day.minusDays(1)) }, modifier = Modifier.testTag("prevDay")) {
+                        Icon(AppIcons.ChevronLeft, contentDescription = "Previous day")
+                    }
+                    IconButton(onClick = { onSelectDay(day.plusDays(1)) }, enabled = day.isBefore(today), modifier = Modifier.testTag("nextDay")) {
+                        Icon(AppIcons.ChevronRight, contentDescription = "Next day")
+                    }
+                    IconButton(onClick = { picking = true }) { Icon(AppIcons.Calendar, contentDescription = "Choose a day") }
+                    if (picking) app.mealtracker.ui.common.PickDate(day, 5, onSelectDay) { picking = false }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            WeekStripRow(state, today, onSelectDay)
             // Card switcher: an icon chip per card in its colour; the current one filled and named.
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -323,7 +378,7 @@ private fun CaloriesPage(state: HomeState) {
         Tile {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Where today's calories came from" + if (m.mealsWith < m.meals) " (${m.mealsWith} of ${m.meals} meals)" else "",
+                    "Where the calories came from" + if (m.mealsWith < m.meals) " (${m.mealsWith} of ${m.meals} meals)" else "",
                     style = MaterialTheme.typography.labelLarge,
                 )
                 MacroSplit(m)
@@ -456,8 +511,11 @@ private fun ActivitiesPage(
     today: LocalDate,
     onDelete: (ActivityEntry) -> Unit,
 ) {
-    BigNumber("+ " + kcal(state.activities.sumOf { it.kcal }), "added to today's allowance")
-    if (state.activities.isEmpty()) Text("No activities yet today. Tap Log to add one.", style = MaterialTheme.typography.bodySmall)
+    BigNumber("+ " + kcal(state.activities.sumOf { it.kcal }), if (state.day == today) "added to today's allowance" else "added to the day's allowance")
+    if (state.activities.isEmpty()) Text(
+        if (state.day == today) "No activities yet today. Tap Log to add one." else "No activities this day. Tap Log to add one.",
+        style = MaterialTheme.typography.bodySmall,
+    )
     state.activities.forEach { a -> key(a.id) {
         app.mealtracker.ui.common.SwipeToDelete(onDelete = { onDelete(a) }) {
         Tile {
@@ -679,6 +737,8 @@ private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(Pa
             HomeState(
                 settings = app.mealtracker.data.settings.Settings(profile = profile, goal = goal, onboardingComplete = true),
                 latestWeight = app.mealtracker.data.db.WeightEntry(epochDay = today.toEpochDay(), timestamp = 0, weightKg = 86.0),
+                day = today,
+                loggedDays = listOf(0L, 1, 2, 4, 5, 6).map { today.minusDays(it) }.toSet(),
                 meals = listOf(
                     app.mealtracker.data.db.MealWithItems(
                         app.mealtracker.data.db.Meal(

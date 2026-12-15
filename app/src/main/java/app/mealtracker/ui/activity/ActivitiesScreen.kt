@@ -38,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.mealtracker.ui.common.display
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -93,8 +94,8 @@ fun ActivitiesScreen(vm: ActivitiesViewModel, onBack: () -> Unit, bandCard: @Com
 
             item { bandCard() }
 
-            item { SectionTitle("Today", entries.sumOf { it.kcal }.takeIf { entries.isNotEmpty() }) }
-            if (entries.isEmpty()) item { Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall) }
+            item { SectionTitle(vm.day.display(), entries.sumOf { it.kcal }.takeIf { entries.isNotEmpty() }) }
+            if (entries.isEmpty()) item { Text("Nothing logged yet for this day.", style = MaterialTheme.typography.bodySmall) }
             else item { Text("Swipe an entry sideways to delete it.", style = MaterialTheme.typography.bodySmall) }
             items(entries, key = { it.id }) { e ->
                 app.mealtracker.ui.common.SwipeToDelete(onDelete = { vm.deleteEntry(e) }) { EntryRow(e) }

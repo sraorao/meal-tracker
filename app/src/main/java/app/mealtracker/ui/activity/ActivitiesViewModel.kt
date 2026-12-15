@@ -38,8 +38,14 @@ class ActivitiesViewModel(
     private val parser: ActivityTextParser,
     private val logger: ActivityLogger,
     private val dao: ActivityDao,
+    /** The day shown (activities are listed and logged for it). */
     private val today: () -> LocalDate = LocalDate::now,
+    /** The actual date, for automatic activities. */
+    private val realToday: () -> LocalDate = today,
 ) : ViewModel() {
+    /** The day activities are listed and logged for. */
+    val day: LocalDate get() = today()
+
     val entries: StateFlow<List<ActivityEntry>> =
         dao.observeDay(today().toEpochDay()).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val presets: StateFlow<List<ActivityPreset>> =
@@ -145,7 +151,7 @@ class ActivitiesViewModel(
         viewModelScope.launch {
             if (d.id == 0L) dao.insertPreset(preset) else dao.updatePreset(preset)
             draft = null
-            logger.autoLog(today())   // a new automatic activity for today appears straight away
+            logger.autoLog(realToday())   // a new automatic activity for today appears straight away
         }
     }
 

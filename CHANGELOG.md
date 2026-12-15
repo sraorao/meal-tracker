@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.20] - 2026-12-15
+
+UI refresh, step 7. Development release.
+
+### Added
+- 2026-12-15: **Any day on the Today screen**: a week strip under the title (a dot on days with records), ‹ › to step a day, a calendar to pick any day and **Today** to come back. The cards show the chosen day as it was (its meals and activities; weight, waist and heart rate as of then; the target worked out for that day), and everything logged from the Log button or the Meals card's quick starts goes to that day. The Activities screen shows and logs for the day it was opened from.
+
 ## [0.1.19] - 2026-12-15
 
 UI refresh, step 6. Development release.
