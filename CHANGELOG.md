@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- 2026-12-15: UI refresh proposal (`docs/ui-refresh-plan.md`) with mockups: navigation bar, Settings screen, one Log button, quick entry sheets, day switcher, redesigned cards, meal review layout and Trends. Not implemented yet.
+
 ## [0.1.15] - 2026-12-15
 
 Waist and resting heart rate. Development release.
