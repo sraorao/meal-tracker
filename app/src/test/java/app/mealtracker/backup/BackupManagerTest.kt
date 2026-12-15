@@ -30,6 +30,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import app.mealtracker.backup.MirrorResult
 import java.io.File
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -168,5 +169,39 @@ class BackupManagerTest {
         assertTrue(runCatching { new.backup.restore(found) }.isFailure)
         assertEquals(99.0, new.db.weightDao().all().single().weightKg, 0.0)
         assertEquals(listOf("keep.jpg"), new.photoDir.list()!!.toList())
+    }
+
+    @Test fun mirrorUpdatesInPlaceAndTidiesPhotos() = runBlocking {
+        val first = old.backup.mirror(FileFolder(usb), "phone-1") as MirrorResult.Done
+        assertEquals(2, first.counts.meals)
+        val latest = File(usb, BackupManager.LATEST)
+        assertTrue(File(latest, "photos/meal-a.jpg").isFile)
+        assertFalse(File(latest, "photos/orphan.jpg").exists())
+
+        // Delete the curry (and its photo), add a weigh-in: the same folder is updated.
+        old.db.mealDao().allMeals().first { it.name == "Curry" }.let { old.db.mealDao().deleteMeal(it) }
+        old.db.weightDao().insert(WeightEntry(epochDay = 20437, timestamp = 6, weightKg = 69.4))
+        val second = old.backup.mirror(FileFolder(usb), "phone-1") as MirrorResult.Done
+        assertEquals(1, second.counts.meals)
+        assertEquals(3, second.counts.weights)
+        assertEquals(listOf(BackupManager.LATEST), usb.list()!!.toList())
+        assertFalse(File(latest, "photos/meal-a.jpg").exists())
+        assertEquals("phone-1", old.backup.latestIn(FileFolder(usb))!!.source)
+
+        // And it restores like any other backup.
+        val found = new.backup.inspect(FileFolder(usb)) as Inspection.Found
+        assertEquals(BackupManager.LATEST, found.folder.name)
+        assertEquals(3, new.backup.restore(found).weights)
+    }
+
+    @Test fun mirrorLeavesAnotherInstallsBackupAlone() = runBlocking {
+        old.backup.mirror(FileFolder(usb), "phone-1")
+        // A fresh install (nothing in it) pointed at the same folder must not wipe it.
+        val r = new.backup.mirror(FileFolder(usb), "phone-2")
+        assertTrue(r is MirrorResult.Foreign)
+        assertEquals(2, new.backup.latestIn(FileFolder(usb))!!.counts.meals)
+
+        val forced = new.backup.mirror(FileFolder(usb), "phone-2", force = true) as MirrorResult.Done
+        assertEquals(0, forced.counts.meals)
     }
 }

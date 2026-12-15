@@ -10,7 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,16 +34,27 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.mealtracker.backup.AutoBackup
+import app.mealtracker.backup.AutoBackupStatus
 import app.mealtracker.backup.BackupCounts
 import app.mealtracker.backup.BackupFolder
 import app.mealtracker.backup.BackupManager
 import app.mealtracker.backup.DocFolder
 import app.mealtracker.backup.Inspection
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
-class BackupViewModel(private val manager: BackupManager) : ViewModel() {
+class BackupViewModel(private val manager: BackupManager, private val auto: AutoBackup? = null) : ViewModel() {
+    val autoStatus: StateFlow<AutoBackupStatus> = auto?.status ?: MutableStateFlow(AutoBackupStatus())
+
+    fun chooseAutoFolder(uri: String) { viewModelScope.launch { auto?.choose(uri) } }
+    fun resolveConflict(replace: Boolean) { viewModelScope.launch { auto?.resolveConflict(replace) } }
+    fun autoBackUpNow() { viewModelScope.launch { auto?.runNow() } }
+    fun turnOffAuto() { viewModelScope.launch { auto?.turnOff() } }
+
     var busy by mutableStateOf(false); private set
     var message by mutableStateOf<String?>(null); private set
     var isError by mutableStateOf(false); private set
@@ -61,7 +77,7 @@ class BackupViewModel(private val manager: BackupManager) : ViewModel() {
     }
 
     fun export(parent: BackupFolder) = run {
-        val (name, counts) = manager.export(parent)
+        val (name, counts) = manager.export(parent, auto?.source)
         isError = false
         message = "Saved \"$name\" in \"${parent.name}\": ${describe(counts)}."
     }
@@ -80,6 +96,7 @@ class BackupViewModel(private val manager: BackupManager) : ViewModel() {
         pending = null
         run {
             val counts = manager.restore(found)
+            auto?.adopt(found.manifest.source)
             isError = false
             message = "Restored: ${describe(counts)}."
         }
@@ -111,6 +128,9 @@ fun BackupScreen(vm: BackupViewModel, onBack: () -> Unit, restoreOnly: Boolean =
     }
     val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> folder(uri, vm::export) }
     val restorePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> folder(uri, vm::inspect) }
+    val autoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        uri?.let { vm.chooseAutoFolder(it.toString()) }
+    }
 
     Scaffold(
         topBar = {
@@ -125,33 +145,25 @@ fun BackupScreen(vm: BackupViewModel, onBack: () -> Unit, restoreOnly: Boolean =
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (!restoreOnly) {
-                Section("Back up") {
+                AutoBackupSection(vm, onChoose = { autoPicker.launch(null) })
+                Section("Save an extra copy") {
                     Text(
                         "Saves everything (meals with their photos, weights, activities, default activities and " +
-                            "settings) into one new folder, MealTracker-backup-<date>, inside a folder you choose.",
+                            "settings) into a new dated folder, MealTracker-backup-<date>, wherever you choose: " +
+                            "a USB stick, an SD card, or a cloud folder such as Google Drive.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
-                        "To move to a new phone, copy that folder across (USB cable, SD card or USB stick), " +
-                            "install Meal Tracker there, and choose Restore.",
+                        "A copy is only as private as where you put it: in a cloud folder, it is uploaded there.",
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    Text(
-                        "The backup is only as private as where you put it: if you choose a cloud folder such as " +
-                            "Google Drive, it is uploaded there.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        "Android won't let apps use the top of Downloads or of the phone's storage, so choose " +
-                            "or create a folder inside one (for example Downloads/Backups).",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Button(onClick = { exportPicker.launch(null) }, enabled = !vm.busy) { Text("Back up now") }
+                    OutlinedButton(onClick = { exportPicker.launch(null) }, enabled = !vm.busy) { Text("Save a copy to…") }
                 }
             }
             Section("Restore") {
                 Text(
-                    "Choose the MealTracker-backup folder, or the folder that holds it (the newest backup is used). " +
+                    "Choose a MealTracker-backup folder, or the folder that holds it (the automatic backup, " +
+                        "MealTracker-backup-latest, is used if it's there; otherwise the newest dated one). " +
                         "Restoring replaces everything in Meal Tracker on this phone.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -187,6 +199,75 @@ fun BackupScreen(vm: BackupViewModel, onBack: () -> Unit, restoreOnly: Boolean =
                 )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AutoBackupSection(vm: BackupViewModel, onChoose: () -> Unit) {
+    val st by vm.autoStatus.collectAsState()
+    Section("Automatic backup") {
+        if (st.location == null) {
+            Text(
+                "Choose a folder once, and Meal Tracker keeps an up-to-date copy of everything there " +
+                    "(MealTracker-backup-latest), refreshed a few seconds after every entry or change.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                "Pick a folder inside Downloads or Documents (Android won't let apps use the top of either), " +
+                    "for example Documents/Meal Tracker. A folder on an SD card survives losing the phone's storage.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Button(onClick = onChoose, modifier = Modifier.testTag("chooseAutoFolder")) { Text("Choose folder") }
+        } else {
+            Text("Folder: ${st.label}", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                when {
+                    st.running -> "Backing up…"
+                    st.lastBackupAt != null -> "Last backed up ${lastTime(st.lastBackupAt!!)}" +
+                        (st.lastCounts?.let { ": ${BackupViewModel.describe(it)}" } ?: "")
+                    else -> "Not backed up yet."
+                },
+                style = MaterialTheme.typography.bodySmall,
+            )
+            st.lastError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = vm::autoBackUpNow, enabled = !st.running) { Text("Back up now") }
+                OutlinedButton(onClick = onChoose, enabled = !st.running) { Text("Change folder") }
+                TextButton(onClick = vm::turnOffAuto) { Text("Turn off") }
+            }
+            Text(
+                "Changing the folder moves the backup: it is written to the new folder, then removed from the old one.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+    st.conflict?.let { c ->
+        AlertDialog(
+            onDismissRequest = { vm.resolveConflict(false) },
+            title = { Text("That folder already has a backup") },
+            text = {
+                Text(
+                    "\"${c.label}\" holds an automatic backup made ${BackupViewModel.whenMade(c.manifest.exportedAt)} " +
+                        "by another install of Meal Tracker (${BackupViewModel.describe(c.manifest.counts)}).\n\n" +
+                        "To get that data back, cancel and use Restore below with this folder. " +
+                        "Replacing it overwrites it with what's on this phone now.",
+                )
+            },
+            confirmButton = { TextButton(onClick = { vm.resolveConflict(true) }) { Text("Replace it") } },
+            dismissButton = { TextButton(onClick = { vm.resolveConflict(false) }) { Text("Cancel") } },
+        )
+    }
+}
+
+private fun lastTime(ms: Long): String {
+    val t = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault())
+    val today = java.time.LocalDate.now()
+    val time = t.format(DateTimeFormatter.ofPattern("HH:mm"))
+    return when (t.toLocalDate()) {
+        today -> "today at $time"
+        today.minusDays(1) -> "yesterday at $time"
+        else -> t.format(DateTimeFormatter.ofPattern("d MMM yyyy 'at' HH:mm"))
     }
 }
 

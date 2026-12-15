@@ -120,14 +120,27 @@ Today → **History and charts**. Choose 30 days, 90 days, 1 year or All.
 
 ## Backup and moving phones
 
-Today → **Backup** → **Back up now**, and choose a folder. Android won't let apps use the top of
-Downloads or of the phone's storage, so choose or create a folder inside one (e.g.
-Downloads/Backups). Meal Tracker creates `MealTracker-backup-<date>` there with your records,
-settings and meal photos.
+**Automatic backup.** Today → **Backup** → **Choose folder**, once. Android won't let apps use
+the top of Downloads, Documents or the phone's storage, so choose or create a folder inside one
+(e.g. Documents/Meal Tracker; a folder on an SD card survives losing the phone's own storage).
+Meal Tracker keeps `MealTracker-backup-latest` there up to date with your records, settings
+and meal photos, a few seconds after every entry or change. The Backup screen shows when it last
+backed up, and any problem.
 
-To move to a new phone, copy that folder across (USB cable, SD card or USB stick), install Meal
-Tracker, and on the first screen tap **Moving from another phone? Restore a backup**. Choose the
-folder (or the one containing it). Restoring replaces everything in Meal Tracker on that phone.
+- **Change folder** moves the backup: it's written to the new folder, then removed from the old one.
+- **Turn off** stops it; the last backup stays where it is.
+- If the folder you choose already holds an automatic backup from another install of Meal
+  Tracker (e.g. your old phone's), nothing is overwritten unless you choose **Replace it**. To
+  get that data back instead, use **Restore** with that folder.
+
+**An extra copy.** **Save a copy to…** writes a separate, dated `MealTracker-backup-<date>` to any
+folder you choose, for example a USB stick or a cloud folder.
+
+To move to a new phone, copy the backup folder across (USB cable, SD card or USB stick), install
+Meal Tracker, and on the first screen tap **Moving from another phone? Restore a backup**. Choose
+the folder (or the one containing it; the automatic backup is used if it's there, otherwise the
+newest dated one). Restoring replaces everything in Meal Tracker on that phone. Then choose the
+same folder for automatic backup and it carries on from there.
 
 Android's own cloud backup is switched off for this app, so keep a backup folder if you
 want to be able to recover your data. A backup put in a cloud folder (such as Google Drive) is

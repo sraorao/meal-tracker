@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as MealTrackerApp).container
+        container.autoBackup.start()
         setContent {
             MealTrackerTheme { AppRoot(container) }
         }
@@ -79,7 +80,7 @@ fun AppRoot(container: AppContainer) {
         // When saved (or a backup is restored), settings change and this branch is left automatically.
         var restoring by rememberSaveable { mutableStateOf(false) }
         if (restoring) {
-            val backupVm = viewModel(key = "onboardingRestore") { BackupViewModel(container.backup) }
+            val backupVm = viewModel(key = "onboardingRestore") { BackupViewModel(container.backup, container.autoBackup) }
             BackupScreen(backupVm, onBack = { restoring = false }, restoreOnly = true)
         } else {
             ProfileScreen(vm, onDone = {}, onRestore = { restoring = true })
@@ -186,7 +187,7 @@ fun AppRoot(container: AppContainer) {
             }
         }
         composable<BackupRoute> {
-            val vm = viewModel { BackupViewModel(container.backup) }
+            val vm = viewModel { BackupViewModel(container.backup, container.autoBackup) }
             BackupScreen(vm, onBack = { nav.popBackStack() })
         }
         composable<AiTestRoute> {

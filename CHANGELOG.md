@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-15
+
+Automatic backup. Development release.
+
+### Added
+- 2026-12-15: **Automatic backup**: choose a folder once (Backup → **Choose folder**) and Meal Tracker keeps `MealTracker-backup-latest` there up to date a few seconds after every entry or change: meals, weights, activities, default activities, settings and photos. Only new photos are copied each time; deleted ones are removed. The Backup screen shows the folder, when it last backed up and any problem, with **Back up now**, **Change folder** and **Turn off**.
+- 2026-12-15: **Change folder** moves the backup: written to the new folder first, then removed from the old one (and the app gives up its access to the old folder).
+- 2026-12-15: Each install has its own id, recorded in its backups. Automatic backup won't overwrite a backup made by another install (for example a new, empty install pointed at the old phone's folder) unless you choose **Replace it**. After a restore the app carries on as the install that made the backup, so its folder can be reused.
+- 2026-12-15: 146 unit tests.
+
+### Changed
+- 2026-12-15: **Back up now** is now **Save a copy to…**: an extra dated copy anywhere you choose, such as a USB stick or a cloud folder.
+- 2026-12-15: Restore prefers `MealTracker-backup-latest` when given the folder holding several backups.
+
 ## [0.1.13] - 2026-12-15
 
 Development release.

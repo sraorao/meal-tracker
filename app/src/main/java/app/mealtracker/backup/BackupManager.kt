@@ -41,6 +41,8 @@ data class BackupManifest(
     val schemaVersion: Int,
     val exportedAt: String,
     val counts: BackupCounts,
+    /** Which install of the app made it (see [AutoBackup]); null in backups before 0.1.14. */
+    val source: String? = null,
 )
 
 /** data.json: every table. */
@@ -61,6 +63,12 @@ sealed interface Inspection {
     data class Problem(val message: String) : Inspection
 }
 
+sealed interface MirrorResult {
+    data class Done(val counts: BackupCounts) : MirrorResult
+    /** The folder holds an automatic backup made by another install; it was left alone. */
+    data class Foreign(val manifest: BackupManifest) : MirrorResult
+}
+
 /**
  * Exports everything (records, settings, meal photos) to one folder, and restores it.
  *
@@ -77,30 +85,68 @@ class BackupManager(
     private val now: () -> OffsetDateTime = { OffsetDateTime.now() },
 ) {
 
-    suspend fun export(parent: BackupFolder): Pair<String, BackupCounts> = withContext(Dispatchers.IO) {
-        val data = BackupData(
-            weights = db.weightDao().all(),
-            meals = db.mealDao().allMeals(),
-            mealItems = db.mealDao().allItems(),
-            activityPresets = db.activityDao().allPresets(),
-            activityEntries = db.activityDao().allEntries(),
-            dismissedWorkouts = db.activityDao().allDismissed(),
-        )
-        val s = settings.current()
+    private suspend fun snapshot() = BackupData(
+        weights = db.weightDao().all(),
+        meals = db.mealDao().allMeals(),
+        mealItems = db.mealDao().allItems(),
+        activityPresets = db.activityDao().allPresets(),
+        activityEntries = db.activityDao().allEntries(),
+        dismissedWorkouts = db.activityDao().allDismissed(),
+    )
 
+    /** A new dated folder, MealTracker-backup-YYYY-MM-DD (then -2, -3… the same day), inside [parent]. */
+    suspend fun export(parent: BackupFolder, source: String? = null): Pair<String, BackupCounts> = withContext(Dispatchers.IO) {
         val existing = parent.list().toSet()
         val base = "$PREFIX${now().toLocalDate()}"
         val name = generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base-$it" }.first { it !in existing }
-        val dir = parent.createFolder(name)
+        name to writeInto(parent.createFolder(name), source, incremental = false)
+    }
 
+    /**
+     * Brings [LATEST] inside [parent] up to date (creating it if needed): data and settings are
+     * rewritten, only new photos are copied and removed ones deleted. Refuses (unless [force]) if
+     * it was made by a different install, so a fresh install can't overwrite a good backup.
+     */
+    suspend fun mirror(parent: BackupFolder, source: String, force: Boolean = false): MirrorResult = withContext(Dispatchers.IO) {
+        val existing = parent.folder(LATEST)
+        if (existing != null && !force) {
+            val m = readManifest(existing)
+            if (m != null && m.source != source) return@withContext MirrorResult.Foreign(m)
+        }
+        val dir = existing ?: parent.createFolder(LATEST)
+        MirrorResult.Done(writeInto(dir, source, incremental = true))
+    }
+
+    /** The manifest of [LATEST] inside [parent], if there is one. */
+    suspend fun latestIn(parent: BackupFolder): BackupManifest? = withContext(Dispatchers.IO) {
+        parent.folder(LATEST)?.let(::readManifest)
+    }
+
+    private fun readManifest(dir: BackupFolder): BackupManifest? = runCatching {
+        BackupJson.decodeFromString(BackupManifest.serializer(), dir.readText(MANIFEST)!!)
+    }.getOrNull()
+
+    private suspend fun writeInto(dir: BackupFolder, source: String?, incremental: Boolean): BackupCounts {
+        val data = snapshot()
+        val s = settings.current()
+
+        // Without a manifest the folder counts as incomplete until everything below is written.
+        if (incremental) dir.delete(MANIFEST)
         dir.writeText(DATA, BackupJson.encodeToString(BackupData.serializer(), data))
         dir.writeText(SETTINGS, SettingsJson.encodeToString(Settings.serializer(), s))
 
         val photoFiles = data.meals.mapNotNull { it.photoFile }.distinct()
             .map { File(photoDir, it) }.filter { it.isFile }
-        if (photoFiles.isNotEmpty()) {
-            val photos = dir.createFolder(PHOTOS)
-            photoFiles.forEach { f -> photos.write(f.name, "image/jpeg") { out -> f.inputStream().use { it.copyTo(out) } } }
+        val photos = dir.folder(PHOTOS) ?: if (photoFiles.isNotEmpty()) dir.createFolder(PHOTOS) else null
+        if (photos != null) {
+            // Photo names are unique and never change, so one already there is up to date.
+            val present = if (incremental) photos.list().toSet() else emptySet()
+            photoFiles.filter { it.name !in present }
+                .forEach { f -> photos.write(f.name, "image/jpeg") { out -> f.inputStream().use { it.copyTo(out) } } }
+            if (incremental) {
+                val wanted = photoFiles.map { it.name }.toSet()
+                present.filter { it !in wanted }.forEach { photos.delete(it) }
+            }
         }
 
         val counts = BackupCounts(
@@ -109,10 +155,10 @@ class BackupManager(
         )
         val manifest = BackupManifest(
             appVersion = appVersion, schemaVersion = schemaVersion,
-            exportedAt = now().withNano(0).toString(), counts = counts,
+            exportedAt = now().withNano(0).toString(), counts = counts, source = source,
         )
         dir.writeText(MANIFEST, BackupJson.encodeToString(BackupManifest.serializer(), manifest))
-        name to counts
+        return counts
     }
 
     /** Checks a picked folder: the backup itself, or a folder holding backups (the newest is used). */
@@ -197,6 +243,8 @@ class BackupManager(
         const val APP_ID = "Meal Tracker"
         const val FORMAT_VERSION = 1
         const val PREFIX = "MealTracker-backup-"
+        /** The automatic backup, kept up to date in place. Sorts after the dated ones, so Restore picks it first. */
+        const val LATEST = "${PREFIX}latest"
         const val MANIFEST = "manifest.json"
         const val DATA = "data.json"
         const val SETTINGS = "settings.json"

@@ -19,7 +19,10 @@ interface BackupFolder {
     fun folder(name: String): BackupFolder?
     fun createFolder(name: String): BackupFolder
     fun read(name: String): InputStream?
+    /** Creates the file, or overwrites it if it exists. */
     fun write(name: String, mime: String, block: (OutputStream) -> Unit)
+    /** Deletes a file or (with everything in it) a folder; false if it wasn't there or couldn't be. */
+    fun delete(name: String): Boolean
 
     fun readText(name: String): String? = read(name)?.use { it.readBytes().decodeToString() }
     fun writeText(name: String, text: String) =
@@ -39,13 +42,14 @@ class FileFolder(private val dir: File) : BackupFolder {
     override fun write(name: String, mime: String, block: (OutputStream) -> Unit) {
         File(dir, name).outputStream().use(block)
     }
+    override fun delete(name: String): Boolean = File(dir, name).let { it.exists() && it.deleteRecursively() }
 }
 
 /** A folder from the Storage Access Framework (ACTION_OPEN_DOCUMENT_TREE). */
 class DocFolder(private val context: Context, private val doc: DocumentFile) : BackupFolder {
-    // Listing a document folder is slow, so do it once.
-    private val children: Map<String, DocumentFile> by lazy {
-        doc.listFiles().mapNotNull { f -> f.name?.let { it to f } }.toMap()
+    // Listing a document folder is slow, so do it once and keep it up to date ourselves.
+    private val children: MutableMap<String, DocumentFile> by lazy {
+        doc.listFiles().mapNotNull { f -> f.name?.let { it to f } }.toMap().toMutableMap()
     }
 
     override val name: String get() = doc.name ?: "folder"
@@ -54,6 +58,7 @@ class DocFolder(private val context: Context, private val doc: DocumentFile) : B
 
     override fun createFolder(name: String): BackupFolder {
         val d = doc.createDirectory(name) ?: throw IOException("Couldn't create the folder $name")
+        children[name] = d
         return DocFolder(context, d)
     }
 
@@ -61,9 +66,17 @@ class DocFolder(private val context: Context, private val doc: DocumentFile) : B
         children[name]?.takeIf { it.isFile }?.let { context.contentResolver.openInputStream(it.uri) }
 
     override fun write(name: String, mime: String, block: (OutputStream) -> Unit) {
-        val f = doc.createFile(mime, name) ?: throw IOException("Couldn't create $name")
-        val out = context.contentResolver.openOutputStream(f.uri) ?: throw IOException("Couldn't write $name")
+        val f = children[name]?.takeIf { it.isFile }
+            ?: doc.createFile(mime, name)?.also { children[name] = it }
+            ?: throw IOException("Couldn't create $name")
+        // "wt": truncate, so a shorter file doesn't keep the end of the old one.
+        val out = context.contentResolver.openOutputStream(f.uri, "wt") ?: throw IOException("Couldn't write $name")
         out.use(block)
+    }
+
+    override fun delete(name: String): Boolean {
+        val f = children[name] ?: return false
+        return f.delete().also { if (it) children.remove(name) }
     }
 
     companion object {
