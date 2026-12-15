@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.17] - 2026-12-15
+
+UI refresh, steps 3 and 4. Development release.
+
+### Changed
+- 2026-12-15: **Swipe to delete, with Undo**: meals and activities on the Today cards, activities, weigh-ins, waist measurements and heart rates on their screens. The Delete buttons are gone; Undo puts the entry back exactly as it was (a deleted meal's photo is kept until Undo has passed; a deleted band reading is allowed back if undone). TalkBack offers a Delete action instead of the swipe.
+- 2026-12-15: **Quick entry panel** for weight, waist and resting heart rate: Log weight, Log waist and Log heart rate open a panel over the Today screen with the value shown large as you type or speak, your last reading, a unit switch (kg / lb / st & lb, or cm / inches) for a bare number, a date chip and one Save button. The full lists are a tap away ("All weigh-ins").
+- 2026-12-15: Tapping a weigh-in or reading in a list (pencil icon) edits it, as before.
+
 ## [0.1.16] - 2026-12-15
 
 UI refresh, steps 1 and 2 (see `docs/ui-refresh-plan.md`). Development release.

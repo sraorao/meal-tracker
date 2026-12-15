@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -43,7 +44,10 @@ fun WeightScreen(vm: WeightViewModel, onBack: () -> Unit) {
     val settings by vm.settings.collectAsState()
     val entries by vm.entries.collectAsState()
     val unit = settings?.units?.weight ?: WeightUnit.KG
+    val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
+    app.mealtracker.ui.common.UndoSnackbar(snackbar, vm.deleted) { vm.deleted = null }
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text("Weight") },
@@ -71,11 +75,13 @@ fun WeightScreen(vm: WeightViewModel, onBack: () -> Unit) {
                 )
             }
             if (entries.isNotEmpty()) {
-                item { Text("History", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp)) }
+                item { HistoryHeading() }
             }
             items(entries, key = { it.id }) { e ->
                 val older = entries.getOrNull(entries.indexOf(e) + 1)
-                WeightRow(e, older, unit, onEdit = { vm.startEdit(e) }, onDelete = { vm.delete(e) })
+                app.mealtracker.ui.common.SwipeToDelete(onDelete = { vm.delete(e) }) {
+                    WeightRow(e, older, unit, onEdit = { vm.startEdit(e) })
+                }
                 HorizontalDivider()
             }
         }
@@ -128,9 +134,9 @@ fun WeightEntryForm(
 }
 
 @Composable
-private fun WeightRow(e: WeightEntry, older: WeightEntry?, unit: WeightUnit, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun WeightRow(e: WeightEntry, older: WeightEntry?, unit: WeightUnit, onEdit: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(vertical = 6.dp),
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).clickable(onClick = onEdit).padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -144,7 +150,16 @@ private fun WeightRow(e: WeightEntry, older: WeightEntry?, unit: WeightUnit, onE
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        TextButton(onClick = onDelete) { Text("Delete") }
+        Icon(app.mealtracker.ui.theme.AppIcons.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** "History", with how to change or remove an entry. */
+@Composable
+fun HistoryHeading() {
+    Column(Modifier.padding(top = 12.dp)) {
+        Text("History", style = MaterialTheme.typography.titleMedium)
+        Text("Tap an entry to change it; swipe it sideways to delete it.", style = MaterialTheme.typography.bodySmall)
     }
 }
 

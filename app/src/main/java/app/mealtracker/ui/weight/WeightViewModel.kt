@@ -1,6 +1,7 @@
 package app.mealtracker.ui.weight
 
 import androidx.compose.runtime.getValue
+import app.mealtracker.data.deleteUndoably
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -39,7 +40,10 @@ class WeightViewModel(
     var message by mutableStateOf<String?>(null)
         private set
 
-    private val unit: WeightUnit get() = settings.value?.units?.weight ?: WeightUnit.KG
+    /** The unit a bare number is read in, if switched on the entry sheet; otherwise the settings' unit. */
+    var inputUnit by mutableStateOf<WeightUnit?>(null)
+
+    val unit: WeightUnit get() = inputUnit ?: settings.value?.units?.weight ?: WeightUnit.KG
 
     /** Live interpretation of the input, shown under the field. */
     val parsed: WeightParser.Result? get() = if (input.isBlank()) null else WeightParser.parse(input, unit)
@@ -58,6 +62,9 @@ class WeightViewModel(
         editing = null; input = ""; date = today()
     }
 
+    /** A fresh entry, as the quick entry sheet opens. */
+    fun reset() { cancelEdit(); inputUnit = null; message = null }
+
     fun save() {
         val r = parsed as? WeightParser.Result.Ok ?: return
         val e = editing
@@ -74,11 +81,13 @@ class WeightViewModel(
         }
     }
 
+    /** The weigh-in just deleted, while Undo is offered. */
+    var deleted by mutableStateOf<app.mealtracker.data.Deleted?>(null)
+
     fun delete(entry: WeightEntry) {
         viewModelScope.launch {
-            weights.delete(entry)
+            deleted = weights.deleteUndoably(entry)
             if (editing?.id == entry.id) cancelEdit()
-            message = "Deleted"
         }
     }
 

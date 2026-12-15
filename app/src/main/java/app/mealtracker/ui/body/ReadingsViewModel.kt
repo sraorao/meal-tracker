@@ -1,6 +1,8 @@
 package app.mealtracker.ui.body
 
 import androidx.compose.runtime.getValue
+import app.mealtracker.data.Deleted
+import app.mealtracker.data.deleteUndoably
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -42,7 +44,7 @@ sealed interface ReadingKind {
     fun observe(): Flow<List<Reading>>
     suspend fun add(epochDay: Long, timestamp: Long, value: Double)
     suspend fun update(r: Reading, epochDay: Long, timestamp: Long, value: Double)
-    suspend fun delete(r: Reading)
+    suspend fun delete(r: Reading): Deleted
     fun parse(text: String, settings: Settings?): Parsed
     fun format(value: Double, settings: Settings?): String
     fun example(settings: Settings?): String
@@ -60,9 +62,8 @@ sealed interface ReadingKind {
         override suspend fun update(r: Reading, epochDay: Long, timestamp: Long, value: Double) {
             dao.updateWaist(WaistEntry(id = r.id, epochDay = epochDay, timestamp = timestamp, waistCm = value))
         }
-        override suspend fun delete(r: Reading) {
-            dao.deleteWaist(WaistEntry(id = r.id, epochDay = r.date.toEpochDay(), timestamp = r.timestamp, waistCm = r.value))
-        }
+        override suspend fun delete(r: Reading): Deleted =
+            dao.deleteUndoably(WaistEntry(id = r.id, epochDay = r.date.toEpochDay(), timestamp = r.timestamp, waistCm = r.value))
         override fun parse(text: String, settings: Settings?) = MeasureParser.waist(text, unit(settings))
         override fun format(value: Double, settings: Settings?) = UnitConversions.formatLength(value, unit(settings))
         override fun example(settings: Settings?) =
@@ -97,10 +98,9 @@ sealed interface ReadingKind {
                 old.copy(epochDay = epochDay, timestamp = timestamp, bpm = value.toInt(), source = HeartRateSource.MANUAL, externalId = null),
             )
         }
-        override suspend fun delete(r: Reading) {
-            val old = stored[r.id] ?: return
-            old.externalId?.let { dao.dismiss(DismissedWorkout(it, clock())) }
-            dao.deleteHeartRate(old)
+        override suspend fun delete(r: Reading): Deleted {
+            val old = stored.getValue(r.id)
+            return dao.deleteUndoably(old, clock)
         }
         override fun parse(text: String, settings: Settings?) = MeasureParser.heartRate(text)
         override fun format(value: Double, settings: Settings?) = "${value.toInt()} bpm"
@@ -124,7 +124,14 @@ class ReadingsViewModel(
     var editing by mutableStateOf<Reading?>(null); private set
     var message by mutableStateOf<String?>(null); private set
 
-    val parsed: Parsed? get() = if (input.isBlank()) null else kind.parse(input, settings.value)
+    /** The unit a bare waist number is read in, if switched on the entry sheet. */
+    var inputHeightUnit by mutableStateOf<HeightUnit?>(null)
+
+    /** The settings, with the entry sheet's unit if one was chosen. */
+    val inputSettings: Settings?
+        get() = settings.value?.let { s -> inputHeightUnit?.let { s.copy(units = s.units.copy(height = it)) } ?: s }
+
+    val parsed: Parsed? get() = if (input.isBlank()) null else kind.parse(input, inputSettings)
 
     fun onInput(text: String) { input = text; message = null }
     fun onDate(d: LocalDate) { date = d }
@@ -137,6 +144,9 @@ class ReadingsViewModel(
     }
 
     fun cancelEdit() { editing = null; input = ""; date = today() }
+
+    /** A fresh entry, as the quick entry sheet opens. */
+    fun reset() { cancelEdit(); inputHeightUnit = null; message = null }
 
     fun save() {
         val value = (parsed as? Parsed.Ok)?.value ?: return
@@ -154,11 +164,13 @@ class ReadingsViewModel(
         }
     }
 
+    /** The reading just deleted, while Undo is offered. */
+    var deleted by mutableStateOf<Deleted?>(null)
+
     fun delete(r: Reading) {
         viewModelScope.launch {
-            kind.delete(r)
+            deleted = kind.delete(r)
             if (editing?.id == r.id) cancelEdit()
-            message = "Deleted"
         }
     }
 

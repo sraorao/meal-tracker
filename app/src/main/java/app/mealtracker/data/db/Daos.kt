@@ -48,6 +48,13 @@ interface MealDao {
         return id
     }
 
+    /** Puts back a deleted meal exactly as it was (same ids), for Undo. */
+    @Transaction
+    suspend fun restore(meal: Meal, items: List<MealItem>) {
+        insertMeal(meal)
+        insertItems(items)
+    }
+
     /** Replaces a meal's fields and items after editing. */
     @Transaction
     suspend fun updateWithItems(meal: Meal, items: List<MealItem>) {
@@ -125,6 +132,7 @@ interface ActivityDao {
     suspend fun importedIds(): List<String>
     @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE) suspend fun dismiss(d: DismissedWorkout)
     @Query("SELECT externalId FROM dismissed_workout") suspend fun dismissedIds(): List<String>
+    @Query("DELETE FROM dismissed_workout WHERE externalId = :id") suspend fun undismiss(id: String)
     @Query("SELECT * FROM dismissed_workout ORDER BY externalId") suspend fun allDismissed(): List<DismissedWorkout>
     @Insert suspend fun insertAllDismissed(items: List<DismissedWorkout>)
     @Query("DELETE FROM dismissed_workout") suspend fun clearDismissed()
@@ -153,6 +161,7 @@ interface BodyDao {
     // Band readings you deleted, so they aren't added again (shared with band workouts).
     @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE) suspend fun dismiss(d: DismissedWorkout)
     @Query("SELECT externalId FROM dismissed_workout") suspend fun dismissedIds(): List<String>
+    @Query("DELETE FROM dismissed_workout WHERE externalId = :id") suspend fun undismiss(id: String)
 
     // Backup
     @Query("SELECT * FROM waist_entry ORDER BY id") suspend fun allWaists(): List<WaistEntry>

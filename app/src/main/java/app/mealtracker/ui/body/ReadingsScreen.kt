@@ -1,5 +1,6 @@
 package app.mealtracker.ui.body
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +42,10 @@ fun ReadingsScreen(vm: ReadingsViewModel, onBack: () -> Unit, intro: String? = n
     val settings by vm.settings.collectAsState()
     val entries by vm.entries.collectAsState()
     val kind = vm.kind
+    val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
+    app.mealtracker.ui.common.UndoSnackbar(snackbar, vm.deleted) { vm.deleted = null }
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text(kind.title) },
@@ -83,12 +87,14 @@ fun ReadingsScreen(vm: ReadingsViewModel, onBack: () -> Unit, intro: String? = n
                 }
             }
             if (entries.isNotEmpty()) {
-                item { Text("History", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp)) }
+                item { app.mealtracker.ui.weight.HistoryHeading() }
             }
             itemsIndexed(entries, key = { _, r -> r.id }) { i, r ->
                 val older = entries.getOrNull(i + 1)
+                app.mealtracker.ui.common.SwipeToDelete(onDelete = { vm.delete(r) }) {
                 Row(
-                    Modifier.fillMaxWidth().clickable { vm.startEdit(r) }.padding(vertical = 6.dp),
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+                        .clickable { vm.startEdit(r) }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -103,7 +109,11 @@ fun ReadingsScreen(vm: ReadingsViewModel, onBack: () -> Unit, intro: String? = n
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    TextButton(onClick = { vm.delete(r) }) { Text("Delete") }
+                    androidx.compose.material3.Icon(
+                        app.mealtracker.ui.theme.AppIcons.Edit, contentDescription = "Edit",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 }
                 HorizontalDivider()
             }

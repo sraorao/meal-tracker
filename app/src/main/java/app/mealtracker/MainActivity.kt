@@ -46,6 +46,9 @@ import app.mealtracker.ui.theme.MealTrackerTheme
 import app.mealtracker.ui.theme.Section
 import app.mealtracker.ui.theme.SectionTheme
 import app.mealtracker.ui.theme.AppIcons
+import app.mealtracker.ui.common.QuickEntrySheet
+import app.mealtracker.ui.home.readingEntry
+import app.mealtracker.ui.home.weightEntry
 import app.mealtracker.ui.settings.SettingsActions
 import app.mealtracker.ui.settings.SettingsScreen
 import app.mealtracker.ui.activity.BandScreen
@@ -163,11 +166,26 @@ fun AppRoot(container: AppContainer) {
                         runCatching { container.heartRateSync.sync(day) }
                     },
                     body = container.database.bodyDao(),
+                    photoDir = container.photoDir,
                 )
             }
             val state by vm.state.collectAsState()
+            // Weight, waist and heart rate are logged in a sheet over the Today screen.
+            val weightVm = viewModel(key = "quickWeight") { WeightViewModel(container.settings, container.database.weightDao()) }
+            val waistVm = viewModel(key = "quickWaist") { ReadingsViewModel(container.settings, ReadingKind.Waist(container.database.bodyDao())) }
+            val heartVm = viewModel(key = "quickHeart") { ReadingsViewModel(container.settings, ReadingKind.HeartRate(container.database.bodyDao())) }
+            var sheet by rememberSaveable { mutableStateOf<String?>(null) }
+            fun open(which: String) {
+                when (which) { "weight" -> weightVm.reset(); "waist" -> waistVm.reset(); else -> heartVm.reset() }
+                sheet = which
+            }
+            when (sheet) {
+                "weight" -> QuickEntrySheet(weightEntry(weightVm) { nav.navigate(WeightRoute) }) { sheet = null }
+                "waist" -> QuickEntrySheet(readingEntry(waistVm) { nav.navigate(WaistRoute) }) { sheet = null }
+                "heart" -> QuickEntrySheet(readingEntry(heartVm) { nav.navigate(HeartRateRoute) }) { sheet = null }
+            }
             state?.let {
-                HomeScreen(it, photoPath = { f -> java.io.File(container.photoDir, f).path }, onLogWeight = { nav.navigate(WeightRoute) },
+                HomeScreen(it, photoPath = { f -> java.io.File(container.photoDir, f).path }, onLogWeight = { open("weight") },
                     onActivities = { nav.navigate(ActivitiesRoute) },
                     onAddMeal = { nav.navigate(AddMealRoute()) },
                     onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
@@ -178,8 +196,12 @@ fun AppRoot(container: AppContainer) {
                             restoreState = true
                         }
                     },
-                    onLogWaist = { nav.navigate(WaistRoute) },
-                    onHeartRate = { nav.navigate(HeartRateRoute) },
+                    onLogWaist = { open("waist") },
+                    onHeartRate = { open("heart") },
+                    onDeleteMeal = vm::deleteMeal,
+                    onDeleteActivity = vm::deleteActivity,
+                    deleted = vm.deleted,
+                    onDeletedHandled = { vm.deleted = null },
                 )
             }
         }

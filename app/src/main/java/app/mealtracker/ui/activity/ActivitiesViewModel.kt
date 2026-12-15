@@ -14,6 +14,7 @@ import app.mealtracker.data.db.ActivityEntry
 import app.mealtracker.data.db.ActivityPreset
 import app.mealtracker.data.db.ActivitySource
 import app.mealtracker.domain.CalorieEngine
+import app.mealtracker.data.deleteUndoably
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -105,12 +106,11 @@ class ActivitiesViewModel(
         }
     }
 
+    /** The entry just deleted, while Undo is offered. */
+    var deleted by mutableStateOf<app.mealtracker.data.Deleted?>(null)
+
     fun deleteEntry(e: ActivityEntry) = viewModelScope.launch {
-        dao.deleteEntry(e)
-        // A day's steps would otherwise be added again at the next sync.
-        if (e.source == ActivitySource.STEPS && e.externalId != null) {
-            dao.dismiss(app.mealtracker.data.db.DismissedWorkout(e.externalId, System.currentTimeMillis()))
-        }
+        deleted = dao.deleteUndoably(e)
     }
 
     fun addPresetNow(p: ActivityPreset) = viewModelScope.launch {

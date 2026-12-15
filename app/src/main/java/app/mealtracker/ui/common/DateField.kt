@@ -17,6 +17,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.testTag
 import java.time.Instant
 import java.time.LocalDate
@@ -59,24 +63,43 @@ fun DateField(
         // The read-only field swallows taps, so cover it with a clickable layer.
         Box(Modifier.matchParentSize().clickable { open = true }.testTag(tag))
     }
-    if (open) {
-        val todayMillis = LocalDate.now().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = (value ?: initial).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            yearRange = (LocalDate.now().year - yearsBack)..LocalDate.now().year,
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis < todayMillis
-            },
-        )
-        DatePickerDialog(
-            onDismissRequest = { open = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
-                    open = false
-                }) { Text("OK") }
-            },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("Cancel") } },
-        ) { DatePicker(state = state) }
-    }
+    if (open) PickDate(value ?: initial, yearsBack, onPick) { open = false }
+}
+
+/** A chip showing the date ("Today", "Yesterday", "12 December 2026") that opens a date picker. */
+@Composable
+fun DateChip(value: LocalDate, onPick: (LocalDate) -> Unit, modifier: Modifier = Modifier, yearsBack: Int = 5) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.material3.AssistChip(
+        onClick = { open = true },
+        label = { Text(value.display()) },
+        leadingIcon = { androidx.compose.material3.Icon(app.mealtracker.ui.theme.AppIcons.Calendar, contentDescription = null, modifier = Modifier.size(18.dp)) },
+        trailingIcon = { androidx.compose.material3.Icon(app.mealtracker.ui.theme.AppIcons.ChevronDown, contentDescription = null, modifier = Modifier.size(18.dp)) },
+        modifier = modifier.semantics { contentDescription = "Date: ${value.display()}. Tap to change." }.testTag("dateChip"),
+    )
+    if (open) PickDate(value, yearsBack, onPick) { open = false }
+}
+
+/** The date picker dialog; future dates can't be chosen. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PickDate(initial: LocalDate, yearsBack: Int, onPick: (LocalDate) -> Unit, onClose: () -> Unit) {
+    val todayMillis = LocalDate.now().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        yearRange = (LocalDate.now().year - yearsBack)..LocalDate.now().year,
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis < todayMillis
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = onClose,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                onClose()
+            }) { Text("OK") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+    ) { DatePicker(state = state) }
 }

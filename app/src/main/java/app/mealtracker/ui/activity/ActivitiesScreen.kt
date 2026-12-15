@@ -1,5 +1,6 @@
 package app.mealtracker.ui.activity
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +60,10 @@ fun ActivitiesScreen(vm: ActivitiesViewModel, onBack: () -> Unit, bandCard: @Com
     val presets by vm.presets.collectAsState()
     var picking by rememberSaveable { mutableStateOf(false) }
 
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    app.mealtracker.ui.common.UndoSnackbar(snackbar, vm.deleted) { vm.deleted = null }
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text("Activities") },
@@ -91,8 +95,9 @@ fun ActivitiesScreen(vm: ActivitiesViewModel, onBack: () -> Unit, bandCard: @Com
 
             item { SectionTitle("Today", entries.sumOf { it.kcal }.takeIf { entries.isNotEmpty() }) }
             if (entries.isEmpty()) item { Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall) }
+            else item { Text("Swipe an entry sideways to delete it.", style = MaterialTheme.typography.bodySmall) }
             items(entries, key = { it.id }) { e ->
-                EntryRow(e, onDelete = { vm.deleteEntry(e) })
+                app.mealtracker.ui.common.SwipeToDelete(onDelete = { vm.deleteEntry(e) }) { EntryRow(e) }
                 HorizontalDivider()
             }
 
@@ -196,8 +201,11 @@ private fun ConfirmCard(vm: ActivitiesViewModel, onChooseFromList: () -> Unit) {
 }
 
 @Composable
-private fun EntryRow(e: ActivityEntry, onDelete: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun EntryRow(e: ActivityEntry) {
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(Modifier.weight(1f)) {
             Text(e.description, style = MaterialTheme.typography.bodyLarge)
             Text(
@@ -209,7 +217,6 @@ private fun EntryRow(e: ActivityEntry, onDelete: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        TextButton(onClick = onDelete) { Text("Delete") }
     }
 }
 

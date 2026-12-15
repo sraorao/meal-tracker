@@ -57,7 +57,11 @@ at the top. Each part of the app keeps its card's colour on its own screens.
    Add or remove foods, set the date, then **Save meal**.
 
 **Enter calories myself** skips the AI. Tap a meal on the Today screen (or on a day in History)
-to edit or delete it.
+to edit it.
+
+**Deleting.** Swipe a meal, activity, weigh-in or reading sideways to delete it; **Undo** at the
+bottom of the screen puts it back for a few seconds afterwards. (With TalkBack, use the item's
+**Delete** action.) A meal can also be deleted from its own screen.
 
 The photo kept with a meal is a smaller copy with no location data. Only the photo and request
 you send go to Claude or ChatGPT, under that app's own terms.
@@ -103,15 +107,19 @@ Health Connect day by day, with a report you can copy.
 
 ## Weight
 
-Today → **Log weight**. Say or type it: "72.4", "seventy-two point four kilos", "11 stone 6",
-"165 pounds". The app shows how it understood the number before you save.
+Today → Weight card → **Log weight** opens a panel from the bottom of the screen. Say (tap the
+microphone) or type it: "72.4", "seventy-two point four kilos", "11 stone 6", "165 pounds". The
+number shows large as the app understands it, with your last weigh-in beneath for comparison.
+The **kg / lb / st & lb** switch says what a number on its own means; the date chip changes the
+day if you're catching up. Then **Save weight**. **All weigh-ins** opens the full list, where you
+can tap one to change it.
 
 ## Waist
 
-Today → Weight card → **Log waist**. Measure round your middle, level with your belly button,
+Today → Weight card → **Log waist** (the same panel as for weight). Measure round your middle, level with your belly button,
 after breathing out normally; the same time of day each time gives the fairest comparison.
 Say or type it: "92", "92.5 cm", "36 inches", "thirty six and a half inches". A number on its
-own is read in cm, or in inches if your height is set in feet and inches.
+own is read in whichever of **cm / inches** is selected (at first, the unit your height is set in).
 
 The card also shows your **waist-to-height ratio** (waist ÷ height). The usual advice (for
 example from the UK's NICE) is to keep it below 0.5, i.e. your waist less than half your height.
@@ -128,7 +136,8 @@ thing in the morning is best. It tends to fall as fitness improves.
   they're missing). If the band stores its own resting heart rate, that's used; otherwise Meal
   Tracker works it out from the day's readings, as the lowest average over any 30 minutes
   (usually while you're asleep), and labels it "worked out from your band's readings".
-- **By hand:** Activity card → **Log heart rate**, and say or type it ("58", "fifty eight").
+- **By hand:** Activity card → **Log heart rate**, and say or type it ("58", "fifty eight") in
+  the panel that opens.
   A reading of your own takes priority over the band's for that day. Editing or deleting a band
   reading stops that day's band value being added again.
 

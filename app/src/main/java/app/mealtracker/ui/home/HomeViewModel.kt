@@ -1,6 +1,9 @@
 package app.mealtracker.ui.home
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import app.mealtracker.data.deleteUndoably
 import androidx.lifecycle.viewModelScope
 import app.mealtracker.activity.ActivityLogger
 import app.mealtracker.data.db.ActivityDao
@@ -50,15 +53,28 @@ data class HomeState(
 class HomeViewModel(
     settings: SettingsRepository,
     weights: WeightDao,
-    meals: MealDao,
-    activities: ActivityDao,
+    private val meals: MealDao,
+    private val activities: ActivityDao,
     logger: ActivityLogger? = null,
     today: LocalDate = LocalDate.now(),
     /** Reads recent days' steps and heart rate from the band (Health Connect). */
     bandSync: (suspend (LocalDate) -> Unit)? = null,
     body: BodyDao? = null,
+    /** Where meal photos are kept (a deleted meal's photo goes once Undo has passed). */
+    private val photoDir: java.io.File? = null,
 ) : ViewModel() {
     private val day = today.toEpochDay()
+
+    /** What was just deleted from a card, while Undo is offered. */
+    var deleted by androidx.compose.runtime.mutableStateOf<app.mealtracker.data.Deleted?>(null)
+
+    fun deleteMeal(m: MealWithItems) = viewModelScope.launch {
+        deleted = meals.deleteUndoably(m, photoDir ?: java.io.File(""))
+    }
+
+    fun deleteActivity(e: ActivityEntry) = viewModelScope.launch {
+        deleted = activities.deleteUndoably(e)
+    }
 
     init {
         // Automatic default activities for today and any days since the app was last opened.

@@ -65,6 +65,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.mealtracker.data.db.ActivityEntry
+import app.mealtracker.data.db.MealWithItems
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -107,12 +112,19 @@ fun HomeScreen(
     initialPage: Int = 0,
     onLogWaist: () -> Unit = {},
     onHeartRate: () -> Unit = {},
+    onDeleteMeal: (MealWithItems) -> Unit = {},
+    onDeleteActivity: (ActivityEntry) -> Unit = {},
+    deleted: app.mealtracker.data.Deleted? = null,
+    onDeletedHandled: () -> Unit = {},
 ) {
     val pages = HomePage.entries
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    app.mealtracker.ui.common.UndoSnackbar(snackbar, deleted, onDeletedHandled)
     val pager = rememberPagerState(initialPage = initialPage) { pages.size }
     val scope = rememberCoroutineScope()
 
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
@@ -163,8 +175,8 @@ fun HomeScreen(
                     HomeCard(page) {
                         when (page) {
                             HomePage.CALORIES -> CaloriesPage(state)
-                            HomePage.MEALS -> MealsPage(state, onAddMeal, onOpenMeal, photoPath)
-                            HomePage.ACTIVITY -> ActivitiesPage(state, onActivities, onHeartRate, today)
+                            HomePage.MEALS -> MealsPage(state, onAddMeal, onOpenMeal, photoPath, onDeleteMeal)
+                            HomePage.ACTIVITY -> ActivitiesPage(state, onActivities, onHeartRate, today, onDeleteActivity)
                             HomePage.WEIGHT -> WeightPage(state, onLogWeight, onLogWaist, today)
                             HomePage.HISTORY -> HistoryPage(state, onHistory)
                         }
@@ -199,7 +211,8 @@ private fun Tile(modifier: Modifier = Modifier, content: @Composable RowScope.()
     Surface(
         modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+        // Opaque, so the red "Delete" behind a swiped tile doesn't show through.
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f).compositeOver(MaterialTheme.colorScheme.primaryContainer),
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, content = content)
@@ -299,11 +312,18 @@ private fun BigNumber(value: String, caption: String) {
 }
 
 @Composable
-private fun MealsPage(state: HomeState, onAddMeal: () -> Unit, onOpenMeal: (Long) -> Unit, photoPath: (String) -> String?) {
+private fun MealsPage(
+    state: HomeState,
+    onAddMeal: () -> Unit,
+    onOpenMeal: (Long) -> Unit,
+    photoPath: (String) -> String?,
+    onDelete: (MealWithItems) -> Unit,
+) {
     BigNumber(kcal(state.eatenKcal), if (state.meals.size == 1) "from 1 meal" else "from ${state.meals.size} meals")
     Button(onClick = onAddMeal, modifier = Modifier.fillMaxWidth().testTag("addMeal")) { Text("Add meal") }
     if (state.meals.isEmpty()) Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall)
-    state.meals.forEach { m ->
+    state.meals.forEach { m -> key(m.meal.id) {
+        app.mealtracker.ui.common.SwipeToDelete(onDelete = { onDelete(m) }) {
         Tile(Modifier.clickable { onOpenMeal(m.meal.id) }.testTag("meal${m.meal.id}")) {
             m.meal.photoFile?.let(photoPath)?.let { path ->
                 Thumbnail(path, Modifier.clip(MaterialTheme.shapes.small), size = 44.dp)
@@ -315,18 +335,26 @@ private fun MealsPage(state: HomeState, onAddMeal: () -> Unit, onOpenMeal: (Long
             }
             Text(kcal(m.meal.totalKcal), style = MaterialTheme.typography.titleSmall)
         }
-    }
+        }
+    } }
 }
 
 private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM")
 
 @Composable
-private fun ActivitiesPage(state: HomeState, onActivities: () -> Unit, onHeartRate: () -> Unit, today: LocalDate) {
+private fun ActivitiesPage(
+    state: HomeState,
+    onActivities: () -> Unit,
+    onHeartRate: () -> Unit,
+    today: LocalDate,
+    onDelete: (ActivityEntry) -> Unit,
+) {
     BigNumber("+ " + kcal(state.activities.sumOf { it.kcal }), "added to today's allowance")
     Button(onClick = onActivities, modifier = Modifier.fillMaxWidth()) { Text("Log activity") }
     if (state.activities.isEmpty()) Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall)
-    state.activities.forEach { a ->
+    state.activities.forEach { a -> key(a.id) {
+        app.mealtracker.ui.common.SwipeToDelete(onDelete = { onDelete(a) }) {
         Tile {
             Column(Modifier.weight(1f)) {
                 Text(a.description, style = MaterialTheme.typography.bodyLarge)
@@ -334,7 +362,8 @@ private fun ActivitiesPage(state: HomeState, onActivities: () -> Unit, onHeartRa
             }
             Text(kcal(a.kcal), style = MaterialTheme.typography.titleSmall)
         }
-    }
+        }
+    } }
     SubHeading("Resting heart rate")
     val hr = state.restingHeartRate
     if (hr == null) {
