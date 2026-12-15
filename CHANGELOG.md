@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.18] - 2026-12-15
+
+UI refresh, step 5. Development release.
+
+### Changed
+- 2026-12-15: **One Log button** on the Today screen, opening a menu of everything that can be logged: meal from a photo, describe a meal, meal by hand, activity, weight, waist, resting heart rate. Back or a tap outside closes it.
+- 2026-12-15: The Meals card's **Add meal** is now three quick starts: **Photo** (opens the camera straight away), **Describe** (opens with the description field ready) and **By hand** (straight to entering calories). The other cards' Log buttons are gone; their empty messages say to tap Log.
+
 ## [0.1.17] - 2026-12-15
 
 UI refresh, steps 3 and 4. Development release.

@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -55,7 +56,15 @@ private val AI_TARGETS = listOf(ShareTarget.CLAUDE, ShareTarget.CHATGPT)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddMealScreen(vm: AddMealViewModel, sharer: AiSharer, inbox: ReplyInbox, onDone: () -> Unit, onBack: () -> Unit) {
+fun AddMealScreen(
+    vm: AddMealViewModel,
+    sharer: AiSharer,
+    inbox: ReplyInbox,
+    onDone: () -> Unit,
+    onBack: () -> Unit,
+    /** Where a new meal starts (from the Today screen's quick starts or Log menu): once only. */
+    start: app.mealtracker.ui.home.MealStart? = null,
+) {
     val context = LocalContext.current
     val installed = remember { AI_TARGETS.associateWith { sharer.support(it.packageName!!).installed } }
 
@@ -77,6 +86,19 @@ fun AddMealScreen(vm: AddMealViewModel, sharer: AiSharer, inbox: ReplyInbox, onD
         onReady = { p, _ -> vm.onPhotoReady(p.file.path, PhotoPrep.describe(p)) },
         onError = vm::onPhotoFailed,
     )
+
+    // Open straight at the camera, the description or the by-hand form, once.
+    val noteFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    var started by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(start) {
+        if (started || start == null || vm.isEdit || vm.stage != MealStage.COMPOSE) return@LaunchedEffect
+        started = true
+        when (start) {
+            app.mealtracker.ui.home.MealStart.PHOTO -> photos.take()
+            app.mealtracker.ui.home.MealStart.DESCRIBE -> runCatching { noteFocus.requestFocus() }
+            app.mealtracker.ui.home.MealStart.HAND -> vm.enterByHand()
+        }
+    }
 
     fun send() {
         val prompt = vm.prompt()
@@ -103,7 +125,7 @@ fun AddMealScreen(vm: AddMealViewModel, sharer: AiSharer, inbox: ReplyInbox, onD
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             when (vm.stage) {
-                MealStage.COMPOSE -> Compose(vm, installed, photos.take, photos.choose, ::send)
+                MealStage.COMPOSE -> Compose(vm, installed, photos.take, photos.choose, ::send, noteFocus)
                 MealStage.WAITING -> Waiting(vm, sharer, ::send)
                 MealStage.REVIEW -> Review(vm)
             }
@@ -118,6 +140,7 @@ private fun Compose(
     takePhoto: () -> Unit,
     choosePhoto: () -> Unit,
     send: () -> Unit,
+    noteFocus: androidx.compose.ui.focus.FocusRequester,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = takePhoto) { Text("Take photo") }
@@ -132,7 +155,7 @@ private fun Compose(
     SpeechTextField(
         value = vm.note, onValueChange = vm::changeNote,
         label = if (vm.photoPath == null) "What did you eat?" else "Anything to add? (optional)",
-        modifier = Modifier.fillMaxWidth().testTag("note"),
+        modifier = Modifier.fillMaxWidth().focusRequester(noteFocus).testTag("note"),
         append = true, singleLine = false,
         supportingText = "e.g. \"chicken curry, the bowl weighs 160 g\" or \"two slices of toast with butter\"",
     )

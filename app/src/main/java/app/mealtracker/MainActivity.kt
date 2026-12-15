@@ -48,6 +48,7 @@ import app.mealtracker.ui.theme.SectionTheme
 import app.mealtracker.ui.theme.AppIcons
 import app.mealtracker.ui.common.QuickEntrySheet
 import app.mealtracker.ui.home.readingEntry
+import app.mealtracker.ui.home.MealStart
 import app.mealtracker.ui.home.weightEntry
 import app.mealtracker.ui.settings.SettingsActions
 import app.mealtracker.ui.settings.SettingsScreen
@@ -85,7 +86,7 @@ class MainActivity : ComponentActivity() {
 @Serializable object ActivitiesRoute
 @Serializable object AiTestRoute
 @Serializable object BackupRoute
-@Serializable data class AddMealRoute(val mealId: Long = 0, val epochDay: Long? = null)
+@Serializable data class AddMealRoute(val mealId: Long = 0, val epochDay: Long? = null, val start: String? = null)
 @Serializable object HistoryRoute
 @Serializable object BandCheckRoute
 @Serializable object SettingsRoute
@@ -187,7 +188,7 @@ fun AppRoot(container: AppContainer) {
             state?.let {
                 HomeScreen(it, photoPath = { f -> java.io.File(container.photoDir, f).path }, onLogWeight = { open("weight") },
                     onActivities = { nav.navigate(ActivitiesRoute) },
-                    onAddMeal = { nav.navigate(AddMealRoute()) },
+                    onMeal = { how -> nav.navigate(AddMealRoute(start = how.name)) },
                     onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
                     onHistory = {
                         nav.navigate(HistoryRoute) {
@@ -295,6 +296,7 @@ fun AppRoot(container: AppContainer) {
                 }
                 AddMealScreen(
                     vm, container.aiSharer, container.replyInbox,
+                    start = route.start?.let { runCatching { MealStart.valueOf(it) }.getOrNull() },
                     onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() },
                 )
             }

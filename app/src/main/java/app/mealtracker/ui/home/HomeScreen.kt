@@ -65,6 +65,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.heightIn
+import app.mealtracker.ui.theme.AppIcons
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import app.mealtracker.data.db.ActivityEntry
 import app.mealtracker.data.db.MealWithItems
 import androidx.compose.ui.graphics.compositeOver
@@ -104,7 +111,7 @@ fun HomeScreen(
     state: HomeState,
     onLogWeight: () -> Unit,
     onActivities: () -> Unit,
-    onAddMeal: () -> Unit,
+    onMeal: (MealStart) -> Unit,
     onOpenMeal: (Long) -> Unit,
     onHistory: () -> Unit,
     photoPath: (String) -> String? = { null },
@@ -122,9 +129,12 @@ fun HomeScreen(
     app.mealtracker.ui.common.UndoSnackbar(snackbar, deleted, onDeletedHandled)
     val pager = rememberPagerState(initialPage = initialPage) { pages.size }
     val scope = rememberCoroutineScope()
+    var logOpen by rememberSaveable { mutableStateOf(false) }
 
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
+        floatingActionButton = { if (!logOpen) LogButton { logOpen = true } },
         topBar = {
             TopAppBar(
                 title = {
@@ -175,16 +185,20 @@ fun HomeScreen(
                     HomeCard(page) {
                         when (page) {
                             HomePage.CALORIES -> CaloriesPage(state)
-                            HomePage.MEALS -> MealsPage(state, onAddMeal, onOpenMeal, photoPath, onDeleteMeal)
-                            HomePage.ACTIVITY -> ActivitiesPage(state, onActivities, onHeartRate, today, onDeleteActivity)
-                            HomePage.WEIGHT -> WeightPage(state, onLogWeight, onLogWaist, today)
+                            HomePage.MEALS -> MealsPage(state, onMeal, onOpenMeal, photoPath, onDeleteMeal)
+                            HomePage.ACTIVITY -> ActivitiesPage(state, today, onDeleteActivity)
+                            HomePage.WEIGHT -> WeightPage(state, today)
                             HomePage.HISTORY -> HistoryPage(state, onHistory)
                         }
                     }
+                    // Room to scroll the card's end clear of the Log button.
+                    Spacer(Modifier.height(88.dp))
                     }
                 }
             }
         }
+    }
+    LogMenu(logOpen, logChoices(onMeal, onActivities, onLogWeight, onLogWaist, onHeartRate)) { logOpen = false }
     }
 }
 
@@ -314,14 +328,19 @@ private fun BigNumber(value: String, caption: String) {
 @Composable
 private fun MealsPage(
     state: HomeState,
-    onAddMeal: () -> Unit,
+    onMeal: (MealStart) -> Unit,
     onOpenMeal: (Long) -> Unit,
     photoPath: (String) -> String?,
     onDelete: (MealWithItems) -> Unit,
 ) {
     BigNumber(kcal(state.eatenKcal), if (state.meals.size == 1) "from 1 meal" else "from ${state.meals.size} meals")
-    Button(onClick = onAddMeal, modifier = Modifier.fillMaxWidth().testTag("addMeal")) { Text("Add meal") }
-    if (state.meals.isEmpty()) Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall)
+    // Quick starts for the commonest thing to log.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        QuickStart("Photo", AppIcons.Camera, "mealPhoto", Modifier.weight(1f)) { onMeal(MealStart.PHOTO) }
+        QuickStart("Describe", AppIcons.Mic, "mealDescribe", Modifier.weight(1f)) { onMeal(MealStart.DESCRIBE) }
+        QuickStart("By hand", AppIcons.Edit, "mealHand", Modifier.weight(1f)) { onMeal(MealStart.HAND) }
+    }
+    if (state.meals.isEmpty()) Text("No meals yet. Take a photo of your plate to start.", style = MaterialTheme.typography.bodySmall)
     state.meals.forEach { m -> key(m.meal.id) {
         app.mealtracker.ui.common.SwipeToDelete(onDelete = { onDelete(m) }) {
         Tile(Modifier.clickable { onOpenMeal(m.meal.id) }.testTag("meal${m.meal.id}")) {
@@ -339,20 +358,38 @@ private fun MealsPage(
     } }
 }
 
+/** A small button with an icon over its label (the Meals card's Photo, Describe, By hand). */
+@Composable
+private fun QuickStart(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        modifier = modifier.heightIn(min = 64.dp).testTag(tag),
+    ) {
+        Column(
+            Modifier.padding(vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+    }
+}
+
 private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM")
 
 @Composable
 private fun ActivitiesPage(
     state: HomeState,
-    onActivities: () -> Unit,
-    onHeartRate: () -> Unit,
     today: LocalDate,
     onDelete: (ActivityEntry) -> Unit,
 ) {
     BigNumber("+ " + kcal(state.activities.sumOf { it.kcal }), "added to today's allowance")
-    Button(onClick = onActivities, modifier = Modifier.fillMaxWidth()) { Text("Log activity") }
-    if (state.activities.isEmpty()) Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall)
+    if (state.activities.isEmpty()) Text("No activities yet today. Tap Log to add one.", style = MaterialTheme.typography.bodySmall)
     state.activities.forEach { a -> key(a.id) {
         app.mealtracker.ui.common.SwipeToDelete(onDelete = { onDelete(a) }) {
         Tile {
@@ -368,7 +405,7 @@ private fun ActivitiesPage(
     val hr = state.restingHeartRate
     if (hr == null) {
         Text(
-            "None yet. Type or say it, or it comes from your band if it records heart rate.",
+            "None yet. Tap Log to add one, or it comes from your band if it records heart rate.",
             style = MaterialTheme.typography.bodySmall,
         )
     } else {
@@ -387,7 +424,6 @@ private fun ActivitiesPage(
             ).joinToString(" · "),
         )
     }
-    OutlinedButton(onClick = onHeartRate, modifier = Modifier.fillMaxWidth().testTag("heartRate")) { Text("Log heart rate") }
 }
 
 /** A heading for a second topic inside a card. */
@@ -398,11 +434,11 @@ private fun SubHeading(text: String) {
 }
 
 @Composable
-private fun WeightPage(state: HomeState, onLogWeight: () -> Unit, onLogWaist: () -> Unit, today: LocalDate) {
+private fun WeightPage(state: HomeState, today: LocalDate) {
     val unit = state.settings.units.weight
     val goal = state.settings.goal
     state.latestWeight?.let { BigNumber(UnitConversions.formatWeight(it.weightKg, unit), "latest weigh-in") }
-        ?: Text("No weigh-ins yet.", style = MaterialTheme.typography.bodyMedium)
+        ?: Text("No weigh-ins yet. Tap Log, then Weight.", style = MaterialTheme.typography.bodyMedium)
     state.progress?.let { p ->
         LinearProgressIndicator(
             progress = { p.fraction.toFloat() },
@@ -422,12 +458,11 @@ private fun WeightPage(state: HomeState, onLogWeight: () -> Unit, onLogWaist: ()
             style = MaterialTheme.typography.bodyMedium,
         )
     }
-    Button(onClick = onLogWeight, modifier = Modifier.fillMaxWidth()) { Text("Log weight") }
     SubHeading("Waist")
     val lengthUnit = state.settings.units.height
     val waist = state.latestWaist
     if (waist == null) {
-        Text("No measurements yet. Measure round your middle, level with your belly button.", style = MaterialTheme.typography.bodySmall)
+        Text("No measurements yet. Measure round your middle, level with your belly button, then tap Log.", style = MaterialTheme.typography.bodySmall)
     } else {
         val first = state.firstWaist
         val change = first?.takeIf { it.id != waist.id }?.let { waist.waistCm - it.waistCm }
@@ -450,7 +485,6 @@ private fun WeightPage(state: HomeState, onLogWeight: () -> Unit, onLogWaist: ()
             )
         }
     }
-    OutlinedButton(onClick = onLogWaist, modifier = Modifier.fillMaxWidth().testTag("logWaist")) { Text("Log waist") }
 }
 
 @Composable
@@ -578,7 +612,7 @@ private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(Pa
                 firstWaist = previewWaists(today.toEpochDay()).first(),
                 restingHeartRate = previewHeartRates(today.toEpochDay()).last(),
             ),
-            onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onHistory = {},
+            onLogWeight = {}, onActivities = {}, onMeal = {}, onOpenMeal = {}, onHistory = {},
             today = today, initialPage = page,
         )
     }

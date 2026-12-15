@@ -25,23 +25,29 @@ checks under Help).
 
 ## The Today screen
 
+The **Log** button at the bottom right of the Today screen is how you add anything: a meal (from
+a photo, a description or by hand), an activity, your weight, waist or resting heart rate.
+
 The Today screen is a row of coloured cards. Swipe sideways to move between them, or tap a tab
 at the top. Each part of the app keeps its card's colour on its own screens.
 
-- **Meals** (mint): today's meals with their photos; **Add meal**.
+- **Meals** (mint): today's meals with their photos, and three quick starts: **Photo**,
+  **Describe** and **By hand**.
 - **Calories** (peach): a ring showing what's left of today's target, what you've eaten, and
   how the target is worked out.
-- **Activity** (lavender): today's activities, including band steps and workouts; **Log activity**.
-  Below them, your latest resting heart rate; **Log heart rate**.
-- **Weight** (blue): latest weigh-in and progress towards your target; **Log weight**. Below it,
-  your latest waist measurement and the change since your first; **Log waist**.
+- **Activity** (lavender): today's activities, including band steps and workouts. Below them,
+  your latest resting heart rate.
+- **Weight** (blue): latest weigh-in and progress towards your target. Below it, your latest
+  waist measurement and the change since your first.
 - **History** (yellow): weight, calorie, waist and resting heart rate charts for the last 30 days
   (the last two once you have readings); tap one, or **Trends** in the bottom bar, for longer
   periods and day-by-day values.
 
 ## Logging a meal
 
-1. Today → **Add meal**.
+1. Meals card → **Photo** (opens the camera straight away), **Describe** (type or say what you
+   ate), or **By hand** (skip the AI and enter calories yourself). The **Log** button offers the
+   same three.
 2. **Take photo** or **Choose photo**, and/or say (microphone) or type what it is. A description
    alone is fine, e.g. "two slices of toast with butter and a mug of tea with milk".
    - Weighing it? Put the plate or bowl on a kitchen scale so the display is in the photo, and
@@ -68,7 +74,7 @@ you send go to Claude or ChatGPT, under that app's own terms.
 
 ## Activities
 
-Today → **Log activity**. Say or type what you did, e.g. "forty minutes brisk walking",
+**Log** → **Activity**. Say or type what you did, e.g. "forty minutes brisk walking",
 "cycled to work for half an hour" or "1.5 hours gardening". Check the match (or pick another
 from the list), adjust the minutes, or enter calories yourself (e.g. from a gym machine), then **Add**.
 
@@ -84,7 +90,7 @@ Health Connect), Meal Tracker can offer the workouts you record on the band.
 
 1. In Gadgetbridge: **Settings → External Integrations → Health Connect**, turn on the export,
    select your band, and turn on **Sync after device sync**.
-2. In Meal Tracker: Settings → **Fitness band** (or **Log activity** → **From your band**) → **Connect to Health Connect**, and allow
+2. In Meal Tracker: Settings → **Fitness band** (or **Log** → **Activity** → **From your band**) → **Connect to Health Connect**, and allow
    the permissions. Meal Tracker only reads; nothing leaves the phone.
 3. Workouts from the last 7 days appear with two calorie figures: Meal Tracker's own (worked out
    like every other activity, from the workout type, speed where the band recorded distance,
@@ -107,7 +113,7 @@ Health Connect day by day, with a report you can copy.
 
 ## Weight
 
-Today → Weight card → **Log weight** opens a panel from the bottom of the screen. Say (tap the
+**Log** → **Weight** opens a panel from the bottom of the screen. Say (tap the
 microphone) or type it: "72.4", "seventy-two point four kilos", "11 stone 6", "165 pounds". The
 number shows large as the app understands it, with your last weigh-in beneath for comparison.
 The **kg / lb / st & lb** switch says what a number on its own means; the date chip changes the
@@ -116,7 +122,7 @@ can tap one to change it.
 
 ## Waist
 
-Today → Weight card → **Log waist** (the same panel as for weight). Measure round your middle, level with your belly button,
+**Log** → **Waist** (the same panel as for weight). Measure round your middle, level with your belly button,
 after breathing out normally; the same time of day each time gives the fairest comparison.
 Say or type it: "92", "92.5 cm", "36 inches", "thirty six and a half inches". A number on its
 own is read in whichever of **cm / inches** is selected (at first, the unit your height is set in).
@@ -136,7 +142,7 @@ thing in the morning is best. It tends to fall as fitness improves.
   they're missing). If the band stores its own resting heart rate, that's used; otherwise Meal
   Tracker works it out from the day's readings, as the lowest average over any 30 minutes
   (usually while you're asleep), and labels it "worked out from your band's readings".
-- **By hand:** Activity card → **Log heart rate**, and say or type it ("58", "fifty eight") in
+- **By hand:** **Log** → **Resting heart rate**, and say or type it ("58", "fifty eight") in
   the panel that opens.
   A reading of your own takes priority over the band's for that day. Editing or deleting a band
   reading stops that day's band value being added again.
