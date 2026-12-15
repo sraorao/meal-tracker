@@ -26,6 +26,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import app.mealtracker.ui.common.Thumbnail
+import app.mealtracker.ui.history.CalorieChart
+import app.mealtracker.ui.history.ChartKey
+import app.mealtracker.ui.history.KeyShape
+import app.mealtracker.ui.history.WeightChart
+import app.mealtracker.ui.history.barReadout
+import app.mealtracker.ui.history.weightReadout
 import app.mealtracker.ui.theme.Section
 import app.mealtracker.ui.theme.SectionTheme
 import app.mealtracker.ui.theme.sectionColours
@@ -70,8 +76,8 @@ private fun kcal(x: Double) = "%,d kcal".format(CalorieEngine.display(x))
 
 /** The cards on the Today screen, in swipe order. */
 enum class HomePage(val title: String, val section: Section) {
-    CALORIES("Calories", Section.CALORIES),
     MEALS("Meals", Section.MEALS),
+    CALORIES("Calories", Section.CALORIES),
     ACTIVITY("Activity", Section.ACTIVITY),
     WEIGHT("Weight", Section.WEIGHT),
     HISTORY("History", Section.HISTORY),
@@ -158,7 +164,7 @@ fun HomeScreen(
                             HomePage.MEALS -> MealsPage(state, onAddMeal, onOpenMeal, photoPath)
                             HomePage.ACTIVITY -> ActivitiesPage(state, onActivities)
                             HomePage.WEIGHT -> WeightPage(state, onLogWeight)
-                            HomePage.HISTORY -> HistoryPage(onHistory, onAiTest)
+                            HomePage.HISTORY -> HistoryPage(state, onHistory, onAiTest)
                         }
                     }
                     }
@@ -356,13 +362,35 @@ private fun WeightPage(state: HomeState, onLogWeight: () -> Unit) {
 }
 
 @Composable
-private fun HistoryPage(onHistory: () -> Unit, onAiTest: () -> Unit) {
+private fun HistoryPage(state: HomeState, onHistory: () -> Unit, onAiTest: () -> Unit) {
+    val h = state.history
+    val unit = state.settings.units.weight
+    if (h != null) {
+        MiniChart("Weight, last 30 days", onHistory) {
+            if (h.weighIns.isEmpty() && h.average.isEmpty()) {
+                Text("No weigh-ins in the last 30 days.", style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text(weightReadout(h, h.weighIns.lastOrNull()?.date ?: h.to, unit), style = MaterialTheme.typography.bodySmall)
+                ChartKey(listOf("Weigh-ins" to KeyShape.DOT, "7-day average" to KeyShape.LINE, "Target" to KeyShape.REFERENCE))
+                WeightChart(h, unit, selected = null, onSelect = null, height = 160.dp)
+            }
+        }
+        MiniChart("Calories eaten, last 30 days", onHistory) {
+            val last = h.bars.indexOfLast { it.eatenKcal != null }
+            if (last < 0) {
+                Text("No meals logged in the last 30 days.", style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text(barReadout(h.bars[last], h.barDays), style = MaterialTheme.typography.bodySmall)
+                ChartKey(listOf("Eaten" to KeyShape.BAR, "Target" to KeyShape.REFERENCE))
+                CalorieChart(h, selected = null, onSelect = null, height = 160.dp)
+            }
+        }
+    }
+    Button(onClick = onHistory, modifier = Modifier.fillMaxWidth().testTag("history")) { Text("All history and charts") }
     Text(
-        "Your weight and calories over the last month, three months, year or all time, " +
-            "and every day's meals, activities and weigh-ins.",
-        style = MaterialTheme.typography.bodyMedium,
+        "Tap a chart or the button for 90 days, a year or all time, values for any day, and every day's meals.",
+        style = MaterialTheme.typography.bodySmall,
     )
-    Button(onClick = onHistory, modifier = Modifier.fillMaxWidth().testTag("history")) { Text("History and charts") }
     Spacer(Modifier.height(16.dp))
     Text("Tools", style = MaterialTheme.typography.labelLarge)
     Text(
@@ -372,8 +400,27 @@ private fun HistoryPage(onHistory: () -> Unit, onAiTest: () -> Unit) {
     OutlinedButton(onClick = onAiTest) { Text("AI link test") }
 }
 
+/** A chart on a plain card (its colours were checked against white); tap opens History. */
+@Composable
+private fun MiniChart(title: String, onOpen: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        onClick = onOpen,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            content()
+        }
+    }
+}
+
 private class PageProvider : androidx.compose.ui.tooling.preview.PreviewParameterProvider<Int> {
-    override val values = sequenceOf(0, 1, 2, 3, 4)
+    override val values = sequenceOf(0, 1, 4)
 }
 
 @androidx.compose.ui.tooling.preview.Preview(showBackground = true, widthDp = 400, heightDp = 860)
@@ -415,6 +462,17 @@ private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(Pa
                 ),
                 plan = CalorieEngine.dailyPlan(profile, goal, 86.0, 154.0, today),
                 progress = CalorieEngine.progress(goal, 86.0),
+                history = run {
+                    // Fictional example data: weighing most mornings, a slow downward drift.
+                    val t = today.toEpochDay()
+                    val settings = app.mealtracker.data.settings.Settings(profile = profile, goal = goal.copy(startDate = today.minusDays(60)), onboardingComplete = true)
+                    val weights = (0 until 30L).filter { it % 4 != 3L }.map {
+                        app.mealtracker.data.db.WeightEntry(epochDay = t - it, timestamp = 0, weightKg = 86.0 + it * 0.06 + (if (it % 3 == 0L) 0.3 else -0.2))
+                    }
+                    val meals = (0 until 30L).filter { it % 6 != 5L }.map { app.mealtracker.data.db.DayKcal(t - it, 1500.0 + (it * 137 % 600)) }
+                    val acts = (0 until 30L).filter { it % 7 < 5L }.map { app.mealtracker.data.db.DayKcal(t - it, 170.0) }
+                    app.mealtracker.history.HistoryBuilder.build(settings, weights, meals, acts, app.mealtracker.history.HistoryRange.MONTH, today)
+                },
             ),
             onEditProfile = {}, onBackup = {}, onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onAiTest = {}, onHistory = {},
             today = today, initialPage = page,

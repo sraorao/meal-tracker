@@ -177,7 +177,8 @@ fun WeightChart(
     h: History,
     unit: WeightUnit,
     selected: LocalDate?,
-    onSelect: (LocalDate) -> Unit,
+    /** Null for a static chart (e.g. inside a swiping card, where a drag would fight the swipe). */
+    onSelect: ((LocalDate) -> Unit)?,
     modifier: Modifier = Modifier,
     height: Dp = 200.dp,
 ) {
@@ -210,14 +211,17 @@ fun WeightChart(
     Canvas(
         modifier.fillMaxWidth().height(height)
             .semantics { contentDescription = described }
-            .pointerInput(h) {
-                val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
-                detectTapGestures { onSelect(dateAt(p, it.x)) }
-            }
-            .pointerInput(h) {
-                val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
-                detectHorizontalDragGestures { change, _ -> onSelect(dateAt(p, change.position.x)) }
-            },
+            .then(
+                if (onSelect == null) Modifier else Modifier
+                    .pointerInput(h) {
+                        val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
+                        detectTapGestures { onSelect(dateAt(p, it.x)) }
+                    }
+                    .pointerInput(h) {
+                        val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
+                        detectHorizontalDragGestures { change, _ -> onSelect(dateAt(p, change.position.x)) }
+                    },
+            ),
     ) {
         val plot = plotFor(size.width, size.height, density)
         axes(plot, ticks, ink, measurer, style)
@@ -257,7 +261,8 @@ fun WeightChart(
 fun CalorieChart(
     h: History,
     selected: Int?,
-    onSelect: (Int) -> Unit,
+    /** Null for a static chart. */
+    onSelect: ((Int) -> Unit)?,
     modifier: Modifier = Modifier,
     height: Dp = 200.dp,
 ) {
@@ -283,14 +288,17 @@ fun CalorieChart(
     Canvas(
         modifier.fillMaxWidth().height(height)
             .semantics { contentDescription = described }
-            .pointerInput(h) {
-                val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
-                detectTapGestures { onSelect(indexAt(p, it.x)) }
-            }
-            .pointerInput(h) {
-                val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
-                detectHorizontalDragGestures { change, _ -> onSelect(indexAt(p, change.position.x)) }
-            },
+            .then(
+                if (onSelect == null) Modifier else Modifier
+                    .pointerInput(h) {
+                        val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
+                        detectTapGestures { onSelect(indexAt(p, it.x)) }
+                    }
+                    .pointerInput(h) {
+                        val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
+                        detectHorizontalDragGestures { change, _ -> onSelect(indexAt(p, change.position.x)) }
+                    },
+            ),
     ) {
         val plot = plotFor(size.width, size.height, density)
         axes(plot, ticks, ink, measurer, style)

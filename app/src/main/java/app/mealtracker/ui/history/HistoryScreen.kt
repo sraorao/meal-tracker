@@ -120,7 +120,7 @@ fun HistoryContent(
     }
 }
 
-private fun weightReadout(h: History, date: LocalDate, unit: WeightUnit): String {
+internal fun weightReadout(h: History, date: LocalDate, unit: WeightUnit): String {
     val weighIn = h.weighIns.firstOrNull { it.date == date }
     val avg = h.average.firstOrNull { it.date == date }
     return DAY.format(date) + ": " + listOfNotNull(
@@ -129,7 +129,7 @@ private fun weightReadout(h: History, date: LocalDate, unit: WeightUnit): String
     ).joinToString(" · ")
 }
 
-private fun barReadout(b: CalorieBar, barDays: Int): String {
+internal fun barReadout(b: CalorieBar, barDays: Int): String {
     val target = b.targetKcal?.let { "target ${kcal(it)}" }
     return if (barDays == 1) {
         DAY.format(b.end) + ": " + listOfNotNull(b.eatenKcal?.let { "eaten ${kcal(it)}" } ?: "no meals logged", target).joinToString(" · ")

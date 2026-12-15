@@ -14,6 +14,9 @@ import app.mealtracker.data.settings.SettingsRepository
 import app.mealtracker.domain.CalorieEngine
 import app.mealtracker.domain.DailyPlan
 import app.mealtracker.domain.WeightProgress
+import app.mealtracker.history.History
+import app.mealtracker.history.HistoryBuilder
+import app.mealtracker.history.HistoryRange
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -29,6 +32,8 @@ data class HomeState(
     val activities: List<ActivityEntry>,
     val plan: DailyPlan?,
     val progress: WeightProgress?,
+    /** The last 30 days, for the charts on the History card. */
+    val history: History? = null,
 )
 
 class HomeViewModel(
@@ -51,12 +56,19 @@ class HomeViewModel(
         }
     }
 
+    private val monthInputs = combine(
+        weights.observeAll(),
+        meals.observeDailyKcal(day - 40, day),
+        activities.observeDailyKcal(day - 40, day),
+    ) { w, m, a -> Triple(w, m, a) }
+
     val state: StateFlow<HomeState?> = combine(
         settings.settings,
         weights.observeLatest(),
         meals.observeDay(day),
         activities.observeDay(day),
-    ) { s, latest, todaysMeals, todays ->
+        monthInputs,
+    ) { s, latest, todaysMeals, todays, (w, m, a) ->
         val activity = todays.sumOf { it.kcal }
         val current = latest?.weightKg ?: s.goal.startWeightKg
         HomeState(
@@ -67,6 +79,7 @@ class HomeViewModel(
             activities = todays,
             plan = current?.let { CalorieEngine.dailyPlan(s.profile, s.goal, it, activity, today) },
             progress = current?.let { CalorieEngine.progress(s.goal, it) },
+            history = HistoryBuilder.build(s, w, m, a, HistoryRange.MONTH, today),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }

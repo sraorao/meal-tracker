@@ -20,12 +20,13 @@ Moving from another phone? Tap **Moving from another phone? Restore a backup** i
 The Today screen is a row of coloured cards. Swipe sideways to move between them, or tap a tab
 at the top. Each part of the app keeps its card's colour on its own screens.
 
+- **Meals** (mint): today's meals with their photos; **Add meal**.
 - **Calories** (peach): a ring showing what's left of today's target, what you've eaten, and
   how the target is worked out.
-- **Meals** (mint): today's meals with their photos; **Add meal**.
 - **Activity** (lavender): today's activities, including band steps and workouts; **Log activity**.
 - **Weight** (blue): latest weigh-in and progress towards your target; **Log weight**.
-- **History** (yellow): **History and charts**, and the **AI link test**.
+- **History** (yellow): weight and calorie charts for the last 30 days (tap one, or
+  **All history and charts**, for longer periods and day-by-day values), and the **AI link test**.
 - **Backup** and **Profile** at the top.
 
 ## Logging a meal

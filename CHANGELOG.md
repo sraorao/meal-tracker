@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-15
+
+Development release.
+
+### Changed
+- 2026-12-15: The Today screen opens on the Meals card; Calories is second. (mt-3ke)
+- 2026-12-15: The History card on the Today screen shows the weight and calorie charts for the last 30 days, each on its own white card. Tap a chart (or **All history and charts**) for the History screen. The charts on the Today screen don't respond to dragging, so swiping between cards still works.
+
 ## [0.1.12] - 2026-12-14
 
 Development release.
