@@ -47,7 +47,7 @@ fun WeightScreen(vm: WeightViewModel, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Weight") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { app.mealtracker.ui.common.BackButton(onBack) },
             )
         },
     ) { padding ->

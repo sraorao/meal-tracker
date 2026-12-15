@@ -46,14 +46,14 @@ private val DAY = DateTimeFormatter.ofPattern("EEE d MMM")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HistoryScreen(vm: HistoryViewModel, onBack: () -> Unit, onOpenDay: (LocalDate) -> Unit) {
+fun HistoryScreen(vm: HistoryViewModel, onBack: (() -> Unit)?, onOpenDay: (LocalDate) -> Unit) {
     val state by vm.state.collectAsState()
     val range by vm.range.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("History") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                title = { Text("Trends") },
+                navigationIcon = { if (onBack != null) app.mealtracker.ui.common.BackButton(onBack) },
             )
         },
     ) { padding ->

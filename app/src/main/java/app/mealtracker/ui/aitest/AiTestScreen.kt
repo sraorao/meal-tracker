@@ -103,7 +103,7 @@ fun AiTestScreen(vm: AiTestViewModel, sharer: AiSharer, inbox: ReplyInbox, onBac
         topBar = {
             TopAppBar(
                 title = { Text("AI link test") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { app.mealtracker.ui.common.BackButton(onBack) },
             )
         },
     ) { padding ->

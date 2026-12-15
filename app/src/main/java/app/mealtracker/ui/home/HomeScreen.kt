@@ -97,13 +97,10 @@ private val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM")
 @Composable
 fun HomeScreen(
     state: HomeState,
-    onEditProfile: () -> Unit,
-    onBackup: () -> Unit,
     onLogWeight: () -> Unit,
     onActivities: () -> Unit,
     onAddMeal: () -> Unit,
     onOpenMeal: (Long) -> Unit,
-    onAiTest: () -> Unit,
     onHistory: () -> Unit,
     photoPath: (String) -> String? = { null },
     today: LocalDate = LocalDate.now(),
@@ -123,10 +120,6 @@ fun HomeScreen(
                         Text("Today")
                         Text(DATE.format(today), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                },
-                actions = {
-                    TextButton(onClick = onBackup) { Text("Backup") }
-                    TextButton(onClick = onEditProfile) { Text("Profile") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -173,7 +166,7 @@ fun HomeScreen(
                             HomePage.MEALS -> MealsPage(state, onAddMeal, onOpenMeal, photoPath)
                             HomePage.ACTIVITY -> ActivitiesPage(state, onActivities, onHeartRate, today)
                             HomePage.WEIGHT -> WeightPage(state, onLogWeight, onLogWaist, today)
-                            HomePage.HISTORY -> HistoryPage(state, onHistory, onAiTest)
+                            HomePage.HISTORY -> HistoryPage(state, onHistory)
                         }
                     }
                     }
@@ -299,7 +292,8 @@ private fun Line(label: String, value: String) {
 @Composable
 private fun BigNumber(value: String, caption: String) {
     Column {
-        Text(value, style = MaterialTheme.typography.headlineMedium)
+        val (number, unit) = app.mealtracker.ui.common.splitUnit(value)
+        app.mealtracker.ui.common.Figure(number, unit)
         Text(caption, style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -431,7 +425,7 @@ private fun WeightPage(state: HomeState, onLogWeight: () -> Unit, onLogWaist: ()
 }
 
 @Composable
-private fun HistoryPage(state: HomeState, onHistory: () -> Unit, onAiTest: () -> Unit) {
+private fun HistoryPage(state: HomeState, onHistory: () -> Unit) {
     val h = state.history
     val unit = state.settings.units.weight
     if (h != null) {
@@ -468,18 +462,10 @@ private fun HistoryPage(state: HomeState, onHistory: () -> Unit, onAiTest: () ->
             HeartRateChart(h, selected = null, onSelect = null, height = 140.dp)
         }
     }
-    Button(onClick = onHistory, modifier = Modifier.fillMaxWidth().testTag("history")) { Text("All history and charts") }
     Text(
-        "Tap a chart or the button for 90 days, a year or all time, values for any day, and every day's meals.",
+        "Tap a chart, or Trends below, for 90 days, a year or all time, values for any day, and every day's meals.",
         style = MaterialTheme.typography.bodySmall,
     )
-    Spacer(Modifier.height(16.dp))
-    Text("Tools", style = MaterialTheme.typography.labelLarge)
-    Text(
-        "The AI link test checks the hand-over to Claude or ChatGPT step by step.",
-        style = MaterialTheme.typography.bodySmall,
-    )
-    OutlinedButton(onClick = onAiTest) { Text("AI link test") }
 }
 
 /** A chart on a plain card (its colours were checked against white); tap opens History. */
@@ -563,7 +549,7 @@ private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(Pa
                 firstWaist = previewWaists(today.toEpochDay()).first(),
                 restingHeartRate = previewHeartRates(today.toEpochDay()).last(),
             ),
-            onEditProfile = {}, onBackup = {}, onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onAiTest = {}, onHistory = {},
+            onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onHistory = {},
             today = today, initialPage = page,
         )
     }

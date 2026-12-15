@@ -193,6 +193,32 @@ private fun Suggestion(s: WorkoutSuggestion, vm: BandViewModel) {
     }
 }
 
+/** Settings → Fitness band: the band card on its own screen. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BandScreen(vm: BandViewModel, onBack: () -> Unit, onCheck: () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Fitness band") },
+                navigationIcon = { app.mealtracker.ui.common.BackButton(onBack) },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                "Steps, workouts and heart rate your band records reach Meal Tracker through Health Connect " +
+                    "(e.g. Honor Band → Gadgetbridge → Health Connect). Meal Tracker only reads them.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            BandCard(vm, onCheck)
+        }
+    }
+}
+
 /** What Meal Tracker can see in Health Connect, day by day, with a copyable report. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -203,7 +229,7 @@ fun BandCheckScreen(vm: BandViewModel, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Band data check") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { app.mealtracker.ui.common.BackButton(onBack) },
             )
         },
     ) { padding ->

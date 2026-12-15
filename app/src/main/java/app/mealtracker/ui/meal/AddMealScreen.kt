@@ -94,7 +94,7 @@ fun AddMealScreen(vm: AddMealViewModel, sharer: AiSharer, inbox: ReplyInbox, onD
         topBar = {
             TopAppBar(
                 title = { Text(if (vm.isEdit) "Edit meal" else "Add meal") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { app.mealtracker.ui.common.BackButton(onBack) },
             )
         },
     ) { padding ->

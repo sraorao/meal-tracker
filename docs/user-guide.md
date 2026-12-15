@@ -17,6 +17,12 @@ These are used only to work out your daily calorie target.
 Moving from another phone? Tap **Moving from another phone? Restore a backup** instead
 (see [Backup and moving phones](#backup-and-moving-phones)).
 
+## Getting around
+
+The bar at the bottom has three places: **Today** (the cards below), **Trends** (charts and every
+day's records) and **Settings** (profile and goal, units, AI app, fitness band, backup, and the
+checks under Help).
+
 ## The Today screen
 
 The Today screen is a row of coloured cards. Swipe sideways to move between them, or tap a tab
@@ -30,9 +36,8 @@ at the top. Each part of the app keeps its card's colour on its own screens.
 - **Weight** (blue): latest weigh-in and progress towards your target; **Log weight**. Below it,
   your latest waist measurement and the change since your first; **Log waist**.
 - **History** (yellow): weight, calorie, waist and resting heart rate charts for the last 30 days
-  (the last two once you have readings; tap one, or
-  **All history and charts**, for longer periods and day-by-day values), and the **AI link test**.
-- **Backup** and **Profile** at the top.
+  (the last two once you have readings); tap one, or **Trends** in the bottom bar, for longer
+  periods and day-by-day values.
 
 ## Logging a meal
 
@@ -75,7 +80,7 @@ Health Connect), Meal Tracker can offer the workouts you record on the band.
 
 1. In Gadgetbridge: **Settings → External Integrations → Health Connect**, turn on the export,
    select your band, and turn on **Sync after device sync**.
-2. In Meal Tracker: **Log activity** → **From your band** → **Connect to Health Connect**, and allow
+2. In Meal Tracker: Settings → **Fitness band** (or **Log activity** → **From your band**) → **Connect to Health Connect**, and allow
    the permissions. Meal Tracker only reads; nothing leaves the phone.
 3. Workouts from the last 7 days appear with two calorie figures: Meal Tracker's own (worked out
    like every other activity, from the workout type, speed where the band recorded distance,
@@ -119,7 +124,7 @@ thing in the morning is best. It tends to fall as fitness improves.
 
 - **From your band:** if your band records heart rate and Gadgetbridge exports it to Health
   Connect, a reading for each of the last 7 days is added when you open the app. Allow the heart
-  rate permissions under **Log activity → From your band** (an **Allow** button appears there if
+  rate permissions under Settings → **Fitness band** (an **Allow** button appears there if
   they're missing). If the band stores its own resting heart rate, that's used; otherwise Meal
   Tracker works it out from the day's readings, as the lowest average over any 30 minutes
   (usually while you're asleep), and labels it "worked out from your band's readings".
@@ -129,7 +134,7 @@ thing in the morning is best. It tends to fall as fitness improves.
 
 ## History
 
-Today → **History and charts**. Choose 30 days, 90 days, 1 year or All.
+**Trends** in the bottom bar. Choose 30 days, 90 days, 1 year or All.
 
 - **Weight:** dots are weigh-ins, the line is the 7-day average (it smooths out day-to-day
   water changes), the dashed line is your target.
@@ -153,7 +158,7 @@ Today → **History and charts**. Choose 30 days, 90 days, 1 year or All.
 
 ## Backup and moving phones
 
-**Automatic backup.** Today → **Backup** → **Choose folder**, once. Android won't let apps use
+**Automatic backup.** Settings → **Backup** → **Choose folder**, once. Android won't let apps use
 the top of Downloads, Documents or the phone's storage, so choose or create a folder inside one
 (e.g. Documents/Meal Tracker; a folder on an SD card survives losing the phone's own storage).
 Meal Tracker keeps `MealTracker-backup-latest` there up to date with your records, settings
@@ -193,5 +198,5 @@ uploaded there.
 | No resting heart rate from the band | Open **Check band data**: it shows each day's resting heart rate and how many heart rate readings Health Connect has. If both are empty, turn on heart rate measuring for the band in Gadgetbridge and check heart rate is included in its Health Connect export. If there are a few readings but no resting rate, there aren't enough (it needs about a dozen in a day). |
 | Installing an update says the app isn't compatible | Updates must be signed with the same key; see the README. Back up first. |
 
-The **AI link test** on the History card of the Today screen checks the hand-over to Claude or ChatGPT
+The **AI link test** (Settings → Help) checks the hand-over to Claude or ChatGPT
 step by step and produces a report, which is useful if something changes in those apps.

@@ -1,6 +1,6 @@
 # UI refresh plan
 
-Status: proposal, not started (December 2026). Mockups:
+Status: agreed 15 December 2026; in progress. Mockups:
 [Meal Tracker UI refresh mockups](https://claude.ai/artifact/3bx3Dy8QMKMynUxEivaoto) (eight phone screens,
 numbered 1–8 below). Tracked in Beads under the "UI refresh" epic.
 
@@ -100,8 +100,8 @@ Each step is a 0.1.x development release, with tests and previews updated as it 
 | 9 | Trends: one chart at a time, tiles | M | Low |
 | 10 | Motion, haptics, accessibility and dark-mode pass; overview picture and user guide | M | Low |
 
-## Questions to settle before starting
-1. Navigation bar (Today, Trends, Settings) instead of the top-bar text buttons: agreed?
-2. One Log button replacing the per-card buttons (the Meals card keeps its three quick starts)?
-3. Today working for any day via the week strip, or keep past days in History only?
-4. Show the protein/carbs/fat split on the Calories card (from the AI's estimates)?
+## Decisions (15 December 2026)
+1. Navigation bar (Today, Trends, Settings) replaces the top-bar text buttons: **yes**.
+2. One Log button replaces the per-card buttons; the Meals card keeps its three quick starts: **yes**.
+3. Today works for any day via the week strip: **yes**.
+4. Protein/carbs/fat split on the Calories card: **yes**.

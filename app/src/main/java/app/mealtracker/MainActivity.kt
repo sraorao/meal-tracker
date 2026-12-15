@@ -45,6 +45,22 @@ import app.mealtracker.ui.profile.ProfileViewModel
 import app.mealtracker.ui.theme.MealTrackerTheme
 import app.mealtracker.ui.theme.Section
 import app.mealtracker.ui.theme.SectionTheme
+import app.mealtracker.ui.theme.AppIcons
+import app.mealtracker.ui.settings.SettingsActions
+import app.mealtracker.ui.settings.SettingsScreen
+import app.mealtracker.ui.activity.BandScreen
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.currentBackStackEntryAsState
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -69,6 +85,8 @@ class MainActivity : ComponentActivity() {
 @Serializable data class AddMealRoute(val mealId: Long = 0, val epochDay: Long? = null)
 @Serializable object HistoryRoute
 @Serializable object BandCheckRoute
+@Serializable object SettingsRoute
+@Serializable object BandRoute
 @Serializable object WaistRoute
 @Serializable object HeartRateRoute
 @Serializable data class DayRoute(val epochDay: Long)
@@ -94,7 +112,46 @@ fun AppRoot(container: AppContainer) {
     }
 
     val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = HomeRoute) {
+    val current by nav.currentBackStackEntryAsState()
+    val here = current?.destination
+    // The three main places get the navigation bar; other screens are reached from them and have a back arrow.
+    val topLevel = listOf(
+        Triple<Any, String, androidx.compose.ui.graphics.vector.ImageVector>(HomeRoute, "Today", AppIcons.Home),
+        Triple(HistoryRoute, "Trends", AppIcons.Trends),
+        Triple(SettingsRoute, "Settings", AppIcons.Settings),
+    )
+    fun isHere(route: Any) = when (route) {
+        HomeRoute -> here?.hasRoute<HomeRoute>() == true
+        HistoryRoute -> here?.hasRoute<HistoryRoute>() == true
+        else -> here?.hasRoute<SettingsRoute>() == true
+    }
+    val showBar = topLevel.any { isHere(it.first) }
+    Scaffold(
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (showBar) NavigationBar {
+                topLevel.forEach { (route, label, icon) ->
+                    NavigationBarItem(
+                        selected = isHere(route),
+                        onClick = {
+                            nav.navigate(route) {
+                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = { Icon(icon, contentDescription = null) },
+                        label = { Text(label) },
+                        modifier = Modifier.testTag("nav$label"),
+                    )
+                }
+            }
+        },
+    ) { barPadding ->
+    NavHost(
+        navController = nav, startDestination = HomeRoute,
+        modifier = Modifier.padding(barPadding).consumeWindowInsets(barPadding),
+    ) {
         composable<HomeRoute> {
             val vm = viewModel {
                 HomeViewModel(
@@ -110,12 +167,17 @@ fun AppRoot(container: AppContainer) {
             }
             val state by vm.state.collectAsState()
             state?.let {
-                HomeScreen(it, photoPath = { f -> java.io.File(container.photoDir, f).path }, onEditProfile = { nav.navigate(ProfileRoute) }, onBackup = { nav.navigate(BackupRoute) }, onLogWeight = { nav.navigate(WeightRoute) },
+                HomeScreen(it, photoPath = { f -> java.io.File(container.photoDir, f).path }, onLogWeight = { nav.navigate(WeightRoute) },
                     onActivities = { nav.navigate(ActivitiesRoute) },
                     onAddMeal = { nav.navigate(AddMealRoute()) },
                     onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
-                    onAiTest = { nav.navigate(AiTestRoute) },
-                    onHistory = { nav.navigate(HistoryRoute) },
+                    onHistory = {
+                        nav.navigate(HistoryRoute) {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     onLogWaist = { nav.navigate(WaistRoute) },
                     onHeartRate = { nav.navigate(HeartRateRoute) },
                 )
@@ -138,6 +200,30 @@ fun AppRoot(container: AppContainer) {
                 ActivitiesScreen(vm, onBack = { nav.popBackStack() }, bandCard = {
                     BandCard(band, onCheck = { nav.navigate(BandCheckRoute) })
                 })
+            }
+        }
+        composable<SettingsRoute> {
+            val status by container.autoBackup.status.collectAsState()
+            SettingsScreen(
+                s, status,
+                SettingsActions(
+                    onProfile = { nav.navigate(ProfileRoute) },
+                    onBand = { nav.navigate(BandRoute) },
+                    onBackup = { nav.navigate(BackupRoute) },
+                    onAiTest = { nav.navigate(AiTestRoute) },
+                    onBandCheck = { nav.navigate(BandCheckRoute) },
+                ),
+            )
+        }
+        composable<BandRoute> {
+            SectionTheme(Section.ACTIVITY) {
+                val band = viewModel {
+                    BandViewModel(
+                        container.health, container.activityCatalog, container.activityLogger, container.database.activityDao(),
+                        container.stepSync, container.settings, heartRateSync = container.heartRateSync,
+                    )
+                }
+                BandScreen(band, onBack = { nav.popBackStack() }, onCheck = { nav.navigate(BandCheckRoute) })
             }
         }
         composable<BandCheckRoute> {
@@ -200,7 +286,7 @@ fun AppRoot(container: AppContainer) {
                         body = container.database.bodyDao(),
                     )
                 }
-                HistoryScreen(vm, onBack = { nav.popBackStack() }, onOpenDay = { nav.navigate(DayRoute(it.toEpochDay())) })
+                HistoryScreen(vm, onBack = null, onOpenDay = { nav.navigate(DayRoute(it.toEpochDay())) })
             }
         }
         composable<DayRoute> { entry ->
@@ -233,6 +319,7 @@ fun AppRoot(container: AppContainer) {
             }
             ProfileScreen(vm, onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() })
         }
+    }
     }
 
     // An AI answer shared into the app (ShareReceiverActivity) goes to the meal being added,

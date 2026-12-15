@@ -63,7 +63,7 @@ fun ActivitiesScreen(vm: ActivitiesViewModel, onBack: () -> Unit, bandCard: @Com
         topBar = {
             TopAppBar(
                 title = { Text("Activities") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { app.mealtracker.ui.common.BackButton(onBack) },
             )
         },
     ) { padding ->

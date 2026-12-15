@@ -45,7 +45,7 @@ fun ReadingsScreen(vm: ReadingsViewModel, onBack: () -> Unit, intro: String? = n
         topBar = {
             TopAppBar(
                 title = { Text(kind.title) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { app.mealtracker.ui.common.BackButton(onBack) },
             )
         },
     ) { padding ->

@@ -23,7 +23,7 @@ Status: development releases (0.1.x). The app has first-run setup, the calorie t
 
 ## Moving to a new phone
 
-1. On the old phone: Today → **Backup**. If automatic backup is on, `MealTracker-backup-latest` in its folder is already up to date; otherwise use **Save a copy to…** and choose a folder (inside Downloads, for example), which creates `MealTracker-backup-YYYY-MM-DD`. Either has `manifest.json`, `data.json`, `settings.json` and `photos/`.
+1. On the old phone: Settings → **Backup**. If automatic backup is on, `MealTracker-backup-latest` in its folder is already up to date; otherwise use **Save a copy to…** and choose a folder (inside Downloads, for example), which creates `MealTracker-backup-YYYY-MM-DD`. Either has `manifest.json`, `data.json`, `settings.json` and `photos/`.
 2. Copy that folder to the new phone (USB cable to a computer, SD card or USB stick).
 3. On the new phone, install Meal Tracker. On the first screen, tap **Moving from another phone? Restore a backup** and choose the copied folder (or the folder containing it).
 

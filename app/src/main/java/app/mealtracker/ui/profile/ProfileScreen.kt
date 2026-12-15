@@ -71,7 +71,7 @@ fun ProfileScreen(
         topBar = {
             TopAppBar(
                 title = { Text(if (vm.isOnboarding) "Welcome to Meal Tracker" else "Profile") },
-                navigationIcon = { if (onBack != null) TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { if (onBack != null) app.mealtracker.ui.common.BackButton(onBack) },
             )
         },
     ) { padding ->

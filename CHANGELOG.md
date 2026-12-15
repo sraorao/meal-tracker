@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.16] - 2026-12-15
+
+UI refresh, steps 1 and 2 (see `docs/ui-refresh-plan.md`). Development release.
+
+### Changed
+- 2026-12-15: **Navigation bar** at the bottom: Today, Trends (the History screen, renamed) and Settings. Backup and Profile have left the Today screen's top bar, and the AI link test has left the History card.
+- 2026-12-15: **Settings screen**: profile and goal, units, AI app, fitness band, backup (with its status) and Help (AI link test, band data check), each showing its current setting. **Fitness band** has its own screen as well as its place under Log activity.
+- 2026-12-15: **Icons**: the app's own line icons (back arrows instead of "Back", navigation, settings rows). Large figures show their unit smaller ("640 kcal", "86 kg") with digits that don't jump as they change.
+
 ### Added
 - 2026-12-15: UI refresh proposal (`docs/ui-refresh-plan.md`) with mockups: navigation bar, Settings screen, one Log button, quick entry sheets, day switcher, redesigned cards, meal review layout and Trends. Not implemented yet.
 

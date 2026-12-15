@@ -44,7 +44,7 @@ fun DayScreen(vm: DayViewModel, onBack: () -> Unit, onOpenMeal: (Long) -> Unit, 
         topBar = {
             TopAppBar(
                 title = { Text(vm.date.display()) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { app.mealtracker.ui.common.BackButton(onBack) },
             )
         },
     ) { padding ->
