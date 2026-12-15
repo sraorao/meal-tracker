@@ -12,7 +12,7 @@ A personal, local-first Android app for estimating meal calories from photos (in
 
 See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap. Progress is tracked with [Beads](https://github.com/steveyegge/beads): run `bd ready` to see what to work on next.
 
-Status: development releases (0.1.x). The app has first-run setup, the calorie target and its breakdown, meal logging via Claude or ChatGPT (photo and/or spoken or typed description) or by hand, weight, waist and resting heart rate logging, activity logging (by text or speech, plus default activities), single-folder backup and restore, automatic backup, and history with weight, calorie, waist and heart rate charts.
+Status: alpha (0.2.x, from 15 December 2026). The app has first-run setup, the calorie target and its breakdown, meal logging via Claude or ChatGPT (photo and/or spoken or typed description) or by hand, weight, waist and resting heart rate logging, activity logging (by text or speech, plus default activities), single-folder backup and restore, automatic backup, and history with weight, calorie, waist and heart rate charts.
 
 ## Installing on your phone
 
@@ -39,7 +39,7 @@ scripts/build_install.sh                            # test, build, install on US
 
 ### Publishing a release
 
-1. Bump `versionCode` (by 1) and `versionName` in `app/build.gradle.kts`. During development only the last number changes (0.1.1, 0.1.2, …); 0.2.0 marks the first alpha.
+1. Bump `versionCode` (by 1) and `versionName` in `app/build.gradle.kts`. During development only the last number changed (0.1.1, 0.1.2, …); 0.2.0 was the first alpha, and alpha updates change only the last number (0.2.1, 0.2.2, …).
 2. Move the `[Unreleased]` notes in `CHANGELOG.md` into a `## [X.Y.Z] - date` section, and commit.
 3. Run `scripts/release.sh`. It builds, signs and checks the APK, tags `vX.Y.Z`, pushes, and creates the GitHub Release.
 

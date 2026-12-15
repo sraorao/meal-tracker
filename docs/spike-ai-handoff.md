@@ -111,3 +111,6 @@ Seen in Claude: photo arrived; prompt not in the message box; had to paste it.
    offering to save a 0 kcal meal.
 4. **Support both Claude and ChatGPT.** ChatGPT is untested because it isn't installed; it uses
    the same routes, and the AI link test screen stays in the app so it can be checked later.
+   *Checked on the phone, 15 December 2026:* ChatGPT works, and more smoothly than Claude. The
+   photo and request arrive already filled in, and the copied answer is read from the clipboard
+   as soon as Meal Tracker is back in front, with nothing to paste.

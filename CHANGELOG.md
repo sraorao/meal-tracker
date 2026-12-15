@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+**First alpha.** No changes to the app since 0.1.24; this marks it as ready for everyday use and
+wider trying-out. It covers everything in 0.1.0 to 0.1.24: meals from a photo or description
+estimated by Claude or ChatGPT (or entered by hand), the daily calorie target and its workings,
+activities (typed, spoken, defaults and from a fitness band), weight, waist and resting heart
+rate, trends, any day on the Today screen, and backup to a folder, with no internet access.
+
+### Checked
+- 2026-12-15: The ChatGPT round trip works on the phone, and is the smoother of the two: the photo and request arrive filled in, and the copied answer is picked up as soon as Meal Tracker is back in front.
+
 ## [0.1.24] - 2026-12-15
 
 Development release.
