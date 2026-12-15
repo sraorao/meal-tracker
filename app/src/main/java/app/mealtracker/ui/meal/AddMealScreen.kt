@@ -34,6 +34,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.mealtracker.ui.theme.AppIcons
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -113,6 +131,7 @@ fun AddMealScreen(
     }
 
     Scaffold(
+        bottomBar = { if (vm.stage == MealStage.REVIEW) ReviewBar(vm) },
         topBar = {
             TopAppBar(
                 title = { Text(if (vm.isEdit) "Edit meal" else "Add meal") },
@@ -124,6 +143,7 @@ fun AddMealScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (!vm.isEdit) Steps(vm.stage, vm.aiName ?: vm.target.label, skipped = vm.stage == MealStage.REVIEW && vm.aiName == null)
             when (vm.stage) {
                 MealStage.COMPOSE -> Compose(vm, installed, photos.take, photos.choose, ::send, noteFocus)
                 MealStage.WAITING -> Waiting(vm, sharer, ::send)
@@ -217,35 +237,102 @@ private fun Waiting(vm: AddMealViewModel, sharer: AiSharer, send: () -> Unit) {
     }
 }
 
+/** Where you are in adding a meal: photo or description, asking the AI, checking and saving. */
+@Composable
+private fun Steps(stage: MealStage, ai: String, skipped: Boolean) {
+    val current = stage.ordinal
+    val labels = listOf("Photo or description", if (skipped) "AI skipped" else "Ask $ai", "Check and save")
+    Row(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            contentDescription = "Step ${current + 1} of 3: ${labels[current]}"
+        },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        labels.forEachIndexed { i, label ->
+            val done = i < current
+            val here = i == current
+            val c = MaterialTheme.colorScheme
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(
+                    Modifier.size(28.dp).clip(CircleShape)
+                        .background(if (done || here) c.primary else c.surfaceVariant),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (done) Icon(AppIcons.Check, contentDescription = null, tint = c.onPrimary, modifier = Modifier.size(16.dp))
+                    else Text("${i + 1}", color = if (here) c.onPrimary else c.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
+                }
+                Text(
+                    label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+                    fontWeight = if (here) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2,
+                )
+            }
+        }
+    }
+}
+
+/** The total and Save, always in view while checking a meal. */
+@Composable
+private fun ReviewBar(vm: AddMealViewModel) {
+    androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = 8.dp) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
+            vm.reviewError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Total", style = MaterialTheme.typography.labelMedium)
+                    app.mealtracker.ui.common.Figure(
+                        "%,.0f".format(vm.draft.totalKcal), "kcal",
+                        modifier = Modifier.testTag("total"),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                }
+                Button(
+                    onClick = vm::save,
+                    modifier = Modifier.heightIn(min = 52.dp).testTag("save"),
+                ) {
+                    Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Save meal")
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun Review(vm: AddMealViewModel) {
     val draft = vm.draft
     var confirmDelete by remember { mutableStateOf(false) }
 
-    vm.shownPhoto?.let { Thumbnail(it, size = 140.dp) }
+    vm.shownPhoto?.let { path ->
+        Box {
+            Thumbnail(path, Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large), size = 200.dp)
+            draft.scaleReadingG?.let {
+                Text(
+                    "Scale read: %.0f g".format(it),
+                    modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
+                        .background(MaterialTheme.colorScheme.inverseSurface, CircleShape)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    color = MaterialTheme.colorScheme.inverseOnSurface,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+    } ?: draft.scaleReadingG?.let { Text("Scale read: %.0f g".format(it), style = MaterialTheme.typography.bodyMedium) }
     OutlinedTextField(
         value = draft.name, onValueChange = vm::setName, label = { Text("Meal") },
         singleLine = true, modifier = Modifier.fillMaxWidth().testTag("mealName"),
     )
     DateField("Date", vm.date, onPick = vm::pickDate, modifier = Modifier.fillMaxWidth())
-    draft.scaleReadingG?.let {
-        Text("Scale reading: %.0f g".format(it), style = MaterialTheme.typography.bodyMedium)
-    }
 
     Text("Foods", style = MaterialTheme.typography.titleMedium)
     if (draft.items.any { it.kcalPerGram != null }) {
-        Text("Changing a food's grams updates its kcal.", style = MaterialTheme.typography.bodySmall)
+        Text("Changing a food's grams (− and + or typed) updates its kcal.", style = MaterialTheme.typography.bodySmall)
     }
     draft.items.forEachIndexed { i, item -> ItemRow(i, item, i in vm.badItems, vm) }
-    TextButton(onClick = vm::addItem) { Text("Add food") }
-
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("Total", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        Text(
-            "%,.0f kcal".format(draft.totalKcal),
-            style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.testTag("total"),
-        )
+    TextButton(onClick = vm::addItem) {
+        Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text("Add a food")
     }
     draft.aiTotalKcal?.let {
         Text("The AI's own total was %,.0f kcal; the foods above add up differently.".format(it), style = MaterialTheme.typography.bodySmall)
@@ -254,12 +341,26 @@ private fun Review(vm: AddMealViewModel) {
         value = draft.notes, onValueChange = vm::setNotes, label = { Text("Notes") },
         modifier = Modifier.fillMaxWidth(),
     )
-    vm.reviewError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = vm::save, modifier = Modifier.testTag("save")) { Text("Save meal") }
-        if (vm.isEdit) OutlinedButton(onClick = { confirmDelete = true }) { Text("Delete") }
-        else TextButton(onClick = vm::backToCompose) { Text("Start again") }
+    vm.aiAnswer?.let { answer ->
+        var open by rememberSaveable { mutableStateOf(false) }
+        Row(
+            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable { open = !open }.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("${vm.aiName ?: "The AI"}'s full answer", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+            Icon(AppIcons.ChevronDown, contentDescription = if (open) "Hide" else "Show", modifier = Modifier.rotate(if (open) 180f else 0f))
+        }
+        if (open) Text(
+            answer, style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium).padding(12.dp),
+        )
     }
+    if (vm.isEdit) TextButton(onClick = { confirmDelete = true }) {
+        Icon(AppIcons.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text("Delete meal")
+    }
+    else TextButton(onClick = vm::backToCompose) { Text("Start again") }
 
     if (confirmDelete) {
         AlertDialog(
@@ -275,26 +376,42 @@ private fun Review(vm: AddMealViewModel) {
 @Composable
 private fun ItemRow(index: Int, item: ItemDraft, bad: Boolean, vm: AddMealViewModel) {
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(
-                value = item.name, onValueChange = { v -> vm.updateItem(index) { it.copy(name = v) } },
-                label = { Text("Food") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = item.name, onValueChange = { v -> vm.updateItem(index) { it.copy(name = v) } },
+                    label = { Text("Food") }, singleLine = true, modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { vm.removeItem(index) }) { Icon(AppIcons.Delete, contentDescription = "Remove ${item.name.ifBlank { "this food" }}") }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 val number = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                FilledTonalIconButton(onClick = { vm.updateItem(index) { it.stepGrams(up = false) } }, modifier = Modifier.testTag("less$index"), colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Text("−", style = MaterialTheme.typography.titleLarge)
+                }
                 OutlinedTextField(
                     value = item.grams, onValueChange = { v -> vm.updateItem(index) { it.withGrams(v) } },
                     label = { Text("g") }, singleLine = true, isError = bad, keyboardOptions = number,
-                    modifier = Modifier.width(100.dp).testTag("grams$index"),
+                    textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
+                    modifier = Modifier.width(84.dp).testTag("grams$index"),
                 )
+                FilledTonalIconButton(onClick = { vm.updateItem(index) { it.stepGrams(up = true) } }, modifier = Modifier.testTag("more$index"), colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Icon(AppIcons.Add, contentDescription = "More")
+                }
+                Spacer(Modifier.width(4.dp))
                 OutlinedTextField(
                     value = item.kcal, onValueChange = { v -> vm.updateItem(index) { it.withKcal(v) } },
                     label = { Text("kcal") }, singleLine = true, isError = bad, keyboardOptions = number,
-                    modifier = Modifier.width(110.dp).testTag("kcal$index"),
+                    modifier = Modifier.weight(1f).testTag("kcal$index"),
                 )
-                Column(Modifier.weight(1f)) {
-                    item.confidence?.let { Text("AI confidence: $it", style = MaterialTheme.typography.bodySmall) }
-                    TextButton(onClick = { vm.removeItem(index) }) { Text("Remove") }
+            }
+            item.confidenceWords?.let { words ->
+                val colour = when (item.confidence?.lowercase()) {
+                    "high" -> Color(0xFF2E7D4F); "low" -> Color(0xFFC0521F); else -> Color(0xFFB08A00)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(9.dp).clip(CircleShape).background(colour))
+                    Text("${vm.aiName ?: "AI"}: $words", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

@@ -67,8 +67,12 @@ at the top (the current card's is named). Each part of the app keeps its card's 
 5. When the answer arrives, tap the **copy button on its code block** (the box of text at the end).
 6. Switch back to Meal Tracker. The answer is read automatically. If not, tap **Read clipboard**,
    or paste it into the box.
-7. Check the foods, grams and calories. Changing a food's grams recalculates its calories.
-   Add or remove foods, set the date, then **Save meal**.
+7. Check the foods, grams and calories. The steps at the top show where you are (photo or
+   description, asking the AI, checking). If the AI read a scale, its reading is shown on the
+   photo. Use **−** and **+** (or type) to change a food's grams; its calories follow. How sure the
+   AI was is shown beside each food ("Sure", "Fairly sure", "A guess: check it"). Add or remove
+   foods and set the date; the AI's whole answer is folded away at the end. The total and
+   **Save meal** stay at the bottom of the screen.
 
 **Enter calories myself** skips the AI. Tap a meal on the Today screen (or on a day in History)
 to edit it.

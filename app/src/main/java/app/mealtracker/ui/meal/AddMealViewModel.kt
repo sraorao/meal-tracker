@@ -245,6 +245,15 @@ class AddMealViewModel(
         }
     }
 
+    /** The AI app's whole answer, if this meal came from one. */
+    val aiAnswer: String? get() = reply ?: existing?.meal?.rawReply
+
+    /** "Claude" or "ChatGPT" for an AI estimate; null when entered by hand. */
+    val aiName: String?
+        get() = when (existing?.meal?.source ?: source) {
+            MealSource.CLAUDE -> "Claude"; MealSource.CHATGPT -> "ChatGPT"; MealSource.MANUAL -> null
+        }
+
     /** Photo of the meal being edited, or the one about to be sent. */
     val shownPhoto: String?
         get() = existing?.meal?.photoFile?.let { File(photoDir, it).path } ?: photoPath

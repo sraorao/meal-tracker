@@ -37,6 +37,23 @@ data class ItemDraft(
         )
     }
 
+    /** One press of − or +: 5 g steps under 100 g, 10 g under 300 g, then 25 g; never below 0. */
+    fun stepGrams(up: Boolean): ItemDraft {
+        val g = MealDraft.number(grams) ?: 0.0
+        val step = when { g < 100 || (!up && g <= 100) -> 5.0; g < 300 || (!up && g <= 300) -> 10.0; else -> 25.0 }
+        val snapped = if (up) kotlin.math.floor(g / step) * step + step else kotlin.math.ceil(g / step) * step - step
+        return withGrams(MealDraft.whole(snapped.coerceAtLeast(0.0)))
+    }
+
+    /** The AI's confidence in words, for the review screen. */
+    val confidenceWords: String?
+        get() = when (confidence?.lowercase()) {
+            "high" -> "Sure"
+            "med", "medium" -> "Fairly sure"
+            "low" -> "A guess: check it"
+            else -> null
+        }
+
     /** Calories typed by hand: the weight no longer predicts them. */
     fun withKcal(text: String): ItemDraft = copy(kcal = text, kcalPerGram = null, gramsBasis = null)
 }

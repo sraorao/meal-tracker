@@ -58,8 +58,8 @@ class AddMealFlowTest {
         compose.onNodeWithText("Enter calories myself").performScrollTo().performClick()
 
         compose.onNodeWithTag("kcal0").performScrollTo().performTextInput("310")
-        compose.onNodeWithTag("total").assertTextEquals("310 kcal")
-        compose.onNodeWithTag("save").performScrollTo().performClick()
+        compose.onNodeWithTag("total").assertTextEquals("310", "kcal")
+        compose.onNodeWithTag("save").performClick()
 
         waitForMain { vm.done }
         compose.waitUntil(5_000) { done }
@@ -78,6 +78,6 @@ class AddMealFlowTest {
         compose.onNodeWithTag("mealName").assertTextEquals("Meal", "Pasta")
         compose.onNodeWithTag("grams0").performScrollTo().performTextClearance()
         compose.onNodeWithTag("grams0").performTextInput("100")
-        compose.onNodeWithTag("total").assertTextEquals("150 kcal")
+        compose.onNodeWithTag("total").assertTextEquals("150", "kcal")
     }
 }

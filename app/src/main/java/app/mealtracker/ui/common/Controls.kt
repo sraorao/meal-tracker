@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,7 +41,10 @@ fun Figure(
     style: TextStyle = MaterialTheme.typography.headlineMedium,
     unitStyle: TextStyle = MaterialTheme.typography.titleMedium,
 ) {
-    Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+        modifier.semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Text(value, style = style.tabular(), fontWeight = FontWeight.SemiBold)
         if (unit.isNotEmpty()) Text(unit, style = unitStyle, modifier = Modifier.padding(bottom = 3.dp))
     }

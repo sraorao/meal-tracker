@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.21] - 2026-12-15
+
+UI refresh, step 8. Development release.
+
+### Changed
+- 2026-12-15: **Adding a meal** shows three steps at the top (photo or description, ask Claude/ChatGPT, check and save; "AI skipped" when entered by hand).
+- 2026-12-15: **Checking a meal**: a larger photo with the scale reading on it; **−** and **+** beside each food's grams (5, 10 or 25 g steps), recalculating its calories; the AI's confidence in words with a coloured dot; a bin icon to remove a food; "+ Add a food"; the AI's whole answer folded away at the end; and a bar at the bottom that keeps the **total and Save meal** in view.
+- 2026-12-15: Large figures are read by TalkBack as one ("565 kcal").
+
 ## [0.1.20] - 2026-12-15
 
 UI refresh, step 7. Development release.

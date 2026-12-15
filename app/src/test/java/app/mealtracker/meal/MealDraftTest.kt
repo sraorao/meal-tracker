@@ -87,4 +87,23 @@ class MealDraftTest {
         val one = MealDraft(items = listOf(ItemDraft("Banana", "", "105"))).check(base) as MealDraft.Check.Ok
         assertEquals("Banana", one.meal.name)
     }
+
+    @Test fun gramStepsScaleCaloriesAndSnap() {
+        val rice = ItemDraft(name = "Rice", grams = "150", kcal = "195", kcalPerGram = 1.3, gramsBasis = 150.0)
+        val more = rice.stepGrams(up = true)
+        assertEquals("160", more.grams); assertEquals("208", more.kcal)
+        assertEquals("140", rice.stepGrams(up = false).grams)
+        assertEquals("100", ItemDraft(grams = "103").stepGrams(up = false).grams)   // snaps to the step
+        assertEquals("95", ItemDraft(grams = "100").stepGrams(up = false).grams)
+        assertEquals("325", ItemDraft(grams = "300").stepGrams(up = true).grams)
+        assertEquals("0", ItemDraft(grams = "3").stepGrams(up = false).grams)
+        assertEquals("5", ItemDraft(grams = "").stepGrams(up = true).grams)
+    }
+
+    @Test fun confidenceInWords() {
+        assertEquals("Sure", ItemDraft(confidence = "high").confidenceWords)
+        assertEquals("Fairly sure", ItemDraft(confidence = "med").confidenceWords)
+        assertEquals("A guess: check it", ItemDraft(confidence = "LOW").confidenceWords)
+        assertEquals(null, ItemDraft().confidenceWords)
+    }
 }
