@@ -150,7 +150,11 @@ private fun dash(px: Float) = PathEffect.dashPathEffect(floatArrayOf(6 * px, 4 *
 @Composable
 fun ChartKey(items: List<Pair<String, KeyShape>>) {
     val ink = chartInk()
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Wraps onto more lines at large font sizes rather than squeezing a label to one letter wide.
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         items.forEach { (label, shape) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Canvas(Modifier.size(18.dp, 10.dp)) {

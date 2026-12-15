@@ -31,6 +31,7 @@
     </queries>
 
     <application
+        android:enableOnBackInvokedCallback="true"
         android:name=".MealTrackerApp"
         android:allowBackup="false"
         android:fullBackupContent="false"

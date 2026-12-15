@@ -24,3 +24,21 @@ dark={
 for mode,p in (('light',light),('dark',dark)):
     for n,(c,i,a,oa,w) in p.items():
         print(mode,n,'ink/cont %.1f'%cr(i,c),'onAcc/acc %.1f'%cr(oa,a),'acc/cont %.1f'%cr(a,c),'acc/wash %.1f'%cr(a,w), 'ink/wash %.1f'%cr(i,w))
+
+# UI refresh (0.1.18-0.1.22): newer pairings. Text needs 4.5:1, marks 3:1 (marks that fall short
+# are always named in text beside them).
+extra = [
+    ('Log button text (light: mint container on mint ink)', '#D3F0E0', '#11432C', 4.5),
+    ('Log button text (dark: mint container on mint ink)', '#21402F', '#C8EED9', 4.5),
+    ('Macro bar protein on white tile', '#257DE0', '#FFFFFF', 3.0),
+    ('Macro bar carbs on white tile (named beside it)', '#F47230', '#FFFFFF', 3.0),
+    ('Macro bar fat on white tile', '#6650AE', '#FFFFFF', 3.0),
+    ('Confidence dot "Sure" on mint card', '#2E7D4F', '#D3F0E0', 3.0),
+    ('Confidence dot "Fairly sure" on mint card', '#946F00', '#D3F0E0', 3.0),
+    ('Confidence dot "A guess" on mint card', '#C0521F', '#D3F0E0', 3.0),
+    ('Waist gauge marker (sky ink) on white ring', '#15395A', '#FFFFFF', 3.0),
+]
+print()
+for name, a, b, need in extra:
+    r = cr(a, b)
+    print('%-62s %.1f  %s' % (name, r, 'ok' if r >= need else 'below %.1f: label beside it' % need))

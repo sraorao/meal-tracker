@@ -65,6 +65,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.LocalContentColor
 import app.mealtracker.ui.common.tabular
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
@@ -281,8 +283,14 @@ private fun HomeCard(page: HomePage, chip: (@Composable () -> Unit)? = null, con
             Modifier.fillMaxWidth().padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(page.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            // The chip goes under the title when both don't fit (large font sizes).
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(page.title, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.titleLarge)
                 chip?.invoke()
             }
             content()
@@ -334,7 +342,13 @@ private fun CalorieRing(eaten: Double, target: Double) {
     val accent = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f)
     val over = eaten > target
-    val fraction = (eaten / target).toFloat().coerceIn(0f, 1f)
+    // The ring fills and the number counts to new values rather than jumping.
+    val fraction by androidx.compose.animation.core.animateFloatAsState(
+        (eaten / target).toFloat().coerceIn(0f, 1f), androidx.compose.animation.core.tween(700), label = "ring",
+    )
+    val shown by androidx.compose.animation.core.animateIntAsState(
+        CalorieEngine.display(abs(target - eaten)).toInt(), androidx.compose.animation.core.tween(700), label = "left",
+    )
     val remaining = target - eaten
     Box(
         Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {
@@ -351,8 +365,8 @@ private fun CalorieRing(eaten: Double, target: Double) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "%,d".format(CalorieEngine.display(abs(remaining))),
-                style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold,
+                "%,d".format(shown),
+                style = MaterialTheme.typography.displaySmall.tabular(), fontWeight = FontWeight.SemiBold,
             )
             Text(if (over) "kcal over" else "kcal left", style = MaterialTheme.typography.bodyMedium)
         }
@@ -497,7 +511,12 @@ private fun QuickStart(label: String, icon: androidx.compose.ui.graphics.vector.
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            // Shrinks to fit rather than cutting the word off at large font sizes.
+            val style = MaterialTheme.typography.labelLarge
+            androidx.compose.foundation.text.BasicText(
+                label, maxLines = 1, style = style.copy(color = LocalContentColor.current),
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize),
+            )
         }
     }
 }
@@ -580,8 +599,11 @@ private fun WeightPage(state: HomeState, today: LocalDate) {
         )
     }
     state.progress?.let { p ->
+        val progress by androidx.compose.animation.core.animateFloatAsState(
+            p.fraction.toFloat(), androidx.compose.animation.core.tween(700), label = "progress",
+        )
         LinearProgressIndicator(
-            progress = { p.fraction.toFloat() },
+            progress = { progress },
             modifier = Modifier.fillMaxWidth().height(12.dp).clip(CircleShape),
             trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f),
             gapSize = 0.dp,
@@ -725,6 +747,7 @@ private class PageProvider : androidx.compose.ui.tooling.preview.PreviewParamete
     name = "dark", showBackground = true, widthDp = 400, heightDp = 860,
     uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES or android.content.res.Configuration.UI_MODE_TYPE_NORMAL,
 )
+@androidx.compose.ui.tooling.preview.Preview(name = "large", showBackground = true, widthDp = 400, heightDp = 860, fontScale = 2f)
 @Composable
 private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(PageProvider::class) page: Int) {
     val goal = app.mealtracker.data.settings.Goal(startWeightKg = 90.0, targetWeightKg = 80.0, rateKgPerWeek = 0.5)

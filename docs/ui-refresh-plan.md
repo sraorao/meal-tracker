@@ -1,6 +1,6 @@
 # UI refresh plan
 
-Status: agreed 15 December 2026; in progress. Mockups:
+Status: done (0.1.16 to 0.1.23, 15 December 2026). Not done: deleting from a meal's own screen still asks for confirmation (Undo there would need the Today screen); the home-screen widget remains optional. Mockups:
 [Meal Tracker UI refresh mockups](https://claude.ai/artifact/3bx3Dy8QMKMynUxEivaoto) (eight phone screens,
 numbered 1–8 below). Tracked in Beads under the "UI refresh" epic.
 

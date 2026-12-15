@@ -273,6 +273,7 @@ private fun Steps(stage: MealStage, ai: String, skipped: Boolean) {
 /** The total and Save, always in view while checking a meal. */
 @Composable
 private fun ReviewBar(vm: AddMealViewModel) {
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = 8.dp) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
             vm.reviewError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -286,7 +287,7 @@ private fun ReviewBar(vm: AddMealViewModel) {
                     )
                 }
                 Button(
-                    onClick = vm::save,
+                    onClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm); vm.save() },
                     modifier = Modifier.heightIn(min = 52.dp).testTag("save"),
                 ) {
                     Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -407,7 +408,7 @@ private fun ItemRow(index: Int, item: ItemDraft, bad: Boolean, vm: AddMealViewMo
             }
             item.confidenceWords?.let { words ->
                 val colour = when (item.confidence?.lowercase()) {
-                    "high" -> Color(0xFF2E7D4F); "low" -> Color(0xFFC0521F); else -> Color(0xFFB08A00)
+                    "high" -> Color(0xFF2E7D4F); "low" -> Color(0xFFC0521F); else -> Color(0xFF946F00)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(Modifier.size(9.dp).clip(CircleShape).background(colour))

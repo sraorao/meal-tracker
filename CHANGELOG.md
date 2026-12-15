@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.23] - 2026-12-15
+
+UI refresh, step 10 (the last). Development release.
+
+### Changed
+- 2026-12-15: **Motion**: the calorie ring fills and its number counts to new values; the weight progress bar slides. **Haptics** when saving a meal or reading. **Predictive back** (Android 14 and later shows where Back will go).
+- 2026-12-15: **Large text** (checked at 200%): card titles and their chips, the chart keys and the protein/carbs/fat names wrap onto another line instead of being squeezed, and the Meals card's quick-start labels shrink to fit.
+- 2026-12-15: The "Fairly sure" confidence dot is a darker amber, for contrast; `scripts/check_theme_contrast.py` now covers the newer colour pairings.
+- 2026-12-15: The overview picture (`docs/images/overview.png`) shows the new design.
+
 ## [0.1.22] - 2026-12-15
 
 UI refresh, step 9. Development release.

@@ -111,9 +111,13 @@ fun MacroSplit(m: CardFacts.Macros) {
                 if (share > 0f) Box(Modifier.weight(share).height(12.dp).clip(RoundedCornerShape(4.dp)).background(colour))
             }
         }
-        Row(Modifier.fillMaxWidth()) {
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             parts.forEach { (p, colour) ->
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(10.dp).clip(CircleShape).background(colour))
                     Spacer(Modifier.width(6.dp))
                     Column {

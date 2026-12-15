@@ -12,17 +12,9 @@ def f(style, size): return ImageFont.truetype(R + f'Roboto-{style}.ttf', size)
 BG = (250, 247, 242); INK = (33, 30, 28); MUTED = (95, 90, 85)
 files = [f'{src}/HomePreview_ac5de255_4294936f_{i}.png' for i in range(5)]
 shots = [Image.open(p).convert('RGB') for p in files]
-# Accent colour of each card = its selected tab (sampled from the render).
-acc = []
-for i, s in enumerate(shots):
-    # find the darkest saturated pixel along the tab row
-    y = 280; best = None
-    for x in range(0, s.width, 4):
-        p = s.getpixel((x, y))
-        sat = max(p) - min(p)
-        if sat > 60 and sum(p) < 400 and (best is None or sum(p) < sum(best)): best = p
-    acc.append(best or INK)
-pastel = [s.getpixel((200, 520)) for s in shots]
+# Accent colour of each card, as in ui/theme/Theme.kt (Meals, Calories, Activity, Weight, History).
+acc = [(0x27, 0x6B, 0x4B), (0xA3, 0x47, 0x1F), (0x66, 0x50, 0xAE), (0x2D, 0x6A, 0x99), (0x7E, 0x62, 0x10)]
+pastel = [s.getpixel((200, 640)) for s in shots]
 
 W_SHOT, GAP = 440, 44
 cols = 5; W = cols * W_SHOT + (cols + 1) * GAP
@@ -33,16 +25,16 @@ H = HEAD + CAP + H_SHOT + FLOW + FOOT
 im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
 
 d.text((GAP, 50), 'Meal Tracker', font=f('Bold', 72), fill=INK)
-d.text((GAP, 140), 'The Today screen is five cards. Swipe sideways, or tap the coloured tabs, to move between them.',
+d.text((GAP, 140), 'The Today screen is five cards: swipe sideways or tap the icons. The week strip shows other days; the Log button adds anything.',
        font=f('Regular', 34), fill=MUTED)
 
 titles = ['Meals', 'Calories', 'Activity', 'Weight', 'History']
 caps = [
-    'Snap your plate (a kitchen scale in the photo is read too), or type or speak a description. Claude or ChatGPT estimates the calories.',
-    'What you can still eat today. The target comes from your height, weight, age and goal, plus today\'s activity. Each step is shown.',
-    'Type or say what you did, e.g. "40 minutes brisk walking", or tap a preset. Band steps, workouts and resting heart rate come in too.',
-    'Type or say your weight (kg, lb or stone) and waist (cm or inches). See progress to your target and your waist-to-height ratio.',
-    'Weight, calories, waist and resting heart rate over 30 days. Tap a chart for 90 days, a year or all time, and every day\'s meals.',
+    'Photo, Describe or By hand. Claude or ChatGPT estimates the calories (a kitchen scale in the photo is read too). Swipe a meal to delete it.',
+    'What you can still eat, whether you\'re on track, and where the calories came from (protein, carbs, fat). The target\'s workings fold away.',
+    'Log what you did, e.g. "40 minutes brisk walking", or tap a preset. Band steps, workouts and resting heart rate come in too.',
+    'Weight with the week\'s change, a 30-day line and a rough date for your target; waist with a waist-to-height gauge.',
+    'Weight, calories, waist and resting heart rate over 30 days. Trends, in the bottom bar, has longer periods and every day.',
 ]
 for i in range(cols):
     x = GAP + i * (W_SHOT + GAP); y = HEAD
@@ -64,10 +56,10 @@ for i in range(cols):
 # How a meal is logged
 fy = HEAD + CAP + H_SHOT + 60
 d.text((GAP, fy), 'Logging a meal', font=f('Bold', 44), fill=INK)
-steps = ['Take a photo, or type or speak what you ate',
+steps = ['Tap Photo, or Describe and type or speak',
          'The app sends it to Claude or ChatGPT on your phone',
          'Copy the answer and come back to Meal Tracker',
-         'Check the foods and portions; fix anything',
+         'Check the foods; − and + adjust the grams',
          'Saved. Today\'s calories update straight away']
 bw = (W - 2 * GAP - 4 * 50) / 5; by = fy + 80; bh = 150
 for i, t in enumerate(steps):
