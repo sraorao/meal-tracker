@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.22] - 2026-12-15
+
+UI refresh, step 9. Development release.
+
+### Changed
+- 2026-12-15: **Trends** shows one chart at a time: the period as a segmented switch (30 days, 90 days, 1 year, All) and chips for Weight, Calories, Waist and Resting heart rate. Above the chart, the latest value large with its change over the period ("86.3 kg, −1.4 kg in 30 days"); below it, four tiles (average eaten, days logged, waist change, average resting heart rate); then the day list as before.
+
 ## [0.1.21] - 2026-12-15
 
 UI refresh, step 8. Development release.

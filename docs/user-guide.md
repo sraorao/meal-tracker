@@ -159,9 +159,12 @@ thing in the morning is best. It tends to fall as fitness improves.
   A reading of your own takes priority over the band's for that day. Editing or deleting a band
   reading stops that day's band value being added again.
 
-## History
+## Trends
 
-**Trends** in the bottom bar. Choose 30 days, 90 days, 1 year or All.
+**Trends** in the bottom bar. Choose 30 days, 90 days, 1 year or All, then which chart to see:
+**Weight**, **Calories**, **Waist** or **Resting heart rate**. Above the chart is the latest value
+and how it changed over the period; below it, four figures for the period (average eaten on days
+with meals, days logged, waist change, average resting heart rate), then a list of the days.
 
 - **Weight:** dots are weigh-ins, the line is the 7-day average (it smooths out day-to-day
   water changes), the dashed line is your target.

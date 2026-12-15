@@ -26,6 +26,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import kotlin.math.abs
+import androidx.compose.ui.semantics.semantics
+import app.mealtracker.ui.common.tabular
+import app.mealtracker.ui.common.splitUnit
+import app.mealtracker.ui.common.Figure
+import app.mealtracker.history.TrendSummary
+import app.mealtracker.ui.theme.AppIcons
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -81,66 +95,85 @@ fun HistoryContent(
     var barIndex by rememberSaveable(range) { mutableStateOf<Int?>(null) }
     val listed = remember(h) { h.days.filter { it.hasData }.reversed() }
 
+    var metric by rememberSaveable { mutableStateOf(TrendMetric.WEIGHT) }
+    val summary = remember(h) { TrendSummary.of(h) }
+    val period = if (range.days != null) "in ${range.label}" else "since ${DateTimeFormatter.ofPattern("d MMM yyyy").format(h.from)}"
+
     LazyColumn(
         modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Filters: one row, above the charts, applying to both.
+        // Period, then which chart: one chart at a time reads better on a phone than four stacked.
         item {
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HistoryRange.entries.forEach { r ->
-                    FilterChip(selected = r == range, onClick = { onRange(r) }, label = { Text(r.label) })
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                HistoryRange.entries.forEachIndexed { i, r ->
+                    SegmentedButton(
+                        selected = r == range, onClick = { onRange(r) },
+                        shape = SegmentedButtonDefaults.itemShape(i, HistoryRange.entries.size),
+                        label = { Text(r.label, maxLines = 1) },
+                        modifier = Modifier.testTag("range${r.name}"),
+                    )
                 }
             }
         }
         item {
-            ChartCard("Weight") {
-                if (h.weighIns.isEmpty() && h.average.isEmpty()) {
-                    Text("No weigh-ins in this period.", style = MaterialTheme.typography.bodySmall)
-                } else {
-                    val selected = weightDay?.let(LocalDate::ofEpochDay)
-                    Text(weightReadout(h, selected ?: h.weighIns.lastOrNull()?.date ?: h.to, unit), style = MaterialTheme.typography.bodyMedium)
-                    ChartKey(listOf("Weigh-ins" to KeyShape.DOT, "7-day average" to KeyShape.LINE, "Target" to KeyShape.REFERENCE))
-                    WeightChart(h, unit, selected, onSelect = { weightDay = it.toEpochDay() }, Modifier.testTag("weightChart"))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TrendMetric.entries.forEach { m ->
+                    FilterChip(
+                        selected = m == metric, onClick = { metric = m },
+                        label = { Text(m.label) },
+                        leadingIcon = { Icon(m.icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                        modifier = Modifier.testTag("metric${m.name}"),
+                    )
                 }
             }
         }
+        item { Headline(metric, h, summary, unit, lengthUnit, period) }
         item {
-            ChartCard(if (h.barDays == 1) "Calories eaten" else "Calories eaten, average per day by week") {
-                if (h.bars.none { it.eatenKcal != null }) {
-                    Text("No meals logged in this period.", style = MaterialTheme.typography.bodySmall)
-                } else {
-                    val i = barIndex ?: h.bars.indexOfLast { it.eatenKcal != null }
-                    Text(barReadout(h.bars[i], h.barDays), style = MaterialTheme.typography.bodyMedium)
-                    ChartKey(listOf("Eaten" to KeyShape.BAR, "Target" to KeyShape.REFERENCE))
-                    CalorieChart(h, barIndex, onSelect = { barIndex = it }, Modifier.testTag("calorieChart"))
+            when (metric) {
+                TrendMetric.WEIGHT -> ChartCard("Weight") {
+                    if (h.weighIns.isEmpty() && h.average.isEmpty()) {
+                        Text("No weigh-ins in this period.", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        val selected = weightDay?.let(LocalDate::ofEpochDay)
+                        Text(weightReadout(h, selected ?: h.weighIns.lastOrNull()?.date ?: h.to, unit), style = MaterialTheme.typography.bodyMedium)
+                        ChartKey(listOf("Weigh-ins" to KeyShape.DOT, "7-day average" to KeyShape.LINE, "Target" to KeyShape.REFERENCE))
+                        WeightChart(h, unit, selected, onSelect = { weightDay = it.toEpochDay() }, Modifier.testTag("weightChart"))
+                    }
+                }
+                TrendMetric.CALORIES -> ChartCard(if (h.barDays == 1) "Calories eaten" else "Calories eaten, average per day by week") {
+                    if (h.bars.none { it.eatenKcal != null }) {
+                        Text("No meals logged in this period.", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        val i = barIndex ?: h.bars.indexOfLast { it.eatenKcal != null }
+                        Text(barReadout(h.bars[i], h.barDays), style = MaterialTheme.typography.bodyMedium)
+                        ChartKey(listOf("Eaten" to KeyShape.BAR, "Target" to KeyShape.REFERENCE))
+                        CalorieChart(h, barIndex, onSelect = { barIndex = it }, Modifier.testTag("calorieChart"))
+                    }
+                }
+                TrendMetric.WAIST -> ChartCard("Waist") {
+                    if (h.waists.isEmpty()) {
+                        Text("No waist measurements in this period.", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        val selected = waistDay?.let(LocalDate::ofEpochDay)
+                        Text(waistReadout(h, selected ?: h.waists.last().date, lengthUnit), style = MaterialTheme.typography.bodyMedium)
+                        ChartKey(listOfNotNull("Measurements" to KeyShape.DOT, h.waistGuideCm?.let { "Half your height" to KeyShape.REFERENCE }))
+                        WaistChart(h, lengthUnit, selected, onSelect = { waistDay = it.toEpochDay() }, Modifier.testTag("waistChart"))
+                    }
+                }
+                TrendMetric.HEART -> ChartCard("Resting heart rate") {
+                    if (h.heartRates.isEmpty()) {
+                        Text("No resting heart rates in this period.", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        val selected = heartDay?.let(LocalDate::ofEpochDay)
+                        Text(heartRateReadout(h, selected ?: h.heartRates.last().date), style = MaterialTheme.typography.bodyMedium)
+                        ChartKey(listOf("Daily" to KeyShape.DOT, "7-day average" to KeyShape.LINE))
+                        HeartRateChart(h, selected, onSelect = { heartDay = it.toEpochDay() }, Modifier.testTag("heartRateChart"))
+                    }
                 }
             }
         }
-        item {
-            ChartCard("Waist") {
-                if (h.waists.isEmpty()) {
-                    Text("No waist measurements in this period.", style = MaterialTheme.typography.bodySmall)
-                } else {
-                    val selected = waistDay?.let(LocalDate::ofEpochDay)
-                    Text(waistReadout(h, selected ?: h.waists.last().date, lengthUnit), style = MaterialTheme.typography.bodyMedium)
-                    ChartKey(listOfNotNull("Measurements" to KeyShape.DOT, h.waistGuideCm?.let { "Half your height" to KeyShape.REFERENCE }))
-                    WaistChart(h, lengthUnit, selected, onSelect = { waistDay = it.toEpochDay() }, Modifier.testTag("waistChart"))
-                }
-            }
-        }
-        item {
-            ChartCard("Resting heart rate") {
-                if (h.heartRates.isEmpty()) {
-                    Text("No resting heart rates in this period.", style = MaterialTheme.typography.bodySmall)
-                } else {
-                    val selected = heartDay?.let(LocalDate::ofEpochDay)
-                    Text(heartRateReadout(h, selected ?: h.heartRates.last().date), style = MaterialTheme.typography.bodyMedium)
-                    ChartKey(listOf("Daily" to KeyShape.DOT, "7-day average" to KeyShape.LINE))
-                    HeartRateChart(h, selected, onSelect = { heartDay = it.toEpochDay() }, Modifier.testTag("heartRateChart"))
-                }
-            }
-        }
+        item { SummaryTiles(summary, unit, lengthUnit) }
         item { Text("Days", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp)) }
         if (listed.isEmpty()) item { Text("Nothing logged in this period.", style = MaterialTheme.typography.bodySmall) }
         items(listed, key = { it.date.toEpochDay() }) { d ->
@@ -190,6 +223,69 @@ internal fun barReadout(b: CalorieBar, barDays: Int): String {
     }
 }
 
+/** The charts the Trends screen can show, one at a time. */
+enum class TrendMetric(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    WEIGHT("Weight", AppIcons.Weight),
+    CALORIES("Calories", AppIcons.Calories),
+    WAIST("Waist", AppIcons.Ruler),
+    HEART("Resting heart rate", AppIcons.Heart),
+}
+
+private fun signed(x: Double, text: (Double) -> String) = (if (x < 0) "−" else if (x > 0) "+" else "±") + text(abs(x))
+
+/** The chosen measure's latest value, large, and how it changed over the period. */
+@Composable
+private fun Headline(m: TrendMetric, h: History, s: TrendSummary, unit: WeightUnit, lengthUnit: HeightUnit, period: String) {
+    val changeUnit = if (unit == WeightUnit.STONE) WeightUnit.LB else unit
+    val (value, caption) = when (m) {
+        TrendMetric.WEIGHT -> h.weighIns.maxByOrNull { it.date }?.let { UnitConversions.formatWeight(it.kg, unit) } to
+            s.weightChangeKg?.let { signed(it) { x -> UnitConversions.formatWeight(x, changeUnit) } + " $period" }
+        TrendMetric.CALORIES -> s.averageEatenKcal?.let { kcal(it) } to
+            "average a day, on the ${s.daysLogged} day${if (s.daysLogged == 1) "" else "s"} with meals logged"
+        TrendMetric.WAIST -> h.waists.maxByOrNull { it.date }?.let { UnitConversions.formatLength(it.value, lengthUnit) } to
+            s.waistChangeCm?.let { signed(it) { x -> UnitConversions.formatLength(x, lengthUnit) } + " $period" }
+        TrendMetric.HEART -> h.heartRates.maxByOrNull { it.date }?.let { "${it.value.toInt()} bpm" } to
+            s.averageHeartRate?.let { "average %.0f bpm $period".format(it) }
+    }
+    if (value == null) return
+    Column(Modifier.padding(horizontal = 4.dp)) {
+        val (n, u) = splitUnit(value)
+        Figure(n, u, style = MaterialTheme.typography.displaySmall)
+        caption?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+/** Four figures for the period: eating, logging, waist and heart rate. */
+@Composable
+private fun SummaryTiles(s: TrendSummary, unit: WeightUnit, lengthUnit: HeightUnit) {
+    val tiles = listOf(
+        Triple("Average eaten", s.averageEatenKcal?.let { kcal(it) } ?: "–", "a day with meals"),
+        Triple("Days logged", "${s.daysLogged} of ${s.days}", "with meals"),
+        Triple("Waist change", s.waistChangeCm?.let { signed(it) { x -> UnitConversions.formatLength(x, lengthUnit) } } ?: "–", "first to last"),
+        Triple("Resting heart rate", s.averageHeartRate?.let { "%.0f bpm".format(it) } ?: "–", "average"),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        tiles.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (label, value, note) ->
+                    OutlinedCard(
+                        Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                        colors = androidx.compose.material3.CardDefaults.outlinedCardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        ),
+                    ) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(value, style = MaterialTheme.typography.titleLarge.tabular(), fontWeight = FontWeight.SemiBold)
+                            Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ChartCard(title: String, content: @Composable () -> Unit) {
     // Plain white (or near-black) surface: the chart colours were checked against it.
@@ -227,7 +323,7 @@ private fun DayRow(d: DaySummary, unit: WeightUnit, lengthUnit: HeightUnit, onCl
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, heightDp = 1900)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, heightDp = 1150)
 @Composable
 private fun HistoryPreview() {
     val today = LocalDate.of(2026, 12, 14)
