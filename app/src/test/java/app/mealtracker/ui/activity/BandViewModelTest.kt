@@ -141,6 +141,6 @@ class BandViewModelTest {
         waitForMain { vm.check != null && vm.status == BandStatus.READY }
         val r = vm.checkReport()
         assertTrue(r.contains("Permissions granted: 1 of 2"))
-        assertTrue(r.contains("2026-12-14: steps 6214, active 250 kcal, workouts 1 (from nodomain.freeyourgadget.gadgetbridge)"))
+        assertTrue(r.contains("2026-12-14: steps 6214, active 250 kcal, workouts 1, resting HR –, HR readings 0 (from nodomain.freeyourgadget.gadgetbridge)"))
     }
 }

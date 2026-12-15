@@ -4,7 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-12-15
+
+Waist and resting heart rate. Development release.
+
 ### Added
+- 2026-12-15: **Waist measurements** on the Weight card: latest measurement, change since the first, and waist-to-height ratio against the usual 0.5 guide. **Log waist** takes typed or spoken measurements in cm or inches ("36 and a half inches").
+- 2026-12-15: **Resting heart rate** on the Activity card. Typed or spoken (**Log heart rate**), or from the band through Health Connect: the band's own resting heart rate if it records one, otherwise worked out from the day's heart rate readings (lowest 30-minute average). One per day for the last 7 days, refreshed when the app opens; your own reading takes priority that day, and editing or deleting a band reading stops it coming back. Two new read-only Health Connect permissions (heart rate, resting heart rate), with an **Allow** button under From your band.
+- 2026-12-15: **Charts**: waist (with half your height as a guide line) and resting heart rate (daily values and 7-day average) on the History screen, and on the Today History card once there are readings. The day list shows each day's waist and resting heart rate. **Check band data** shows heart rate per day.
+- 2026-12-15: Database schema 3 (two new tables, upgraded automatically); backups include waist and heart rate readings, and older backups still restore.
 - 2026-12-15: Overview picture for new users (`docs/images/overview.png`, shown in the README): the five Today cards with captions and the steps for logging a meal, made by `scripts/make_overview.py` from the Today screen previews. The previews now show all five cards and an example band-steps entry.
 
 ## [0.1.14] - 2026-12-15

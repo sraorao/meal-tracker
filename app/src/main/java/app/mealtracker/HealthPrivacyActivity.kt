@@ -33,11 +33,13 @@ class HealthPrivacyActivity : ComponentActivity() {
                         Text("How Meal Tracker uses Health Connect", style = MaterialTheme.typography.headlineSmall)
                         Text(
                             "Meal Tracker reads workouts (exercise sessions), steps, active and total calories, " +
-                                "and distance, which your fitness band or other apps have stored in Health Connect.",
+                                "distance, heart rate and resting heart rate, which your fitness band or other apps " +
+                                "have stored in Health Connect.",
                         )
                         Text(
                             "Workouts are offered on the Activities screen for you to add, so their calories count " +
-                                "towards your daily allowance. Steps are shown for information only.",
+                                "towards your daily allowance. Steps above a daily level count as walking. Heart rate " +
+                                "gives a resting heart rate for each day, shown on the Activity card and in History.",
                         )
                         Text(
                             "Meal Tracker only reads; it never writes to Health Connect. It has no internet access, " +

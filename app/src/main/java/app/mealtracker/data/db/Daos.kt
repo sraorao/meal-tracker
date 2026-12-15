@@ -132,3 +132,33 @@ interface ActivityDao {
 }
 
 data class DayKcal(val day: Long, val kcal: Double)
+
+/** Waist measurements and resting heart rates. */
+@Dao
+interface BodyDao {
+    @Insert suspend fun insertWaist(entry: WaistEntry): Long
+    @Update suspend fun updateWaist(entry: WaistEntry)
+    @Delete suspend fun deleteWaist(entry: WaistEntry)
+    @Query("SELECT * FROM waist_entry ORDER BY timestamp DESC")
+    fun observeWaists(): Flow<List<WaistEntry>>
+
+    @Insert suspend fun insertHeartRate(entry: RestingHeartRate): Long
+    @Update suspend fun updateHeartRate(entry: RestingHeartRate)
+    @Delete suspend fun deleteHeartRate(entry: RestingHeartRate)
+    @Query("SELECT * FROM resting_hr_entry ORDER BY timestamp DESC")
+    fun observeHeartRates(): Flow<List<RestingHeartRate>>
+    @Query("SELECT * FROM resting_hr_entry WHERE externalId = :id LIMIT 1")
+    suspend fun heartRateByExternalId(id: String): RestingHeartRate?
+
+    // Band readings you deleted, so they aren't added again (shared with band workouts).
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE) suspend fun dismiss(d: DismissedWorkout)
+    @Query("SELECT externalId FROM dismissed_workout") suspend fun dismissedIds(): List<String>
+
+    // Backup
+    @Query("SELECT * FROM waist_entry ORDER BY id") suspend fun allWaists(): List<WaistEntry>
+    @Query("SELECT * FROM resting_hr_entry ORDER BY id") suspend fun allHeartRates(): List<RestingHeartRate>
+    @Insert suspend fun insertAllWaists(entries: List<WaistEntry>)
+    @Insert suspend fun insertAllHeartRates(entries: List<RestingHeartRate>)
+    @Query("DELETE FROM waist_entry") suspend fun clearWaists()
+    @Query("DELETE FROM resting_hr_entry") suspend fun clearHeartRates()
+}

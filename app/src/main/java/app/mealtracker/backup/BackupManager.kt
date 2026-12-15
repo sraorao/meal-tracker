@@ -8,6 +8,8 @@ import app.mealtracker.data.db.DismissedWorkout
 import app.mealtracker.data.db.Meal
 import app.mealtracker.data.db.MealItem
 import app.mealtracker.data.db.MealTrackerDatabase
+import app.mealtracker.data.db.RestingHeartRate
+import app.mealtracker.data.db.WaistEntry
 import app.mealtracker.data.db.WeightEntry
 import app.mealtracker.data.settings.Settings
 import app.mealtracker.data.settings.SettingsJson
@@ -30,6 +32,9 @@ data class BackupCounts(
     val activityPresets: Int,
     val activityEntries: Int,
     val photos: Int,
+    /** Since schema 3. */
+    val waists: Int = 0,
+    val restingHeartRates: Int = 0,
 )
 
 /** manifest.json: written last, so a backup without one is incomplete. */
@@ -55,6 +60,9 @@ data class BackupData(
     val activityEntries: List<ActivityEntry> = emptyList(),
     /** Since schema 2. */
     val dismissedWorkouts: List<DismissedWorkout> = emptyList(),
+    /** Since schema 3. */
+    val waists: List<WaistEntry> = emptyList(),
+    val restingHeartRates: List<RestingHeartRate> = emptyList(),
 )
 
 sealed interface Inspection {
@@ -92,6 +100,8 @@ class BackupManager(
         activityPresets = db.activityDao().allPresets(),
         activityEntries = db.activityDao().allEntries(),
         dismissedWorkouts = db.activityDao().allDismissed(),
+        waists = db.bodyDao().allWaists(),
+        restingHeartRates = db.bodyDao().allHeartRates(),
     )
 
     /** A new dated folder, MealTracker-backup-YYYY-MM-DD (then -2, -3… the same day), inside [parent]. */
@@ -152,6 +162,7 @@ class BackupManager(
         val counts = BackupCounts(
             data.weights.size, data.meals.size, data.mealItems.size,
             data.activityPresets.size, data.activityEntries.size, photoFiles.size,
+            data.waists.size, data.restingHeartRates.size,
         )
         val manifest = BackupManifest(
             appVersion = appVersion, schemaVersion = schemaVersion,
@@ -216,12 +227,16 @@ class BackupManager(
                 db.activityDao().clearDismissed()
                 db.mealDao().clear()
                 db.weightDao().clear()
+                db.bodyDao().clearWaists()
+                db.bodyDao().clearHeartRates()
                 db.weightDao().insertAll(data.weights)
                 db.mealDao().insertAllMeals(data.meals)
                 db.mealDao().insertAllItems(data.mealItems)
                 db.activityDao().insertAllPresets(data.activityPresets)
                 db.activityDao().insertAllEntries(data.activityEntries)
                 db.activityDao().insertAllDismissed(data.dismissedWorkouts)
+                db.bodyDao().insertAllWaists(data.waists)
+                db.bodyDao().insertAllHeartRates(data.restingHeartRates)
             }
             settings.replace(restoredSettings)
 
@@ -232,6 +247,7 @@ class BackupManager(
             BackupCounts(
                 data.weights.size, data.meals.size, data.mealItems.size,
                 data.activityPresets.size, data.activityEntries.size, copied,
+                data.waists.size, data.restingHeartRates.size,
             )
         } finally {
             staging.deleteRecursively()
@@ -271,6 +287,8 @@ object BackupMigrations {
                 // 1 -> 2 added activityEntries[].externalId and dismissedWorkouts; both have
                 // defaults, so version 1 files load unchanged.
                 1 -> d
+                // 2 -> 3 added waists and restingHeartRates, which default to empty.
+                2 -> d
                 else -> d
             }
         }

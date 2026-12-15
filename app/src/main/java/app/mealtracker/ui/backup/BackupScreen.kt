@@ -105,9 +105,12 @@ class BackupViewModel(private val manager: BackupManager, private val auto: Auto
     fun failed(error: String) { isError = true; message = error }
 
     companion object {
-        fun describe(c: BackupCounts): String = listOf(
+        fun describe(c: BackupCounts): String = listOfNotNull(
             plural(c.meals, "meal"), plural(c.weights, "weight"), plural(c.activityEntries, "activity", "activities"),
-            plural(c.activityPresets, "default activity", "default activities"), plural(c.photos, "photo"),
+            plural(c.activityPresets, "default activity", "default activities"),
+            c.waists.takeIf { it > 0 }?.let { plural(it, "waist measurement") },
+            c.restingHeartRates.takeIf { it > 0 }?.let { plural(it, "heart rate") },
+            plural(c.photos, "photo"),
         ).joinToString(", ")
 
         private fun plural(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"

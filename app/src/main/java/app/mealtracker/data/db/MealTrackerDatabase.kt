@@ -10,19 +10,22 @@ import app.mealtracker.BuildInfo
 @Database(
     entities = [
         WeightEntry::class, Meal::class, MealItem::class, ActivityPreset::class, ActivityEntry::class,
-        DismissedWorkout::class,
+        DismissedWorkout::class, WaistEntry::class, RestingHeartRate::class,
     ],
     version = BuildInfo.SCHEMA_VERSION,
     exportSchema = true,
     autoMigrations = [
         // 1 -> 2: activity_entry.externalId and dismissed_workout, for band workouts.
         AutoMigration(from = 1, to = 2),
+        // 2 -> 3: waist_entry and resting_hr_entry.
+        AutoMigration(from = 2, to = 3),
     ],
 )
 abstract class MealTrackerDatabase : RoomDatabase() {
     abstract fun weightDao(): WeightDao
     abstract fun mealDao(): MealDao
     abstract fun activityDao(): ActivityDao
+    abstract fun bodyDao(): BodyDao
 
     companion object {
         const val FILE_NAME = "meal-tracker.db"

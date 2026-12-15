@@ -30,7 +30,14 @@ data class DayCheck(
     val activeKcal: Double?,
     val workouts: Int,
     val sources: Set<String>,
+    /** The band's resting heart rate that day, if it records one. */
+    val restingBpm: Long? = null,
+    /** How many heart rate readings the band stored that day. */
+    val heartRateReadings: Int = 0,
 )
+
+/** One heart rate value at a moment. */
+data class HeartReading(val time: Instant, val bpm: Long)
 
 enum class HealthAvailability { AVAILABLE, NEEDS_INSTALL_OR_UPDATE, UNAVAILABLE }
 
@@ -43,4 +50,8 @@ interface HealthSource {
     suspend fun workouts(from: Instant, to: Instant): List<BandWorkout>
     suspend fun steps(from: Instant, to: Instant): Long?
     suspend fun check(days: List<LocalDate>): List<DayCheck>
+    /** Resting heart rates the band (or another app) stored; empty without permission. */
+    suspend fun restingHeartRates(from: Instant, to: Instant): List<HeartReading> = emptyList()
+    /** Ordinary heart rate readings; empty without permission. */
+    suspend fun heartRateSamples(from: Instant, to: Instant): List<HeartReading> = emptyList()
 }

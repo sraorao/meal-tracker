@@ -26,8 +26,11 @@ at the top. Each part of the app keeps its card's colour on its own screens.
 - **Calories** (peach): a ring showing what's left of today's target, what you've eaten, and
   how the target is worked out.
 - **Activity** (lavender): today's activities, including band steps and workouts; **Log activity**.
-- **Weight** (blue): latest weigh-in and progress towards your target; **Log weight**.
-- **History** (yellow): weight and calorie charts for the last 30 days (tap one, or
+  Below them, your latest resting heart rate; **Log heart rate**.
+- **Weight** (blue): latest weigh-in and progress towards your target; **Log weight**. Below it,
+  your latest waist measurement and the change since your first; **Log waist**.
+- **History** (yellow): weight, calorie, waist and resting heart rate charts for the last 30 days
+  (the last two once you have readings; tap one, or
   **All history and charts**, for longer periods and day-by-day values), and the **AI link test**.
 - **Backup** and **Profile** at the top.
 
@@ -98,6 +101,32 @@ Health Connect day by day, with a report you can copy.
 Today → **Log weight**. Say or type it: "72.4", "seventy-two point four kilos", "11 stone 6",
 "165 pounds". The app shows how it understood the number before you save.
 
+## Waist
+
+Today → Weight card → **Log waist**. Measure round your middle, level with your belly button,
+after breathing out normally; the same time of day each time gives the fairest comparison.
+Say or type it: "92", "92.5 cm", "36 inches", "thirty six and a half inches". A number on its
+own is read in cm, or in inches if your height is set in feet and inches.
+
+The card also shows your **waist-to-height ratio** (waist ÷ height). The usual advice (for
+example from the UK's NICE) is to keep it below 0.5, i.e. your waist less than half your height.
+Waist often keeps shrinking when the scales stall, so it's a useful second measure.
+
+## Resting heart rate
+
+Your resting heart rate is your pulse after sitting or lying still for a few minutes; first
+thing in the morning is best. It tends to fall as fitness improves.
+
+- **From your band:** if your band records heart rate and Gadgetbridge exports it to Health
+  Connect, a reading for each of the last 7 days is added when you open the app. Allow the heart
+  rate permissions under **Log activity → From your band** (an **Allow** button appears there if
+  they're missing). If the band stores its own resting heart rate, that's used; otherwise Meal
+  Tracker works it out from the day's readings, as the lowest average over any 30 minutes
+  (usually while you're asleep), and labels it "worked out from your band's readings".
+- **By hand:** Activity card → **Log heart rate**, and say or type it ("58", "fifty eight").
+  A reading of your own takes priority over the band's for that day. Editing or deleting a band
+  reading stops that day's band value being added again.
+
 ## History
 
 Today → **History and charts**. Choose 30 days, 90 days, 1 year or All.
@@ -106,6 +135,8 @@ Today → **History and charts**. Choose 30 days, 90 days, 1 year or All.
   water changes), the dashed line is your target.
 - **Calories eaten:** bars against each day's target (dashed). Beyond a month, each bar is a
   week: the average per day you logged meals.
+- **Waist:** your measurements, joined up, with half your height as a dashed line.
+- **Resting heart rate:** dots are each day's value, the line is the 7-day average.
 - Tap or drag on a chart to read a day's figures. Tap a day in the list to see its meals,
   activities and weigh-ins, or to add a meal you forgot.
 
@@ -159,6 +190,7 @@ uploaded there.
 | The microphone doesn't understand me | Speech uses the phone's own recogniser; check the phone's language settings, or type instead. |
 | "Can't use this folder" when backing up | Choose or create a folder inside Downloads rather than Downloads itself. |
 | No workouts under **From your band** | Workouts must be started on the band itself. Open **Check band data**: if steps show but no workouts, the band hasn't recorded any; if nothing shows, check Gadgetbridge has synced and exported (its Debug menu has **Trigger manual sync**). |
+| No resting heart rate from the band | Open **Check band data**: it shows each day's resting heart rate and how many heart rate readings Health Connect has. If both are empty, turn on heart rate measuring for the band in Gadgetbridge and check heart rate is included in its Health Connect export. If there are a few readings but no resting rate, there aren't enough (it needs about a dozen in a day). |
 | Installing an update says the app isn't compatible | Updates must be signed with the same key; see the README. Back up first. |
 
 The **AI link test** on the History card of the Today screen checks the hand-over to Claude or ChatGPT

@@ -89,4 +89,26 @@ class HistoryBuilderTest {
         val h = HistoryBuilder.build(Settings(), listOf(w(t, 70.0)), emptyList(), emptyList(), HistoryRange.MONTH, today)
         assertTrue(h.days.all { it.targetKcal == null })
     }
+
+    @Test fun waistAndHeartRate() {
+        val waists = listOf(
+            app.mealtracker.data.db.WaistEntry(epochDay = t - 20, timestamp = 1, waistCm = 96.0),
+            app.mealtracker.data.db.WaistEntry(epochDay = t - 5, timestamp = 1, waistCm = 95.0),
+            app.mealtracker.data.db.WaistEntry(epochDay = t - 5, timestamp = 2, waistCm = 94.0),
+        )
+        val src = app.mealtracker.data.db.HeartRateSource.entries
+        val rates = listOf(
+            app.mealtracker.data.db.RestingHeartRate(epochDay = t - 1, timestamp = 1, bpm = 60, source = src[1]),
+            app.mealtracker.data.db.RestingHeartRate(epochDay = t, timestamp = 1, bpm = 66, source = src[2]),
+            app.mealtracker.data.db.RestingHeartRate(epochDay = t, timestamp = 2, bpm = 70, source = src[1]),
+            app.mealtracker.data.db.RestingHeartRate(epochDay = t, timestamp = 0, bpm = 58, source = src[0]),
+        )
+        val h = HistoryBuilder.build(settings, emptyList(), emptyList(), emptyList(), HistoryRange.MONTH, today, waists, rates)
+        assertEquals(listOf(96.0, 94.0), h.waists.map { it.value })   // the day's last measurement
+        assertEquals(90.0, h.waistGuideCm!!, 0.0)                     // half of 180 cm
+        assertEquals(listOf(60.0, 58.0), h.heartRates.map { it.value }) // yours wins over the band's
+        assertEquals(59.0, h.heartRateAverage.last().value, 0.0)
+        assertEquals(58, h.days.last().restingBpm)
+        assertTrue(h.days.first { it.date == today.minusDays(5) }.hasData)
+    }
 }

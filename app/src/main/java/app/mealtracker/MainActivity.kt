@@ -36,6 +36,9 @@ import app.mealtracker.ui.meal.AddMealViewModel
 import app.mealtracker.ui.home.HomeScreen
 import app.mealtracker.ui.home.HomeViewModel
 import app.mealtracker.ui.weight.WeightScreen
+import app.mealtracker.ui.body.ReadingKind
+import app.mealtracker.ui.body.ReadingsScreen
+import app.mealtracker.ui.body.ReadingsViewModel
 import app.mealtracker.ui.weight.WeightViewModel
 import app.mealtracker.ui.profile.ProfileScreen
 import app.mealtracker.ui.profile.ProfileViewModel
@@ -66,6 +69,8 @@ class MainActivity : ComponentActivity() {
 @Serializable data class AddMealRoute(val mealId: Long = 0, val epochDay: Long? = null)
 @Serializable object HistoryRoute
 @Serializable object BandCheckRoute
+@Serializable object WaistRoute
+@Serializable object HeartRateRoute
 @Serializable data class DayRoute(val epochDay: Long)
 
 @Composable
@@ -96,7 +101,11 @@ fun AppRoot(container: AppContainer) {
                     container.settings, container.database.weightDao(),
                     container.database.mealDao(), container.database.activityDao(),
                     container.activityLogger,
-                    stepSync = { container.stepSync.sync(it) },
+                    bandSync = { day ->
+                        runCatching { container.stepSync.sync(day) }
+                        runCatching { container.heartRateSync.sync(day) }
+                    },
+                    body = container.database.bodyDao(),
                 )
             }
             val state by vm.state.collectAsState()
@@ -107,6 +116,8 @@ fun AppRoot(container: AppContainer) {
                     onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
                     onAiTest = { nav.navigate(AiTestRoute) },
                     onHistory = { nav.navigate(HistoryRoute) },
+                    onLogWaist = { nav.navigate(WaistRoute) },
+                    onHeartRate = { nav.navigate(HeartRateRoute) },
                 )
             }
         }
@@ -121,7 +132,7 @@ fun AppRoot(container: AppContainer) {
                 val band = viewModel {
                     BandViewModel(
                         container.health, container.activityCatalog, container.activityLogger, container.database.activityDao(),
-                        container.stepSync, container.settings,
+                        container.stepSync, container.settings, heartRateSync = container.heartRateSync,
                     )
                 }
                 ActivitiesScreen(vm, onBack = { nav.popBackStack() }, bandCard = {
@@ -141,6 +152,27 @@ fun AppRoot(container: AppContainer) {
             SectionTheme(Section.WEIGHT) {
                 val vm = viewModel { WeightViewModel(container.settings, container.database.weightDao()) }
                 WeightScreen(vm, onBack = { nav.popBackStack() })
+            }
+        }
+        composable<WaistRoute> {
+            SectionTheme(Section.WEIGHT) {
+                val vm = viewModel { ReadingsViewModel(container.settings, ReadingKind.Waist(container.database.bodyDao())) }
+                ReadingsScreen(
+                    vm, onBack = { nav.popBackStack() },
+                    intro = "Measure round your middle, level with your belly button, after breathing out normally. " +
+                        "The same time of day each time (e.g. first thing in the morning) gives the fairest comparison.",
+                )
+            }
+        }
+        composable<HeartRateRoute> {
+            SectionTheme(Section.ACTIVITY) {
+                val vm = viewModel { ReadingsViewModel(container.settings, ReadingKind.HeartRate(container.database.bodyDao())) }
+                ReadingsScreen(
+                    vm, onBack = { nav.popBackStack() },
+                    intro = "Your resting heart rate is your pulse after sitting or lying still for a few minutes; " +
+                        "first thing in the morning is best. If your band records heart rate, a reading for each day " +
+                        "is added from Health Connect. One you enter yourself takes priority for that day.",
+                )
             }
         }
         composable<AddMealRoute> { entry ->
@@ -165,6 +197,7 @@ fun AppRoot(container: AppContainer) {
                     HistoryViewModel(
                         container.settings, container.database.weightDao(),
                         container.database.mealDao(), container.database.activityDao(),
+                        body = container.database.bodyDao(),
                     )
                 }
                 HistoryScreen(vm, onBack = { nav.popBackStack() }, onOpenDay = { nav.navigate(DayRoute(it.toEpochDay())) })

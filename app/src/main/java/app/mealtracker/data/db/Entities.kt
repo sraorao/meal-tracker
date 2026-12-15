@@ -135,3 +135,39 @@ data class DismissedWorkout(
     @PrimaryKey val externalId: String,
     val dismissedAt: Long,
 )
+
+/** A waist measurement, stored in cm. */
+@Serializable
+@Entity(tableName = "waist_entry", indices = [Index("epochDay")])
+data class WaistEntry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val epochDay: Long,
+    val timestamp: Long,
+    val waistCm: Double,
+    val note: String? = null,
+)
+
+/** Where a resting heart rate came from. */
+enum class HeartRateSource {
+    /** Typed or spoken. */
+    MANUAL,
+    /** The band's own resting heart rate, from Health Connect. */
+    BAND,
+    /** Worked out from the band's heart rate readings (lowest 30-minute average of the day). */
+    BAND_ESTIMATE,
+}
+
+/**
+ * A resting heart rate. The band gives at most one per day (externalId "rhr:YYYY-MM-DD");
+ * on a day with an entry of your own, yours is the one shown and charted.
+ */
+@Serializable
+@Entity(tableName = "resting_hr_entry", indices = [Index("epochDay"), Index("externalId")])
+data class RestingHeartRate(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val epochDay: Long,
+    val timestamp: Long,
+    val bpm: Int,
+    val source: HeartRateSource = HeartRateSource.MANUAL,
+    val externalId: String? = null,
+)

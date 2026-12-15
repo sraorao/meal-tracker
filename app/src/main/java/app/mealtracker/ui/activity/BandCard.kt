@@ -84,7 +84,22 @@ fun BandCard(vm: BandViewModel, onCheck: () -> Unit) {
                     TextButton(onClick = vm::refresh) { Text("Try again") }
                 }
                 BandStatus.READY -> {
+                    if (vm.missingPermissions) {
+                        Text(
+                            "Allow the rest of the band data (e.g. heart rate, for your resting heart rate).",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        OutlinedButton(onClick = { request.launch(vm.permissions) }) { Text("Allow") }
+                    }
                     StepsSection(vm)
+                    HorizontalDivider()
+                    Text(
+                        vm.restingDays.firstOrNull()?.let { r ->
+                            "Resting heart rate ${if (r.date == java.time.LocalDate.now()) "today" else r.date.display()}: ${r.bpm} bpm" +
+                                if (r.estimated) " (worked out from the band's readings)." else " (from the band)."
+                        } ?: "No heart rate from the band in the last ${BandViewModel.DAYS} days.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                     HorizontalDivider()
                     if (vm.suggestions.isEmpty()) {
                         Text("No new workouts in the last ${BandViewModel.DAYS} days.", style = MaterialTheme.typography.bodySmall)
@@ -209,7 +224,8 @@ fun BandCheckScreen(vm: BandViewModel, onBack: () -> Unit) {
                 Text(d.date.display(), style = MaterialTheme.typography.titleSmall)
                 Text(
                     "Steps ${d.steps?.let { "%,d".format(it) } ?: "–"} · active ${d.activeKcal?.let(::kcal) ?: "–"} · " +
-                        "workouts ${d.workouts}",
+                        "workouts ${d.workouts} · resting heart rate ${d.restingBpm?.let { "$it bpm" } ?: "–"} · " +
+                        "heart rate readings ${d.heartRateReadings}",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (d.sources.isNotEmpty()) {

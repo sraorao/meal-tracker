@@ -30,6 +30,13 @@ import app.mealtracker.ui.history.CalorieChart
 import app.mealtracker.ui.history.ChartKey
 import app.mealtracker.ui.history.KeyShape
 import app.mealtracker.ui.history.WeightChart
+import app.mealtracker.ui.history.WaistChart
+import app.mealtracker.ui.history.HeartRateChart
+import app.mealtracker.ui.history.waistReadout
+import app.mealtracker.ui.history.heartRateReadout
+import app.mealtracker.ui.common.display
+import app.mealtracker.data.db.HeartRateSource
+import androidx.compose.material3.HorizontalDivider
 import app.mealtracker.ui.history.barReadout
 import app.mealtracker.ui.history.weightReadout
 import app.mealtracker.ui.theme.Section
@@ -101,6 +108,8 @@ fun HomeScreen(
     photoPath: (String) -> String? = { null },
     today: LocalDate = LocalDate.now(),
     initialPage: Int = 0,
+    onLogWaist: () -> Unit = {},
+    onHeartRate: () -> Unit = {},
 ) {
     val pages = HomePage.entries
     val pager = rememberPagerState(initialPage = initialPage) { pages.size }
@@ -162,8 +171,8 @@ fun HomeScreen(
                         when (page) {
                             HomePage.CALORIES -> CaloriesPage(state)
                             HomePage.MEALS -> MealsPage(state, onAddMeal, onOpenMeal, photoPath)
-                            HomePage.ACTIVITY -> ActivitiesPage(state, onActivities)
-                            HomePage.WEIGHT -> WeightPage(state, onLogWeight)
+                            HomePage.ACTIVITY -> ActivitiesPage(state, onActivities, onHeartRate, today)
+                            HomePage.WEIGHT -> WeightPage(state, onLogWeight, onLogWaist, today)
                             HomePage.HISTORY -> HistoryPage(state, onHistory, onAiTest)
                         }
                     }
@@ -316,9 +325,10 @@ private fun MealsPage(state: HomeState, onAddMeal: () -> Unit, onOpenMeal: (Long
 }
 
 private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM")
 
 @Composable
-private fun ActivitiesPage(state: HomeState, onActivities: () -> Unit) {
+private fun ActivitiesPage(state: HomeState, onActivities: () -> Unit, onHeartRate: () -> Unit, today: LocalDate) {
     BigNumber("+ " + kcal(state.activities.sumOf { it.kcal }), "added to today's allowance")
     Button(onClick = onActivities, modifier = Modifier.fillMaxWidth()) { Text("Log activity") }
     if (state.activities.isEmpty()) Text("Nothing logged yet today.", style = MaterialTheme.typography.bodySmall)
@@ -331,10 +341,41 @@ private fun ActivitiesPage(state: HomeState, onActivities: () -> Unit) {
             Text(kcal(a.kcal), style = MaterialTheme.typography.titleSmall)
         }
     }
+    SubHeading("Resting heart rate")
+    val hr = state.restingHeartRate
+    if (hr == null) {
+        Text(
+            "None yet. Type or say it, or it comes from your band if it records heart rate.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+    } else {
+        val day = LocalDate.ofEpochDay(hr.epochDay)
+        val avg = state.history?.heartRateAverage?.lastOrNull()?.takeIf { it.date == day }
+        BigNumber(
+            "${hr.bpm} bpm",
+            listOfNotNull(
+                day.display(today),
+                when (hr.source) {
+                    HeartRateSource.MANUAL -> "entered"
+                    HeartRateSource.BAND -> "from your band"
+                    HeartRateSource.BAND_ESTIMATE -> "estimated from your band"
+                },
+                avg?.let { "7-day average %.0f".format(it.value) },
+            ).joinToString(" · "),
+        )
+    }
+    OutlinedButton(onClick = onHeartRate, modifier = Modifier.fillMaxWidth().testTag("heartRate")) { Text("Log heart rate") }
+}
+
+/** A heading for a second topic inside a card. */
+@Composable
+private fun SubHeading(text: String) {
+    HorizontalDivider(Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f))
+    Text(text, style = MaterialTheme.typography.titleMedium)
 }
 
 @Composable
-private fun WeightPage(state: HomeState, onLogWeight: () -> Unit) {
+private fun WeightPage(state: HomeState, onLogWeight: () -> Unit, onLogWaist: () -> Unit, today: LocalDate) {
     val unit = state.settings.units.weight
     val goal = state.settings.goal
     state.latestWeight?.let { BigNumber(UnitConversions.formatWeight(it.weightKg, unit), "latest weigh-in") }
@@ -359,6 +400,34 @@ private fun WeightPage(state: HomeState, onLogWeight: () -> Unit) {
         )
     }
     Button(onClick = onLogWeight, modifier = Modifier.fillMaxWidth()) { Text("Log weight") }
+    SubHeading("Waist")
+    val lengthUnit = state.settings.units.height
+    val waist = state.latestWaist
+    if (waist == null) {
+        Text("No measurements yet. Measure round your middle, level with your belly button.", style = MaterialTheme.typography.bodySmall)
+    } else {
+        val first = state.firstWaist
+        val change = first?.takeIf { it.id != waist.id }?.let { waist.waistCm - it.waistCm }
+        BigNumber(
+            UnitConversions.formatLength(waist.waistCm, lengthUnit),
+            listOfNotNull(
+                LocalDate.ofEpochDay(waist.epochDay).display(today),
+                change?.let {
+                    (if (it < 0) "−" else "+") + UnitConversions.formatLength(abs(it), lengthUnit) +
+                        " since " + SHORT_DATE.format(LocalDate.ofEpochDay(first.epochDay))
+                },
+            ).joinToString(" · "),
+        )
+        state.settings.profile.heightCm?.let { h ->
+            val ratio = waist.waistCm / h
+            Text(
+                "Waist-to-height ratio %.2f. ".format(ratio) +
+                    if (ratio < 0.5) "Below 0.5, as advised." else "The usual advice is to keep it below 0.5 (half your height).",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+    OutlinedButton(onClick = onLogWaist, modifier = Modifier.fillMaxWidth().testTag("logWaist")) { Text("Log waist") }
 }
 
 @Composable
@@ -384,6 +453,19 @@ private fun HistoryPage(state: HomeState, onHistory: () -> Unit, onAiTest: () ->
                 ChartKey(listOf("Eaten" to KeyShape.BAR, "Target" to KeyShape.REFERENCE))
                 CalorieChart(h, selected = null, onSelect = null, height = 160.dp)
             }
+        }
+    }
+    if (h != null && h.waists.isNotEmpty()) {
+        MiniChart("Waist, last 30 days", onHistory) {
+            Text(waistReadout(h, h.waists.last().date, state.settings.units.height), style = MaterialTheme.typography.bodySmall)
+            WaistChart(h, state.settings.units.height, selected = null, onSelect = null, height = 140.dp)
+        }
+    }
+    if (h != null && h.heartRates.isNotEmpty()) {
+        MiniChart("Resting heart rate, last 30 days", onHistory) {
+            Text(heartRateReadout(h, h.heartRates.last().date), style = MaterialTheme.typography.bodySmall)
+            ChartKey(listOf("Daily" to KeyShape.DOT, "7-day average" to KeyShape.LINE))
+            HeartRateChart(h, selected = null, onSelect = null, height = 140.dp)
         }
     }
     Button(onClick = onHistory, modifier = Modifier.fillMaxWidth().testTag("history")) { Text("All history and charts") }
@@ -472,11 +554,29 @@ private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(Pa
                     }
                     val meals = (0 until 30L).filter { it % 6 != 5L }.map { app.mealtracker.data.db.DayKcal(t - it, 1500.0 + (it * 137 % 600)) }
                     val acts = (0 until 30L).filter { it % 7 < 5L }.map { app.mealtracker.data.db.DayKcal(t - it, 170.0) }
-                    app.mealtracker.history.HistoryBuilder.build(settings, weights, meals, acts, app.mealtracker.history.HistoryRange.MONTH, today)
+                    app.mealtracker.history.HistoryBuilder.build(
+                        settings, weights, meals, acts, app.mealtracker.history.HistoryRange.MONTH, today,
+                        previewWaists(t), previewHeartRates(t),
+                    )
                 },
+                latestWaist = previewWaists(today.toEpochDay()).last(),
+                firstWaist = previewWaists(today.toEpochDay()).first(),
+                restingHeartRate = previewHeartRates(today.toEpochDay()).last(),
             ),
             onEditProfile = {}, onBackup = {}, onLogWeight = {}, onActivities = {}, onAddMeal = {}, onOpenMeal = {}, onAiTest = {}, onHistory = {},
             today = today, initialPage = page,
         )
     }
+}
+
+// Fictional example data for the previews: a waist measured weekly, a band resting heart rate most days.
+internal fun previewWaists(t: Long) = (0..4L).map {
+    app.mealtracker.data.db.WaistEntry(id = it + 1, epochDay = t - 28 + it * 7, timestamp = 0, waistCm = 97.0 - it * 0.6 - (if (it == 2L) 0.4 else 0.0))
+}
+
+internal fun previewHeartRates(t: Long) = (0 until 30L).filter { it % 9 != 4L }.map {
+    app.mealtracker.data.db.RestingHeartRate(
+        epochDay = t - 29 + it, timestamp = 0, bpm = 64 - (it / 8).toInt() + listOf(0, 2, -1, 1, -2)[(it % 5).toInt()],
+        source = app.mealtracker.data.db.HeartRateSource.BAND,
+    )
 }

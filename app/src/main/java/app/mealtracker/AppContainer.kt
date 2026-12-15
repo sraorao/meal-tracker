@@ -79,6 +79,8 @@ class AppContainer(context: Context) {
     /** Read-only Health Connect access, for band workouts. */
     val health: HealthSource by lazy { HealthConnectSource(appContext) }
 
+    val heartRateSync by lazy { app.mealtracker.health.HeartRateSync(health, database.bodyDao()) }
+
     val stepSync by lazy {
         app.mealtracker.health.StepSync(health, database.activityDao(), activityLogger, settings)
     }

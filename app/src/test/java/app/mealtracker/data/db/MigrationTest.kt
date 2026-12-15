@@ -48,7 +48,7 @@ class MigrationTest {
         db.close()
     }
 
-    @Test fun version1To2KeepsActivitiesAndAddsBandTable() = runBlocking {
+    @Test fun version1UpgradesKeepingDataAndAddsNewTables() = runBlocking {
         val file = context.getDatabasePath("migrate.db").also { it.parentFile!!.mkdirs(); it.delete() }
         createVersion1(file)
 
@@ -60,7 +60,12 @@ class MigrationTest {
         assertEquals(70.0, db.weightDao().latest()!!.weightKg, 0.0)
         db.activityDao().dismiss(DismissedWorkout("abc", 1))
         assertEquals(listOf("abc"), db.activityDao().dismissedIds())
-        assertEquals(2, db.openHelper.readableDatabase.version)
+        // 2 -> 3: waist and resting heart rate tables.
+        db.bodyDao().insertWaist(WaistEntry(epochDay = 20436, timestamp = 2, waistCm = 90.0))
+        db.bodyDao().insertHeartRate(RestingHeartRate(epochDay = 20436, timestamp = 3, bpm = 60))
+        assertEquals(90.0, db.bodyDao().allWaists().single().waistCm, 0.0)
+        assertEquals(60, db.bodyDao().allHeartRates().single().bpm)
+        assertEquals(3, db.openHelper.readableDatabase.version)
         db.close()
     }
 }

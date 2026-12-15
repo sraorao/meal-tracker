@@ -84,6 +84,13 @@ class BackupManagerTest {
             ActivityEntry(epochDay = 20436, timestamp = 5, description = "Cycle to work", met = 6.8, minutes = 25, kcal = 170.0, presetId = presetId, source = ActivitySource.PRESET_AUTO),
         )
         old.db.activityDao().dismiss(app.mealtracker.data.db.DismissedWorkout("hc-123", 9))
+        old.db.bodyDao().insertWaist(app.mealtracker.data.db.WaistEntry(epochDay = 20436, timestamp = 6, waistCm = 84.5))
+        old.db.bodyDao().insertHeartRate(
+            app.mealtracker.data.db.RestingHeartRate(
+                epochDay = 20436, timestamp = 7, bpm = 61,
+                source = app.mealtracker.data.db.HeartRateSource.BAND, externalId = "rhr:2026-12-14",
+            ),
+        )
         assertTrue(mealId > 0)
     }
 
@@ -92,7 +99,7 @@ class BackupManagerTest {
     @Test fun exportThenRestoreOnAnotherPhone() = runBlocking {
         val (name, counts) = old.backup.export(FileFolder(usb))
         assertEquals("MealTracker-backup-2026-12-14", name)
-        assertEquals(BackupCounts(weights = 2, meals = 2, mealItems = 2, activityPresets = 1, activityEntries = 1, photos = 1), counts)
+        assertEquals(BackupCounts(weights = 2, meals = 2, mealItems = 2, activityPresets = 1, activityEntries = 1, photos = 1, waists = 1, restingHeartRates = 1), counts)
         val dir = File(usb, name)
         assertEquals(setOf("manifest.json", "data.json", "settings.json", "photos"), dir.list()!!.toSet())
         assertEquals(listOf("meal-a.jpg"), File(dir, "photos").list()!!.toList())
@@ -113,6 +120,8 @@ class BackupManagerTest {
         assertEquals(old.db.activityDao().allPresets(), new.db.activityDao().allPresets())
         assertEquals(old.db.activityDao().allEntries(), new.db.activityDao().allEntries())
         assertEquals(listOf("hc-123"), new.db.activityDao().dismissedIds())
+        assertEquals(old.db.bodyDao().allWaists(), new.db.bodyDao().allWaists())
+        assertEquals(old.db.bodyDao().allHeartRates(), new.db.bodyDao().allHeartRates())
         assertEquals(settings, new.settings.current())
         assertEquals(listOf("meal-a.jpg"), new.photoDir.list()!!.toList())
         assertTrue(File(new.photoDir, "meal-a.jpg").readBytes().contentEquals(byteArrayOf(9, 8, 7)))

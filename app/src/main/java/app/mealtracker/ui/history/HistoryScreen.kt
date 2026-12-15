@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.mealtracker.data.settings.HeightUnit
 import app.mealtracker.data.settings.WeightUnit
 import app.mealtracker.domain.CalorieEngine
 import app.mealtracker.domain.UnitConversions
@@ -57,7 +58,10 @@ fun HistoryScreen(vm: HistoryViewModel, onBack: () -> Unit, onOpenDay: (LocalDat
         },
     ) { padding ->
         val s = state ?: return@Scaffold
-        HistoryContent(s.history, s.settings.units.weight, range, { vm.range.value = it }, onOpenDay, Modifier.padding(padding))
+        HistoryContent(
+            s.history, s.settings.units.weight, range, { vm.range.value = it }, onOpenDay, Modifier.padding(padding),
+            lengthUnit = s.settings.units.height,
+        )
     }
 }
 
@@ -69,8 +73,11 @@ fun HistoryContent(
     onRange: (HistoryRange) -> Unit,
     onOpenDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    lengthUnit: HeightUnit = HeightUnit.CM,
 ) {
     var weightDay by rememberSaveable(range) { mutableStateOf<Long?>(null) }
+    var waistDay by rememberSaveable(range) { mutableStateOf<Long?>(null) }
+    var heartDay by rememberSaveable(range) { mutableStateOf<Long?>(null) }
     var barIndex by rememberSaveable(range) { mutableStateOf<Int?>(null) }
     val listed = remember(h) { h.days.filter { it.hasData }.reversed() }
 
@@ -110,10 +117,34 @@ fun HistoryContent(
                 }
             }
         }
+        item {
+            ChartCard("Waist") {
+                if (h.waists.isEmpty()) {
+                    Text("No waist measurements in this period.", style = MaterialTheme.typography.bodySmall)
+                } else {
+                    val selected = waistDay?.let(LocalDate::ofEpochDay)
+                    Text(waistReadout(h, selected ?: h.waists.last().date, lengthUnit), style = MaterialTheme.typography.bodyMedium)
+                    ChartKey(listOfNotNull("Measurements" to KeyShape.DOT, h.waistGuideCm?.let { "Half your height" to KeyShape.REFERENCE }))
+                    WaistChart(h, lengthUnit, selected, onSelect = { waistDay = it.toEpochDay() }, Modifier.testTag("waistChart"))
+                }
+            }
+        }
+        item {
+            ChartCard("Resting heart rate") {
+                if (h.heartRates.isEmpty()) {
+                    Text("No resting heart rates in this period.", style = MaterialTheme.typography.bodySmall)
+                } else {
+                    val selected = heartDay?.let(LocalDate::ofEpochDay)
+                    Text(heartRateReadout(h, selected ?: h.heartRates.last().date), style = MaterialTheme.typography.bodyMedium)
+                    ChartKey(listOf("Daily" to KeyShape.DOT, "7-day average" to KeyShape.LINE))
+                    HeartRateChart(h, selected, onSelect = { heartDay = it.toEpochDay() }, Modifier.testTag("heartRateChart"))
+                }
+            }
+        }
         item { Text("Days", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp)) }
         if (listed.isEmpty()) item { Text("Nothing logged in this period.", style = MaterialTheme.typography.bodySmall) }
         items(listed, key = { it.date.toEpochDay() }) { d ->
-            DayRow(d, unit, onClick = { onOpenDay(d.date) })
+            DayRow(d, unit, lengthUnit, onClick = { onOpenDay(d.date) })
             HorizontalDivider()
         }
         item { Text("") }
@@ -126,6 +157,23 @@ internal fun weightReadout(h: History, date: LocalDate, unit: WeightUnit): Strin
     return DAY.format(date) + ": " + listOfNotNull(
         weighIn?.let { "weighed ${UnitConversions.formatWeight(it.kg, unit)}" } ?: "no weigh-in",
         avg?.let { "7-day average ${UnitConversions.formatWeight(it.kg, unit)}" },
+    ).joinToString(" · ")
+}
+
+internal fun waistReadout(h: History, date: LocalDate, unit: HeightUnit): String {
+    val m = h.waists.firstOrNull { it.date == date }
+    val ratio = m?.let { w -> h.waistGuideCm?.let { w.value / (it * 2) } }
+    return DAY.format(date) + ": " + (m?.let {
+        UnitConversions.formatLength(it.value, unit) + (ratio?.let { r -> " · waist-to-height %.2f".format(r) } ?: "")
+    } ?: "no measurement")
+}
+
+internal fun heartRateReadout(h: History, date: LocalDate): String {
+    val d = h.heartRates.firstOrNull { it.date == date }
+    val avg = h.heartRateAverage.firstOrNull { it.date == date }
+    return DAY.format(date) + ": " + listOfNotNull(
+        d?.let { "${it.value.toInt()} bpm" } ?: "no reading",
+        avg?.let { "7-day average %.0f bpm".format(it.value) },
     ).joinToString(" · ")
 }
 
@@ -160,7 +208,7 @@ private fun ChartCard(title: String, content: @Composable () -> Unit) {
 
 /** A row of the day list: the chart's table view. */
 @Composable
-private fun DayRow(d: DaySummary, unit: WeightUnit, onClick: () -> Unit) {
+private fun DayRow(d: DaySummary, unit: WeightUnit, lengthUnit: HeightUnit, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp).testTag("day${d.date}")) {
         Row(Modifier.fillMaxWidth()) {
             Text(d.date.display(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
@@ -172,12 +220,14 @@ private fun DayRow(d: DaySummary, unit: WeightUnit, onClick: () -> Unit) {
         val details = listOfNotNull(
             d.weightKg?.let { UnitConversions.formatWeight(it, unit) },
             d.activityKcal.takeIf { it > 0 }?.let { "activities + ${kcal(it)}" },
+            d.waistCm?.let { "waist ${UnitConversions.formatLength(it, lengthUnit)}" },
+            d.restingBpm?.let { "resting $it bpm" },
         )
         if (details.isNotEmpty()) Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, heightDp = 1300)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, heightDp = 1900)
 @Composable
 private fun HistoryPreview() {
     val today = LocalDate.of(2026, 12, 14)
@@ -193,7 +243,10 @@ private fun HistoryPreview() {
     }
     val meals = (0 until 30L).filter { it % 6 != 5L }.map { app.mealtracker.data.db.DayKcal(t - it, 1500.0 + (it * 137 % 600)) }
     val acts = (0 until 30L).filter { it % 7 < 5L }.map { app.mealtracker.data.db.DayKcal(t - it, 170.0) }
-    val h = app.mealtracker.history.HistoryBuilder.build(settings, weights, meals, acts, HistoryRange.MONTH, today)
+    val h = app.mealtracker.history.HistoryBuilder.build(
+        settings, weights, meals, acts, HistoryRange.MONTH, today,
+        app.mealtracker.ui.home.previewWaists(t), app.mealtracker.ui.home.previewHeartRates(t),
+    )
     app.mealtracker.ui.theme.MealTrackerTheme { app.mealtracker.ui.theme.SectionTheme(app.mealtracker.ui.theme.Section.HISTORY) {
         androidx.compose.material3.Surface {
             HistoryContent(h, WeightUnit.KG, HistoryRange.MONTH, {}, {})

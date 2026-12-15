@@ -7,6 +7,9 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.metadata.DataOrigin
@@ -31,6 +34,8 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
         HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class),
         HealthPermission.getReadPermission(DistanceRecord::class),
+        HealthPermission.getReadPermission(RestingHeartRateRecord::class),
+        HealthPermission.getReadPermission(HeartRateRecord::class),
     )
 
     override fun availability(): HealthAvailability = when (HealthConnectClient.getSdkStatus(context)) {
@@ -41,17 +46,30 @@ class HealthConnectSource(private val context: Context) : HealthSource {
 
     override suspend fun granted(): Set<String> = client.permissionController.getGrantedPermissions()
 
-    override suspend fun workouts(from: Instant, to: Instant): List<BandWorkout> {
-        val sessions = mutableListOf<ExerciseSessionRecord>()
+    /** Every record of a type in the time range, across pages. */
+    private suspend fun <T : Record> readAll(type: kotlin.reflect.KClass<T>, from: Instant, to: Instant): List<T> {
+        val records = mutableListOf<T>()
         var page: String? = null
         do {
-            val response = client.readRecords(
-                ReadRecordsRequest(ExerciseSessionRecord::class, TimeRangeFilter.between(from, to), pageToken = page),
-            )
-            sessions += response.records
+            val response = client.readRecords(ReadRecordsRequest(type, TimeRangeFilter.between(from, to), pageToken = page))
+            records += response.records
             page = response.pageToken
         } while (page != null)
+        return records
+    }
 
+    override suspend fun restingHeartRates(from: Instant, to: Instant): List<HeartReading> =
+        runCatching { readAll(RestingHeartRateRecord::class, from, to).map { HeartReading(it.time, it.beatsPerMinute) } }
+            .getOrDefault(emptyList())
+
+    override suspend fun heartRateSamples(from: Instant, to: Instant): List<HeartReading> =
+        runCatching {
+            readAll(HeartRateRecord::class, from, to).flatMap { r -> r.samples.map { HeartReading(it.time, it.beatsPerMinute) } }
+                .filter { !it.time.isBefore(from) && it.time.isBefore(to) }
+        }.getOrDefault(emptyList())
+
+    override suspend fun workouts(from: Instant, to: Instant): List<BandWorkout> {
+        val sessions = readAll(ExerciseSessionRecord::class, from, to)
         return sessions.map { s ->
             val origin = s.metadata.dataOrigin
             BandWorkout(
@@ -82,7 +100,9 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         val active = sum(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, from, to, null)?.inKilocalories
         val workouts = runCatching { workouts(from, to) }.getOrDefault(emptyList())
         sources += workouts.map { it.origin }
-        DayCheck(d, steps, active, workouts.size, sources)
+        val resting = restingHeartRates(from, to)
+        val samples = heartRateSamples(from, to)
+        DayCheck(d, steps, active, workouts.size, sources, resting.maxByOrNull { it.time }?.bpm, samples.size)
     }
 
     /** One aggregate, or null if there's no data or no permission for it. */

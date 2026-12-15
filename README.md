@@ -3,7 +3,7 @@
 A personal, local-first Android app for estimating meal calories from photos (including kitchen-scale readings), logging activities and weight by text or voice, and tracking progress towards a target weight.
 
 - Meal photos are analysed by the **Claude** or **ChatGPT** app already installed on the phone, using a share-and-paste-back round trip. The app itself has no internet permission.
-- Workouts recorded on a fitness band can be added from Android's Health Connect (read-only), e.g. via Gadgetbridge.
+- Workouts, steps and resting heart rate recorded on a fitness band can be read from Android's Health Connect (read-only), e.g. via Gadgetbridge.
 - All data stays on the phone. Backup and restore use a single folder you can copy to a new phone.
 
 ![The five Today cards and how a meal is logged](docs/images/overview.png)
@@ -12,7 +12,7 @@ A personal, local-first Android app for estimating meal calories from photos (in
 
 See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap. Progress is tracked with [Beads](https://github.com/steveyegge/beads): run `bd ready` to see what to work on next.
 
-Status: development releases (0.1.x). v0.1.8 has first-run setup, the calorie target and its breakdown, meal logging via Claude or ChatGPT (photo and/or spoken or typed description) or by hand, weight logging, activity logging (by text or speech, plus default activities), single-folder backup and restore, and history with weight and calorie charts.
+Status: development releases (0.1.x). The app has first-run setup, the calorie target and its breakdown, meal logging via Claude or ChatGPT (photo and/or spoken or typed description) or by hand, weight, waist and resting heart rate logging, activity logging (by text or speech, plus default activities), single-folder backup and restore, automatic backup, and history with weight, calorie, waist and heart rate charts.
 
 ## Installing on your phone
 

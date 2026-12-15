@@ -35,10 +35,12 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.mealtracker.data.settings.HeightUnit
 import app.mealtracker.data.settings.WeightUnit
 import app.mealtracker.domain.UnitConversions
 import app.mealtracker.history.CalorieBar
 import app.mealtracker.history.History
+import app.mealtracker.history.ValuePoint
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -182,42 +184,117 @@ fun WeightChart(
     modifier: Modifier = Modifier,
     height: Dp = 200.dp,
 ) {
-    val ink = chartInk()
-    val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelSmall.copy(color = ink.text)
     val display: (Double) -> Double = { kg -> if (unit == WeightUnit.KG) kg else UnitConversions.kgToLb(kg) }
-
-    val values = (h.weighIns.map { it.kg } + h.average.map { it.kg } + listOfNotNull(h.targetWeightKg)).map(display)
-    val ticks = remember(values) { niceTicks(values.min() - 0.5, values.max() + 0.5) }
-    val labelWidth = remember(ticks) { ticks.maxOf { measurer.measure(tickLabel(it), style).size.width } }
-    val span = max(1L, ChronoUnit.DAYS.between(h.from, h.to)).toFloat()
     val target = h.targetWeightKg
-
-    fun plotFor(w: Float, hgt: Float, density: Float) = Plot(
-        left = labelWidth + 10 * density, top = 18 * density, right = w - 6 * density,
-        bottom = hgt - 22 * density, lo = ticks.first(), hi = ticks.last(),
-    )
-    fun xOf(plot: Plot, d: LocalDate) = plot.left + ChronoUnit.DAYS.between(h.from, d) / span * plot.width
-    fun dateAt(plot: Plot, x: Float): LocalDate =
-        h.from.plusDays(((x - plot.left) / plot.width * span).roundToInt().coerceIn(0, span.toInt()).toLong())
-
     val described = buildString {
         append("Weight chart, ${h.range.label}. ")
         h.weighIns.firstOrNull()?.let { append("From ${UnitConversions.formatWeight(it.kg, unit)}") }
         h.weighIns.lastOrNull()?.let { append(" to ${UnitConversions.formatWeight(it.kg, unit)}. ") }
         target?.let { append("Target ${UnitConversions.formatWeight(it, unit)}.") }
     }
+    TrendChart(
+        from = h.from, to = h.to,
+        dots = h.weighIns.map { ValuePoint(it.date, display(it.kg)) },
+        line = h.average.map { ValuePoint(it.date, display(it.kg)) },
+        reference = target?.let { display(it) to "Target ${UnitConversions.formatWeight(it, unit)}" },
+        described = described, selected = selected, onSelect = onSelect, modifier = modifier, height = height,
+    )
+}
+
+/** Waist measurements (dots, joined) and half your height (dashed). */
+@Composable
+fun WaistChart(
+    h: History,
+    unit: HeightUnit,
+    selected: LocalDate?,
+    onSelect: ((LocalDate) -> Unit)?,
+    modifier: Modifier = Modifier,
+    height: Dp = 200.dp,
+) {
+    val display: (Double) -> Double = { cm -> if (unit == HeightUnit.CM) cm else cm / UnitConversions.CM_PER_INCH }
+    val described = buildString {
+        append("Waist chart, ${h.range.label}. ")
+        h.waists.firstOrNull()?.let { append("From ${UnitConversions.formatLength(it.value, unit)}") }
+        h.waists.lastOrNull()?.let { append(" to ${UnitConversions.formatLength(it.value, unit)}. ") }
+        h.waistGuideCm?.let { append("Half your height is ${UnitConversions.formatLength(it, unit)}.") }
+    }
+    TrendChart(
+        from = h.from, to = h.to,
+        dots = h.waists.map { ValuePoint(it.date, display(it.value)) },
+        joinDots = true,
+        reference = h.waistGuideCm?.let { display(it) to "Half your height ${UnitConversions.formatLength(it, unit)}" },
+        described = described, selected = selected, onSelect = onSelect, modifier = modifier, height = height,
+    )
+}
+
+/** Daily resting heart rate (dots) and its 7-day average (line). */
+@Composable
+fun HeartRateChart(
+    h: History,
+    selected: LocalDate?,
+    onSelect: ((LocalDate) -> Unit)?,
+    modifier: Modifier = Modifier,
+    height: Dp = 200.dp,
+) {
+    val described = buildString {
+        append("Resting heart rate chart, ${h.range.label}. ")
+        h.heartRates.firstOrNull()?.let { append("From ${it.value.roundToInt()} bpm") }
+        h.heartRates.lastOrNull()?.let { append(" to ${it.value.roundToInt()} bpm.") }
+    }
+    TrendChart(
+        from = h.from, to = h.to, dots = h.heartRates, line = h.heartRateAverage, padding = 2.0,
+        described = described, selected = selected, onSelect = onSelect, modifier = modifier, height = height,
+    )
+}
+
+/**
+ * Values over time: [dots] for readings (optionally joined), [line] for an average (broken where
+ * a day has none), and an optional dashed [reference] (value, label). Values are in display units.
+ */
+@Composable
+fun TrendChart(
+    from: LocalDate,
+    to: LocalDate,
+    dots: List<ValuePoint>,
+    described: String,
+    selected: LocalDate?,
+    onSelect: ((LocalDate) -> Unit)?,
+    modifier: Modifier = Modifier,
+    line: List<ValuePoint> = emptyList(),
+    joinDots: Boolean = false,
+    reference: Pair<Double, String>? = null,
+    padding: Double = 0.5,
+    height: Dp = 200.dp,
+) {
+    val ink = chartInk()
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelSmall.copy(color = ink.text)
+
+    val values = dots.map { it.value } + line.map { it.value } + listOfNotNull(reference?.first)
+    val ticks = remember(values) {
+        if (values.isEmpty()) niceTicks(0.0, 1.0) else niceTicks(values.min() - padding, values.max() + padding)
+    }
+    val labelWidth = remember(ticks) { ticks.maxOf { measurer.measure(tickLabel(it), style).size.width } }
+    val span = max(1L, ChronoUnit.DAYS.between(from, to)).toFloat()
+
+    fun plotFor(w: Float, hgt: Float, density: Float) = Plot(
+        left = labelWidth + 10 * density, top = 18 * density, right = w - 6 * density,
+        bottom = hgt - 22 * density, lo = ticks.first(), hi = ticks.last(),
+    )
+    fun xOf(plot: Plot, d: LocalDate) = plot.left + ChronoUnit.DAYS.between(from, d) / span * plot.width
+    fun dateAt(plot: Plot, x: Float): LocalDate =
+        from.plusDays(((x - plot.left) / plot.width * span).roundToInt().coerceIn(0, span.toInt()).toLong())
 
     Canvas(
         modifier.fillMaxWidth().height(height)
             .semantics { contentDescription = described }
             .then(
                 if (onSelect == null) Modifier else Modifier
-                    .pointerInput(h) {
+                    .pointerInput(from, to, labelWidth) {
                         val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
                         detectTapGestures { onSelect(dateAt(p, it.x)) }
                     }
-                    .pointerInput(h) {
+                    .pointerInput(from, to, labelWidth) {
                         val p = plotFor(size.width.toFloat(), size.height.toFloat(), density)
                         detectHorizontalDragGestures { change, _ -> onSelect(dateAt(p, change.position.x)) }
                     },
@@ -225,31 +302,41 @@ fun WeightChart(
     ) {
         val plot = plotFor(size.width, size.height, density)
         axes(plot, ticks, ink, measurer, style)
-        dateLabels(plot, h.from, h.to, { xOf(plot, it) }, measurer, style)
+        dateLabels(plot, from, to, { xOf(plot, it) }, measurer, style)
 
-        target?.let {
-            val y = plot.y(display(it))
+        reference?.let { (value, label) ->
+            val y = plot.y(value)
             drawLine(ink.reference, Offset(plot.left, y), Offset(plot.right, y), 1.5.dp.toPx(), pathEffect = dash(density))
-            referenceLabel(plot, y, "Target ${UnitConversions.formatWeight(it, unit)}", ink, measurer, style)
+            referenceLabel(plot, y, label, ink, measurer, style)
         }
 
-        // 7-day average: broken where there is no weigh-in in the window.
+        // Average: broken where there is no reading in the window.
         val path = Path()
         var prev: LocalDate? = null
-        h.average.forEach { p ->
-            val o = Offset(xOf(plot, p.date), plot.y(display(p.kg)))
+        line.forEach { p ->
+            val o = Offset(xOf(plot, p.date), plot.y(p.value))
             if (prev != null && prev!!.plusDays(1) == p.date) path.lineTo(o.x, o.y) else path.moveTo(o.x, o.y)
             prev = p.date
         }
         drawPath(path, ink.series1, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+
+        // Occasional readings (e.g. waist): one series, dots joined by a line in the same colour.
+        if (joinDots && dots.size > 1) {
+            val joined = Path()
+            dots.forEachIndexed { i, p ->
+                val o = Offset(xOf(plot, p.date), plot.y(p.value))
+                if (i == 0) joined.moveTo(o.x, o.y) else joined.lineTo(o.x, o.y)
+            }
+            drawPath(joined, ink.series2, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
 
         selected?.let { d ->
             val x = xOf(plot, d)
             drawLine(ink.text, Offset(x, plot.top), Offset(x, plot.bottom), 1f)
         }
 
-        h.weighIns.forEach { p ->
-            val o = Offset(xOf(plot, p.date), plot.y(display(p.kg)))
+        dots.forEach { p ->
+            val o = Offset(xOf(plot, p.date), plot.y(p.value))
             drawCircle(ink.surface, 6.dp.toPx(), o)
             drawCircle(ink.series2, 4.dp.toPx(), o)
         }

@@ -40,9 +40,9 @@ titles = ['Meals', 'Calories', 'Activity', 'Weight', 'History']
 caps = [
     'Snap your plate (a kitchen scale in the photo is read too), or type or speak a description. Claude or ChatGPT estimates the calories.',
     'What you can still eat today. The target comes from your height, weight, age and goal, plus today\'s activity. Each step is shown.',
-    'Type or say what you did, e.g. "40 minutes brisk walking", or tap a preset. Steps and workouts from your fitness band are added too.',
-    'Type or say your weight in kg, lb or stone. The bar shows how far you are from your start weight to your target.',
-    'Weight and calories over the last 30 days. Tap a chart for 90 days, a year or all time, and every day\'s meals.',
+    'Type or say what you did, e.g. "40 minutes brisk walking", or tap a preset. Band steps, workouts and resting heart rate come in too.',
+    'Type or say your weight (kg, lb or stone) and waist (cm or inches). See progress to your target and your waist-to-height ratio.',
+    'Weight, calories, waist and resting heart rate over 30 days. Tap a chart for 90 days, a year or all time, and every day\'s meals.',
 ]
 for i in range(cols):
     x = GAP + i * (W_SHOT + GAP); y = HEAD

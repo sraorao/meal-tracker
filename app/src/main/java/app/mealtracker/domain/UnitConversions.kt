@@ -44,6 +44,12 @@ object UnitConversions {
         HeightUnit.FEET_INCHES -> cmToFtIn(cm).let { (ft, inch) -> "$ft ft ${num(inch)} in" }
     }
 
+    /** Waist and other body measurements: cm, or inches alongside feet-and-inches heights. */
+    fun formatLength(cm: Double, unit: HeightUnit): String = when (unit) {
+        HeightUnit.CM -> "${num(cm)} cm"
+        HeightUnit.FEET_INCHES -> "${num(cm / CM_PER_INCH)} in"
+    }
+
     /** One decimal place, without a trailing ".0". */
     fun num(x: Double): String {
         val r = (x * 10).roundToInt() / 10.0

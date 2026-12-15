@@ -52,6 +52,7 @@ class BandViewModel(
     private val dao: ActivityDao,
     private val stepSync: StepSync? = null,
     private val settings: SettingsRepository? = null,
+    private val heartRateSync: app.mealtracker.health.HeartRateSync? = null,
     private val today: () -> LocalDate = { LocalDate.now() },
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModel() {
@@ -66,6 +67,11 @@ class BandViewModel(
     var error by mutableStateOf<String?>(null); private set
     var check by mutableStateOf<List<DayCheck>?>(null); private set
     var grantedCount by mutableStateOf(0); private set
+    /** What the band gave for resting heart rate on recent days, newest first. */
+    var restingDays by mutableStateOf<List<app.mealtracker.health.HeartRateSync.DayRate>>(emptyList()); private set
+
+    /** Some permissions (e.g. heart rate, added later) haven't been allowed yet. */
+    val missingPermissions: Boolean get() = grantedCount < source.permissions.size
 
     val permissions: Set<String> get() = source.permissions
 
@@ -105,6 +111,7 @@ class BandViewModel(
                 stepsToday = source.steps(day.atStartOfDay(zone).toInstant(), to)
                 settings?.let { stepSettings = it.current().steps }
                 stepSync?.let { stepDays = it.sync(day) }
+                heartRateSync?.let { restingDays = it.sync(day) }
                 error = null
                 status = BandStatus.READY
             } catch (e: Exception) {
@@ -170,7 +177,7 @@ class BandViewModel(
         check?.forEach { d ->
             appendLine(
                 "${d.date}: steps ${d.steps ?: "–"}, active ${d.activeKcal?.let { "%.0f kcal".format(it) } ?: "–"}, " +
-                    "workouts ${d.workouts}" + if (d.sources.isEmpty()) "" else " (from ${d.sources.joinToString()})",
+                    "workouts ${d.workouts}, resting HR ${d.restingBpm ?: "–"}, HR readings ${d.heartRateReadings}" + if (d.sources.isEmpty()) "" else " (from ${d.sources.joinToString()})",
             )
         }
     }.trimEnd()

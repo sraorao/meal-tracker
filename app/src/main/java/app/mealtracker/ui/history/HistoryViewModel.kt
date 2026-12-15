@@ -30,19 +30,27 @@ class HistoryViewModel(
     meals: MealDao,
     activities: ActivityDao,
     today: LocalDate = LocalDate.now(),
+    body: app.mealtracker.data.db.BodyDao? = null,
 ) : ViewModel() {
     val range = MutableStateFlow(HistoryRange.MONTH)
 
     private val end = today.toEpochDay()
 
-    val state: StateFlow<HistoryState?> = combine(
-        settings.settings,
+    private val bodyReadings = combine(
+        body?.observeWaists() ?: kotlinx.coroutines.flow.flowOf(emptyList()),
+        body?.observeHeartRates() ?: kotlinx.coroutines.flow.flowOf(emptyList()),
+    ) { w, hr -> w to hr }
+
+    private val records = combine(
         weights.observeAll(),
         meals.observeDailyKcal(0, end),
         activities.observeDailyKcal(0, end),
-        range,
-    ) { s, w, m, a, r ->
-        HistoryState(s, HistoryBuilder.build(s, w, m, a, r, today))
+    ) { w, m, a -> Triple(w, m, a) }
+
+    val state: StateFlow<HistoryState?> = combine(
+        settings.settings, records, bodyReadings, range,
+    ) { s, (w, m, a), (waists, rates), r ->
+        HistoryState(s, HistoryBuilder.build(s, w, m, a, r, today, waists, rates))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
