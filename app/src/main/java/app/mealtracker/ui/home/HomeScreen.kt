@@ -49,7 +49,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -106,6 +108,7 @@ enum class HomePage(val title: String, val section: Section, val icon: androidx.
     MEALS("Meals", Section.MEALS, AppIcons.Meals),
     CALORIES("Calories", Section.CALORIES, AppIcons.Calories),
     ACTIVITY("Activity", Section.ACTIVITY, AppIcons.Activity),
+    FEELING("Feeling", Section.FEELING, AppIcons.Feeling),
     WEIGHT("Weight", Section.WEIGHT, AppIcons.Weight),
     HISTORY("History", Section.HISTORY, AppIcons.History),
 }
@@ -169,6 +172,9 @@ fun HomeScreen(
     deleted: app.mealtracker.data.Deleted? = null,
     onDeletedHandled: () -> Unit = {},
     onSelectDay: (LocalDate) -> Unit = {},
+    feelingForm: FeelingForm = remember { FeelingForm() },
+    onSaveFeeling: () -> Unit = {},
+    onDeleteFeeling: (app.mealtracker.data.db.FeelingEntry) -> Unit = {},
 ) {
     val pages = HomePage.entries
     val day = state.day
@@ -206,12 +212,13 @@ fun HomeScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        // The keyboard (Feeling card) shortens the page, so the box being typed in stays in view.
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
             WeekStripRow(state, today, onSelectDay)
             // Card switcher: an icon chip per card in its colour; the current one filled and named.
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 pages.forEachIndexed { i, p ->
@@ -222,19 +229,24 @@ fun HomeScreen(
                         shape = CircleShape,
                         color = if (selected) c.accent else c.container,
                         contentColor = if (selected) c.onAccent else c.ink,
-                        modifier = Modifier.height(44.dp).then(if (selected) Modifier.weight(1f) else Modifier.width(44.dp))
+                        modifier = Modifier.height(44.dp).then(if (selected) Modifier.weight(1f) else Modifier.width(40.dp))
                             .semantics { this.selected = selected; contentDescription = "${p.title} card" }
                             .testTag("tab${p.name}"),
                     ) {
                         Row(
-                            Modifier.padding(horizontal = if (selected) 14.dp else 0.dp),
+                            Modifier.padding(horizontal = if (selected) 10.dp else 0.dp),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(p.icon, contentDescription = null, modifier = Modifier.size(20.dp))
                             if (selected) {
                                 Spacer(Modifier.width(8.dp))
-                                Text(p.title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                // Shrinks to fit beside the other five at large font sizes.
+                                val style = MaterialTheme.typography.labelLarge
+                                androidx.compose.foundation.text.BasicText(
+                                    p.title, maxLines = 1, style = style.copy(color = LocalContentColor.current),
+                                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize),
+                                )
                             }
                         }
                     }
@@ -257,6 +269,7 @@ fun HomeScreen(
                             HomePage.CALORIES -> CaloriesPage(state)
                             HomePage.MEALS -> MealsPage(state, onMeal, onOpenMeal, photoPath, onDeleteMeal)
                             HomePage.ACTIVITY -> ActivitiesPage(state, today, onDeleteActivity)
+                            HomePage.FEELING -> FeelingPage(state.feelings, feelingForm, onSaveFeeling, onDeleteFeeling)
                             HomePage.WEIGHT -> WeightPage(state, today)
                             HomePage.HISTORY -> HistoryPage(state, onHistory)
                         }
@@ -268,7 +281,9 @@ fun HomeScreen(
             }
         }
     }
-    LogMenu(logOpen, logChoices(onMeal, onActivities, onLogWeight, onLogWaist, onHeartRate)) { logOpen = false }
+    LogMenu(logOpen, logChoices(onMeal, onActivities, onLogWeight, onLogWaist, onHeartRate) {
+        scope.launch { pager.animateScrollToPage(HomePage.FEELING.ordinal) }
+    }) { logOpen = false }
     }
 }
 
@@ -324,7 +339,7 @@ private fun cardChip(page: HomePage, state: HomeState, today: LocalDate): (@Comp
 
 /** A lighter tile inside a card, for list rows. */
 @Composable
-private fun Tile(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+internal fun Tile(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Surface(
         modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -749,7 +764,7 @@ private fun MiniChart(title: String, onOpen: () -> Unit, content: @Composable Co
 }
 
 private class PageProvider : androidx.compose.ui.tooling.preview.PreviewParameterProvider<Int> {
-    override val values = sequenceOf(0, 1, 2, 3, 4)
+    override val values = sequenceOf(0, 1, 2, 3, 4, 5)
 }
 
 @androidx.compose.ui.tooling.preview.Preview(showBackground = true, widthDp = 400, heightDp = 860)
@@ -812,9 +827,13 @@ private fun HomePreview(@androidx.compose.ui.tooling.preview.PreviewParameter(Pa
                 latestWaist = previewWaists(today.toEpochDay()).last(),
                 firstWaist = previewWaists(today.toEpochDay()).first(),
                 restingHeartRate = previewHeartRates(today.toEpochDay()).last(),
+                feelings = listOf(
+                    app.mealtracker.data.db.FeelingEntry(id = 1, epochDay = 0, timestamp = 1_765_724_400_000, physical = "Bloated, tired", mental = "Calm"),
+                ),
             ),
             onLogWeight = {}, onActivities = {}, onMeal = {}, onOpenMeal = {}, onHistory = {},
             today = today, initialPage = page,
+            feelingForm = remember { FeelingForm().apply { physical = "Headache"; mental = "Focused, a bit rushed" } },
         )
     }
 }

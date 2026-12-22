@@ -30,7 +30,7 @@ fun rememberSpeechInput(): SpeechInput {
 
 /**
  * A text field with a microphone button. Recognised speech replaces the text, or is
- * appended when [append] is true (for longer descriptions).
+ * appended when [append] is true (for longer descriptions), after [appendWith].
  */
 @Composable
 fun SpeechTextField(
@@ -39,6 +39,7 @@ fun SpeechTextField(
     label: String,
     modifier: Modifier = Modifier,
     append: Boolean = false,
+    appendWith: String = " ",
     singleLine: Boolean = true,
     supportingText: String? = null,
     isError: Boolean = false,
@@ -49,7 +50,7 @@ fun SpeechTextField(
     val context = LocalContext.current
 
     fun listen() = speech?.start { heard ->
-        onValueChange(if (append && value.isNotBlank()) "${value.trimEnd()} $heard" else heard)
+        onValueChange(if (append && value.isNotBlank()) "${value.trimEnd()}$appendWith$heard" else heard)
     }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->

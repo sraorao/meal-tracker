@@ -73,6 +73,21 @@ class HistoryViewModelTest {
         assertEquals(today.minusDays(100), vm.state.value!!.history.from)
     }
 
+    @Test fun aDayWithOnlyAFeelingIsListedAndShowsIt() {
+        val d = today.minusDays(20)
+        runBlocking { db.feelingDao().insert(app.mealtracker.data.db.FeelingEntry(epochDay = d.toEpochDay(), timestamp = 1, physical = "Bloated")) }
+        val vm = HistoryViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), today, feelings = db.feelingDao())
+        vm.state.launchIn(CoroutineScope(Dispatchers.Main))
+        waitForMain { vm.state.value != null }
+        val day = vm.state.value!!.history.days.single { it.date == d }
+        assertEquals(true, day.feelingNoted && day.hasData)
+
+        val dayVm = DayViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), d, db.feelingDao())
+        dayVm.state.launchIn(CoroutineScope(Dispatchers.Main))
+        waitForMain { dayVm.state.value != null }
+        assertEquals(listOf("Bloated"), dayVm.state.value!!.feelings.map { it.physical })
+    }
+
     @Test fun dayScreenUsesThatDaysWeightAndActivities() {
         val vm = DayViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), today.minusDays(1))
         vm.state.launchIn(CoroutineScope(Dispatchers.Main))

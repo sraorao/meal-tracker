@@ -28,16 +28,16 @@ class LogMenuTest {
                 var open by remember { mutableStateOf(false) }
                 Box(Modifier.fillMaxSize()) {
                     if (!open) LogButton { open = true }
-                    LogMenu(open, logChoices({ picked += it.name }, { picked += "activity" }, { picked += "weight" }, { picked += "waist" }, { picked += "heart" })) { open = false }
+                    LogMenu(open, logChoices({ picked += it.name }, { picked += "activity" }, { picked += "weight" }, { picked += "waist" }, { picked += "heart" }, { picked += "feeling" })) { open = false }
                 }
             }
         }
-        for (tag in listOf("photo", "hand", "weight", "heart")) {
+        for (tag in listOf("photo", "hand", "weight", "heart", "feeling")) {
             compose.onNodeWithTag("logButton").performClick()
             compose.onNodeWithTag("log_$tag").performClick()
             compose.waitForIdle()
             compose.onNodeWithTag("logMenu").assertDoesNotExist()
         }
-        assertEquals(listOf("PHOTO", "HAND", "weight", "heart"), picked)
+        assertEquals(listOf("PHOTO", "HAND", "weight", "heart", "feeling"), picked)
     }
 }

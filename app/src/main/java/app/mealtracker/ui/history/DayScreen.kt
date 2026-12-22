@@ -95,6 +95,10 @@ fun DayScreen(vm: DayViewModel, onBack: () -> Unit, onOpenMeal: (Long) -> Unit, 
                 if (s.weights.isEmpty()) Text("No weigh-in.", style = MaterialTheme.typography.bodySmall)
                 s.weights.forEach { w -> Text(UnitConversions.formatWeight(w.weightKg, unit)) }
             }
+            Section("Feeling") {
+                if (s.feelings.isEmpty()) Text("Nothing noted.", style = MaterialTheme.typography.bodySmall)
+                s.feelings.forEach { f -> app.mealtracker.ui.home.FeelingText(f) }
+            }
         }
     }
 }

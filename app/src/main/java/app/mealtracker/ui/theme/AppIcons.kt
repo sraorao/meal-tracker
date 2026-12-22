@@ -58,6 +58,7 @@ object AppIcons {
     val Edit = icon("Edit", "M4 20h4L19 9l-4-4L4 16z")
     val Ruler = icon("Ruler", rect(2f, 8f, 20f, 8f, 2f), "M6 8v3M10 8v4M14 8v3M18 8v4")
     val Heart = icon("Heart", "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z")
+    val Feeling = icon("Feeling", circle(12f, 12f, 9f), "M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01")
     val Person = icon("Person", circle(12f, 8f, 4f), "M4 21c1-4 4-6 8-6s7 2 8 6")
     val Chat = icon("Chat", "M4 5h16v11H9l-5 4z")
     val Band = icon("Band", rect(7f, 6f, 10f, 12f, 3f), "M9 6V3h6v3M9 18v3h6v-3")

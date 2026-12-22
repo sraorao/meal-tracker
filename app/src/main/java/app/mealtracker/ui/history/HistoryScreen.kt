@@ -318,6 +318,7 @@ private fun DayRow(d: DaySummary, unit: WeightUnit, lengthUnit: HeightUnit, onCl
             d.activityKcal.takeIf { it > 0 }?.let { "activities + ${kcal(it)}" },
             d.waistCm?.let { "waist ${UnitConversions.formatLength(it, lengthUnit)}" },
             d.restingBpm?.let { "resting $it bpm" },
+            "feeling noted".takeIf { d.feelingNoted },
         )
         if (details.isNotEmpty()) Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
     }

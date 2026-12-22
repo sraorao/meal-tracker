@@ -28,8 +28,10 @@ data class DaySummary(
     val targetKcal: Double?,
     val waistCm: Double? = null,
     val restingBpm: Int? = null,
+    /** Whether you noted how you felt. */
+    val feelingNoted: Boolean = false,
 ) {
-    val hasData get() = eatenKcal != null || activityKcal > 0 || weightKg != null || waistCm != null || restingBpm != null
+    val hasData get() = eatenKcal != null || activityKcal > 0 || weightKg != null || waistCm != null || restingBpm != null || feelingNoted
 }
 
 /** A dated value for a chart (waist in cm, heart rate in bpm). */
@@ -98,6 +100,7 @@ object HistoryBuilder {
         today: LocalDate,
         waistEntries: List<WaistEntry> = emptyList(),
         heartRateEntries: List<RestingHeartRate> = emptyList(),
+        feelingDays: Set<Long> = emptySet(),
     ): History {
         val waist = BodyReadings.dailyWaist(waistEntries)
         val bpm = BodyReadings.dailyHeartRate(heartRateEntries).mapValues { it.value.bpm }
@@ -111,6 +114,7 @@ object HistoryBuilder {
         val from = range.days?.let { today.minusDays(it - 1L) } ?: run {
             val first = listOfNotNull(
                 daily.keys.minOrNull(), eaten.keys.minOrNull(), active.keys.minOrNull(), waist.keys.minOrNull(), bpm.keys.minOrNull(),
+                feelingDays.minOrNull(),
             ).minOrNull()
             val start = listOfNotNull(first?.let(LocalDate::ofEpochDay), settings.goal.startDate).minOrNull()
             minOf(start ?: today, today.minusDays(29))
@@ -139,6 +143,7 @@ object HistoryBuilder {
                 targetKcal = kg?.let { CalorieEngine.dailyPlan(settings.profile, settings.goal, it, act, d)?.intakeTarget },
                 waistCm = waist[e],
                 restingBpm = bpm[e],
+                feelingNoted = e in feelingDays,
             )
         }.toList()
 

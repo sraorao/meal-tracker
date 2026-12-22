@@ -31,6 +31,7 @@ class HistoryViewModel(
     activities: ActivityDao,
     today: LocalDate = LocalDate.now(),
     body: app.mealtracker.data.db.BodyDao? = null,
+    feelings: app.mealtracker.data.db.FeelingDao? = null,
 ) : ViewModel() {
     val range = MutableStateFlow(HistoryRange.MONTH)
 
@@ -39,7 +40,8 @@ class HistoryViewModel(
     private val bodyReadings = combine(
         body?.observeWaists() ?: kotlinx.coroutines.flow.flowOf(emptyList()),
         body?.observeHeartRates() ?: kotlinx.coroutines.flow.flowOf(emptyList()),
-    ) { w, hr -> w to hr }
+        feelings?.observeDays() ?: kotlinx.coroutines.flow.flowOf(emptyList()),
+    ) { w, hr, f -> Triple(w, hr, f.toSet()) }
 
     private val records = combine(
         weights.observeAll(),
@@ -49,8 +51,8 @@ class HistoryViewModel(
 
     val state: StateFlow<HistoryState?> = combine(
         settings.settings, records, bodyReadings, range,
-    ) { s, (w, m, a), (waists, rates), r ->
-        HistoryState(s, HistoryBuilder.build(s, w, m, a, r, today, waists, rates))
+    ) { s, (w, m, a), (waists, rates, feelingDays), r ->
+        HistoryState(s, HistoryBuilder.build(s, w, m, a, r, today, waists, rates, feelingDays))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
@@ -61,6 +63,7 @@ data class DayState(
     val activities: List<ActivityEntry>,
     val weights: List<WeightEntry>,
     val plan: DailyPlan?,
+    val feelings: List<app.mealtracker.data.db.FeelingEntry> = emptyList(),
 ) {
     val eatenKcal get() = meals.sumOf { it.meal.totalKcal }
 }
@@ -72,6 +75,7 @@ class DayViewModel(
     meals: MealDao,
     activities: ActivityDao,
     val date: LocalDate,
+    feelings: app.mealtracker.data.db.FeelingDao? = null,
 ) : ViewModel() {
     private val day = date.toEpochDay()
 
@@ -80,13 +84,15 @@ class DayViewModel(
         weights.observeAll(),
         meals.observeDay(day),
         activities.observeDay(day),
-    ) { s, w, m, a ->
+        feelings?.observeDay(day) ?: kotlinx.coroutines.flow.flowOf(emptyList()),
+    ) { s, w, m, a, f ->
         val todays = w.filter { it.epochDay == day }.sortedBy { it.timestamp }
         val kg = w.filter { it.epochDay <= day }.maxWithOrNull(compareBy({ it.epochDay }, { it.timestamp }))?.weightKg
             ?: s.goal.startWeightKg
         DayState(
             date, s, m, a, todays,
             plan = kg?.let { CalorieEngine.dailyPlan(s.profile, s.goal, it, a.sumOf { e -> e.kcal }, date) },
+            feelings = f,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }

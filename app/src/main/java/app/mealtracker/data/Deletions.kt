@@ -5,6 +5,8 @@ import app.mealtracker.data.db.ActivityDao
 import app.mealtracker.data.db.ActivitySource
 import app.mealtracker.data.db.BodyDao
 import app.mealtracker.data.db.DismissedWorkout
+import app.mealtracker.data.db.FeelingDao
+import app.mealtracker.data.db.FeelingEntry
 import app.mealtracker.data.db.MealDao
 import app.mealtracker.data.db.MealWithItems
 import app.mealtracker.data.db.RestingHeartRate
@@ -58,6 +60,11 @@ suspend fun WeightDao.deleteUndoably(e: WeightEntry): Deleted {
 suspend fun BodyDao.deleteUndoably(e: WaistEntry): Deleted {
     deleteWaist(e)
     return Deleted("Deleted waist measurement", undo = { insertWaist(e) })
+}
+
+suspend fun FeelingDao.deleteUndoably(e: FeelingEntry): Deleted {
+    delete(e)
+    return Deleted("Deleted feeling", undo = { insert(e) })
 }
 
 /** A band reading is remembered as deleted, so the next sync doesn't bring it back. */

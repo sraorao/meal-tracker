@@ -6,7 +6,7 @@ A personal, local-first Android app for estimating meal calories from photos (in
 - Workouts, steps and resting heart rate recorded on a fitness band can be read from Android's Health Connect (read-only), e.g. via Gadgetbridge.
 - All data stays on the phone. Backup and restore use a single folder you can copy to a new phone.
 
-![The five Today cards and how a meal is logged](docs/images/overview.png)
+![The six Today cards and how a meal is logged](docs/images/overview.png)
 
 **How to use it:** [docs/user-guide.md](docs/user-guide.md).
 

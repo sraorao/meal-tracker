@@ -14,6 +14,8 @@ import app.mealtracker.data.db.RestingHeartRate
 import app.mealtracker.data.db.WaistEntry
 import app.mealtracker.history.BodyReadings
 import kotlinx.coroutines.flow.flowOf
+import app.mealtracker.data.db.FeelingDao
+import app.mealtracker.data.db.FeelingEntry
 import app.mealtracker.data.db.MealDao
 import app.mealtracker.data.db.MealWithItems
 import app.mealtracker.data.db.WeightDao
@@ -55,6 +57,8 @@ data class HomeState(
     val day: LocalDate = LocalDate.now(),
     /** Recent days with something logged, for the dots on the week strip. */
     val loggedDays: Set<LocalDate> = emptySet(),
+    /** How you felt that day, earliest first. */
+    val feelings: List<FeelingEntry> = emptyList(),
 )
 
 /** The seven days shown above the cards. */
@@ -78,6 +82,8 @@ class HomeViewModel(
     private val body: BodyDao? = null,
     /** Where meal photos are kept (a deleted meal's photo goes once Undo has passed). */
     private val photoDir: java.io.File? = null,
+    private val feelings: FeelingDao? = null,
+    private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
     /** What was just deleted from a card, while Undo is offered. */
@@ -89,6 +95,31 @@ class HomeViewModel(
 
     fun deleteActivity(e: ActivityEntry) = viewModelScope.launch {
         deleted = activities.deleteUndoably(e)
+    }
+
+    /** The Feeling card's boxes. Kept here so swiping between cards doesn't lose what's typed. */
+    val feelingForm = FeelingForm()
+
+    /** Saves the boxes for the day shown: a new entry, or the one being edited (which keeps its time). */
+    fun saveFeeling() {
+        val dao = feelings ?: return
+        if (!feelingForm.canSave) return
+        val d = selected.value
+        val old = feelingForm.editing
+        // Now for today; midday for past days, as for meals and readings.
+        val time = if (d == realToday) now() else d.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val e = (old ?: FeelingEntry(epochDay = d.toEpochDay(), timestamp = time)).copy(
+            physical = feelingForm.physical.trim().ifEmpty { null },
+            mental = feelingForm.mental.trim().ifEmpty { null },
+        )
+        feelingForm.clear()
+        viewModelScope.launch { if (old == null) dao.insert(e) else dao.update(e) }
+    }
+
+    fun deleteFeeling(e: FeelingEntry) {
+        val dao = feelings ?: return
+        if (feelingForm.editing?.id == e.id) feelingForm.clear()
+        viewModelScope.launch { deleted = dao.deleteUndoably(e) }
     }
 
     init {
@@ -110,7 +141,11 @@ class HomeViewModel(
     /** The day the cards show: today unless another was picked from the week strip or calendar. */
     val day: StateFlow<LocalDate> = selected
 
-    fun selectDay(d: LocalDate) { selected.value = if (d.isAfter(realToday)) realToday else d }
+    fun selectDay(d: LocalDate) {
+        val next = if (d.isAfter(realToday)) realToday else d
+        if (next != selected.value) feelingForm.clear()  // it was about the other day
+        selected.value = next
+    }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val state: StateFlow<HomeState?> = selected.flatMapLatest { d -> stateFor(d) }
@@ -127,7 +162,12 @@ class HomeViewModel(
             body?.observeHeartRates() ?: flowOf(emptyList()),
         ) { w, m, a, waists, rates -> Month(w, m, a, waists, rates) }
         val dayNo = d.toEpochDay()
-        return combine(settings.settings, meals.observeDay(dayNo), activities.observeDay(dayNo), month) { s, dayMeals, dayActs, month ->
+        val felt = combine(
+            feelings?.observeDay(dayNo) ?: flowOf(emptyList()), feelings?.observeDays() ?: flowOf(emptyList()),
+        ) { entries, days -> entries to days }
+        return combine(
+            settings.settings, meals.observeDay(dayNo), activities.observeDay(dayNo), month, felt,
+        ) { s, dayMeals, dayActs, month, (dayFeelings, feelingDays) ->
             val activity = dayActs.sumOf { it.kcal }
             val latest = month.weights.filter { it.epochDay <= dayNo }.maxWithOrNull(compareBy({ it.epochDay }, { it.timestamp }))
             val current = latest?.weightKg ?: s.goal.startWeightKg
@@ -148,7 +188,8 @@ class HomeViewModel(
                 restingHeartRate = BodyReadings.latestHeartRate(month.heartRates.filter { it.epochDay <= dayNo }),
                 day = d,
                 loggedDays = (month.meals.filter { it.kcal > 0 }.map { it.day } + month.activities.map { it.day } +
-                    month.weights.map { it.epochDay }).mapTo(HashSet()) { LocalDate.ofEpochDay(it) },
+                    month.weights.map { it.epochDay } + feelingDays).mapTo(HashSet()) { LocalDate.ofEpochDay(it) },
+                feelings = dayFeelings,
             )
         }
     }

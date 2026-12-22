@@ -168,6 +168,7 @@ fun AppRoot(container: AppContainer) {
                     },
                     body = container.database.bodyDao(),
                     photoDir = container.photoDir,
+                    feelings = container.database.feelingDao(),
                 )
             }
             val state by vm.state.collectAsState()
@@ -208,6 +209,9 @@ fun AppRoot(container: AppContainer) {
                     onHeartRate = { open("heart") },
                     onDeleteMeal = vm::deleteMeal,
                     onDeleteActivity = vm::deleteActivity,
+                    feelingForm = vm.feelingForm,
+                    onSaveFeeling = vm::saveFeeling,
+                    onDeleteFeeling = vm::deleteFeeling,
                     deleted = vm.deleted,
                     onDeletedHandled = { vm.deleted = null },
                 )
@@ -316,7 +320,7 @@ fun AppRoot(container: AppContainer) {
                     HistoryViewModel(
                         container.settings, container.database.weightDao(),
                         container.database.mealDao(), container.database.activityDao(),
-                        body = container.database.bodyDao(),
+                        body = container.database.bodyDao(), feelings = container.database.feelingDao(),
                     )
                 }
                 HistoryScreen(vm, onBack = null, onOpenDay = { nav.navigate(DayRoute(it.toEpochDay())) })
@@ -329,6 +333,7 @@ fun AppRoot(container: AppContainer) {
                     DayViewModel(
                         container.settings, container.database.weightDao(),
                         container.database.mealDao(), container.database.activityDao(), LocalDate.ofEpochDay(route.epochDay),
+                        feelings = container.database.feelingDao(),
                     )
                 }
                 DayScreen(

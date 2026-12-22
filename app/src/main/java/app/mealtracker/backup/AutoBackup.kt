@@ -194,7 +194,7 @@ class AutoBackup(
         private const val KEY_LAST = "lastBackupAt"
         private const val KEY_ERROR = "lastError"
         private val TABLES = arrayOf("weight_entry", "meal", "meal_item", "activity_preset", "activity_entry", "dismissed_workout",
-            "waist_entry", "resting_hr_entry",
+            "waist_entry", "resting_hr_entry", "feeling_entry",
         )
     }
 }

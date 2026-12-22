@@ -6,7 +6,7 @@ Everything is stored on the phone. The app has no internet access of its own.
 
 The figures are estimates for personal use, not medical advice.
 
-![The five Today cards and how a meal is logged](images/overview.png)
+![The six Today cards and how a meal is logged](images/overview.png)
 
 ## First run
 
@@ -26,7 +26,7 @@ checks under Help).
 ## The Today screen
 
 The **Log** button at the bottom right of the Today screen is how you add anything: a meal (from
-a photo, a description or by hand), an activity, your weight, waist or resting heart rate.
+a photo, a description or by hand), an activity, your weight, waist or resting heart rate, or how you're feeling.
 
 **Other days.** The strip of seven days under the title shows any of the last week (a dot marks
 days with something logged); ‹ and › step a day at a time, and the calendar button picks any
@@ -44,6 +44,8 @@ at the top (the current card's is named). Each part of the app keeps its card's 
   estimates), and, folded away, how the target is worked out.
 - **Activity** (lavender): today's activities, including band steps and workouts. Below them,
   your latest resting heart rate.
+- **Feeling** (rose): how you feel physically and mentally, and the day's notes
+  (see [How you feel](#how-you-feel)).
 - **Weight** (blue): latest weigh-in, the week's change, a 30-day line, and progress towards your
   target with a rough date. Below it, your latest waist measurement, the change since your first,
   and your waist-to-height ratio on a gauge (tap the ⓘ for what it means).
@@ -77,7 +79,7 @@ at the top (the current card's is named). Each part of the app keeps its card's 
 **Enter calories myself** skips the AI. Tap a meal on the Today screen (or on a day in History)
 to edit it.
 
-**Deleting.** On the Today cards, touch and hold a meal or activity, then choose **Delete** (the
+**Deleting.** On the Today cards, touch and hold a meal, activity or feeling, then choose **Delete** (the
 cards themselves swipe sideways, so a swipe there only changes card). In the lists of weigh-ins,
 waist measurements, heart rates and activities, swipe an entry sideways. Either way, **Undo** at
 the bottom of the screen puts it back for a few seconds afterwards. (With TalkBack, use the
@@ -161,6 +163,19 @@ thing in the morning is best. It tends to fall as fitness improves.
   A reading of your own takes priority over the band's for that day. Editing or deleting a band
   reading stops that day's band value being added again.
 
+## How you feel
+
+On the **Feeling** card (or **Log** → **Feeling**), type or say how you feel **Physically** and
+**Mentally**, or tap the words under each box: tapping adds a word, tapping again takes it out.
+Fill in either box or both, then **Save**.
+
+Add as many notes a day as you like. Each keeps its time, so you can compare it with when you ate
+(notes added to a past day are given midday). Touch and hold a note to edit or delete it. Text you
+haven't saved is cleared when you change to another day.
+
+Your notes stay on the phone and in your backups; they aren't included in what's sent to Claude
+or ChatGPT.
+
 ## Trends
 
 **Trends** in the bottom bar. Choose 30 days, 90 days, 1 year or All, then which chart to see:
@@ -175,7 +190,7 @@ with meals, days logged, waist change, average resting heart rate), then a list 
 - **Waist:** your measurements, joined up, with half your height as a dashed line.
 - **Resting heart rate:** dots are each day's value, the line is the 7-day average.
 - Tap or drag on a chart to read a day's figures. Tap a day in the list to see its meals,
-  activities and weigh-ins, or to add a meal you forgot.
+  activities, weigh-ins and how you felt, or to add a meal you forgot.
 
 ## How the numbers are worked out
 

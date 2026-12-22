@@ -13,6 +13,7 @@ light={
  'lavender':('#E6DFF8','#33245C','#6650AE','#FFFFFF','#F7F4FD'),
  'sky':('#D6E8F7','#15395A','#2D6A99','#FFFFFF','#F3F8FD'),
  'butter':('#FCEDBE','#47380A','#7E6210','#FFFFFF','#FEFAEE'),
+ 'rose':('#FADCE4','#5A1A30','#A63D60','#FFFFFF','#FEF6F8'),
 }
 dark={
  'peach':('#4A2F25','#FFDCCB','#FFB596','#4A1A05','#1E1714'),
@@ -20,6 +21,7 @@ dark={
  'lavender':('#352D4E','#E4DBFB','#C6B6F7','#2A1A5A','#18161E'),
  'sky':('#22374A','#CFE4F7','#9DC9EE','#0D3150','#13181E'),
  'butter':('#433819','#F8E8B6','#E5C76B','#3A2C00','#1B1912'),
+ 'rose':('#4A2631','#FBD9E2','#F2A9BD','#4D1127','#1E1518'),
 }
 for mode,p in (('light',light),('dark',dark)):
     for n,(c,i,a,oa,w) in p.items():

@@ -132,6 +132,7 @@ fun logChoices(
     onWeight: () -> Unit,
     onWaist: () -> Unit,
     onHeartRate: () -> Unit,
+    onFeeling: () -> Unit = {},
 ) = listOf(
     LogChoice("Meal from a photo", AppIcons.Camera, Section.MEALS, "photo") { onMeal(MealStart.PHOTO) },
     LogChoice("Describe a meal", AppIcons.Mic, Section.MEALS, "describe") { onMeal(MealStart.DESCRIBE) },
@@ -140,4 +141,5 @@ fun logChoices(
     LogChoice("Weight", AppIcons.Weight, Section.WEIGHT, "weight", onWeight),
     LogChoice("Waist", AppIcons.Ruler, Section.WEIGHT, "waist", onWaist),
     LogChoice("Resting heart rate", AppIcons.Heart, Section.ACTIVITY, "heart", onHeartRate),
+    LogChoice("Feeling", AppIcons.Feeling, Section.FEELING, "feeling", onFeeling),
 )

@@ -110,6 +110,7 @@ class BackupViewModel(private val manager: BackupManager, private val auto: Auto
             plural(c.activityPresets, "default activity", "default activities"),
             c.waists.takeIf { it > 0 }?.let { plural(it, "waist measurement") },
             c.restingHeartRates.takeIf { it > 0 }?.let { plural(it, "heart rate") },
+            c.feelings.takeIf { it > 0 }?.let { plural(it, "feeling") },
             plural(c.photos, "photo"),
         ).joinToString(", ")
 

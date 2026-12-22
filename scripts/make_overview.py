@@ -1,4 +1,4 @@
-"""Builds docs/images/overview.png: the five Today cards with captions, for new users.
+"""Builds docs/images/overview.png: the six Today cards with captions, for new users.
 
 Render the previews first, then run with a Python that has Pillow:
   android --no-metrics preview render "?:app" --fqn=app.mealtracker.ui.home.HomeScreenKt.HomePreview --output=<dir>
@@ -10,14 +10,14 @@ src, out = sys.argv[1], sys.argv[2]
 R = '/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/'
 def f(style, size): return ImageFont.truetype(R + f'Roboto-{style}.ttf', size)
 BG = (250, 247, 242); INK = (33, 30, 28); MUTED = (95, 90, 85)
-files = [f'{src}/HomePreview_ac5de255_4294936f_{i}.png' for i in range(5)]
+files = [f'{src}/HomePreview_ac5de255_4294936f_{i}.png' for i in range(6)]
 shots = [Image.open(p).convert('RGB') for p in files]
-# Accent colour of each card, as in ui/theme/Theme.kt (Meals, Calories, Activity, Weight, History).
-acc = [(0x27, 0x6B, 0x4B), (0xA3, 0x47, 0x1F), (0x66, 0x50, 0xAE), (0x2D, 0x6A, 0x99), (0x7E, 0x62, 0x10)]
+# Accent colour of each card, as in ui/theme/Theme.kt (Meals, Calories, Activity, Feeling, Weight, History).
+acc = [(0x27, 0x6B, 0x4B), (0xA3, 0x47, 0x1F), (0x66, 0x50, 0xAE), (0xA6, 0x3D, 0x60), (0x2D, 0x6A, 0x99), (0x7E, 0x62, 0x10)]
 pastel = [s.getpixel((200, 640)) for s in shots]
 
 W_SHOT, GAP = 440, 44
-cols = 5; W = cols * W_SHOT + (cols + 1) * GAP
+cols = 6; W = cols * W_SHOT + (cols + 1) * GAP
 scaled = [s.resize((W_SHOT, round(s.height * W_SHOT / s.width)), Image.LANCZOS) for s in shots]
 H_SHOT = max(s.height for s in scaled)
 HEAD, CAP, FLOW, FOOT = 210, 300, 330, 110
@@ -25,14 +25,15 @@ H = HEAD + CAP + H_SHOT + FLOW + FOOT
 im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
 
 d.text((GAP, 50), 'Meal Tracker', font=f('Bold', 72), fill=INK)
-d.text((GAP, 140), 'The Today screen is five cards: swipe sideways or tap the icons. The week strip shows other days; the Log button adds anything.',
+d.text((GAP, 140), 'The Today screen is six cards: swipe sideways or tap the icons. The week strip shows other days; the Log button adds anything.',
        font=f('Regular', 34), fill=MUTED)
 
-titles = ['Meals', 'Calories', 'Activity', 'Weight', 'History']
+titles = ['Meals', 'Calories', 'Activity', 'Feeling', 'Weight', 'History']
 caps = [
-    'Photo, Describe or By hand. Claude or ChatGPT estimates the calories (a kitchen scale in the photo is read too). Swipe a meal to delete it.',
+    'Photo, Describe or By hand. Claude or ChatGPT estimates the calories (a kitchen scale in the photo is read too). Touch and hold a meal to delete it.',
     'What you can still eat, whether you\'re on track, and where the calories came from (protein, carbs, fat). The target\'s workings fold away.',
     'Log what you did, e.g. "40 minutes brisk walking", or tap a preset. Band steps, workouts and resting heart rate come in too.',
+    'How you feel physically and mentally: type, speak or tap a word. Add several a day, each with its time, to compare with your meals.',
     'Weight with the week\'s change, a 30-day line and a rough date for your target; waist with a waist-to-height gauge.',
     'Weight, calories, waist and resting heart rate over 30 days. Trends, in the bottom bar, has longer periods and every day.',
 ]

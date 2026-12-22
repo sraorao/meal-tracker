@@ -171,3 +171,14 @@ data class RestingHeartRate(
     val source: HeartRateSource = HeartRateSource.MANUAL,
     val externalId: String? = null,
 )
+
+/** How you felt at some moment, in your own words. At least one of the two is filled in. */
+@Serializable
+@Entity(tableName = "feeling_entry", indices = [Index("epochDay")])
+data class FeelingEntry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val epochDay: Long,
+    val timestamp: Long,
+    val physical: String? = null,
+    val mental: String? = null,
+)

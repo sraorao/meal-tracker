@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- 2026-12-22: **Feeling** card on the Today screen (rose, between Activity and Weight; also in the Log menu): note how you feel **physically** and **mentally** by typing, speaking or tapping common words such as "Bloated" or "Calm". Several entries a day, each with its time; touch and hold one to edit or delete it, with Undo. Days with an entry get a dot on the week strip and are listed in Trends, where opening the day shows them. Feelings are included in backups (older backups still restore) and are never sent to Claude or ChatGPT.
+
+### Changed
+- 2026-12-22: Database and backup layout version 4 (`feeling_entry`); existing data is kept. A backup made by this version can't be restored by 0.2.0 or earlier.
+- 2026-12-22: The Today screen's card tabs are slightly narrower so that six fit, and the current card's name shrinks to fit at large text sizes. The overview picture shows all six cards.
+
 ## [0.2.0] - 2026-12-15
 
 **First alpha.** No changes to the app since 0.1.24; this marks it as ready for everyday use and

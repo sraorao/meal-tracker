@@ -91,6 +91,7 @@ class BackupManagerTest {
                 source = app.mealtracker.data.db.HeartRateSource.BAND, externalId = "rhr:2026-12-14",
             ),
         )
+        old.db.feelingDao().insert(app.mealtracker.data.db.FeelingEntry(epochDay = 20436, timestamp = 8, physical = "Bloated", mental = "Calm"))
         assertTrue(mealId > 0)
     }
 
@@ -99,7 +100,7 @@ class BackupManagerTest {
     @Test fun exportThenRestoreOnAnotherPhone() = runBlocking {
         val (name, counts) = old.backup.export(FileFolder(usb))
         assertEquals("MealTracker-backup-2026-12-14", name)
-        assertEquals(BackupCounts(weights = 2, meals = 2, mealItems = 2, activityPresets = 1, activityEntries = 1, photos = 1, waists = 1, restingHeartRates = 1), counts)
+        assertEquals(BackupCounts(weights = 2, meals = 2, mealItems = 2, activityPresets = 1, activityEntries = 1, photos = 1, waists = 1, restingHeartRates = 1, feelings = 1), counts)
         val dir = File(usb, name)
         assertEquals(setOf("manifest.json", "data.json", "settings.json", "photos"), dir.list()!!.toSet())
         assertEquals(listOf("meal-a.jpg"), File(dir, "photos").list()!!.toList())
@@ -122,6 +123,7 @@ class BackupManagerTest {
         assertEquals(listOf("hc-123"), new.db.activityDao().dismissedIds())
         assertEquals(old.db.bodyDao().allWaists(), new.db.bodyDao().allWaists())
         assertEquals(old.db.bodyDao().allHeartRates(), new.db.bodyDao().allHeartRates())
+        assertEquals(old.db.feelingDao().all(), new.db.feelingDao().all())
         assertEquals(settings, new.settings.current())
         assertEquals(listOf("meal-a.jpg"), new.photoDir.list()!!.toList())
         assertTrue(File(new.photoDir, "meal-a.jpg").readBytes().contentEquals(byteArrayOf(9, 8, 7)))
@@ -163,6 +165,24 @@ class BackupManagerTest {
         val restored = new.backup.restore(new.backup.inspect(FileFolder(dir)) as Inspection.Found)
         assertEquals(1, restored.activityEntries)
         assertTrue(new.db.activityDao().dismissedIds().isEmpty())
+    }
+
+    @Test fun backupWithoutFeelingsStillRestores() = runBlocking {
+        // A backup from v0.1.14–v0.2.0 (schema 3): no feelings.
+        val (name, _) = old.backup.export(FileFolder(usb))
+        val dir = File(usb, name)
+        val manifest = File(dir, "manifest.json")
+        manifest.writeText(manifest.readText().replace("\"schemaVersion\": 2", "\"schemaVersion\": 3").replace(Regex(",\\s*\"feelings\": 1"), ""))
+        val data = File(dir, "data.json")
+        data.writeText(data.readText().replace(Regex(",\\s*\"feelings\": \\[[^\\]]*\\]"), ""))
+        assertFalse(data.readText().contains("feelings") || manifest.readText().contains("feelings"))
+
+        val current = BackupManager(new.db, new.settings, new.photoDir)
+        val restored = current.restore(current.inspect(FileFolder(dir)) as Inspection.Found)
+        assertEquals(2, restored.meals)
+        assertEquals(1, restored.waists)
+        assertEquals(0, restored.feelings)
+        assertTrue(new.db.feelingDao().all().isEmpty())
     }
 
     @Test fun brokenDataLeavesPhoneUnchanged() = runBlocking {

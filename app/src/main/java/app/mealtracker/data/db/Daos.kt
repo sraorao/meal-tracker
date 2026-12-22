@@ -171,3 +171,23 @@ interface BodyDao {
     @Query("DELETE FROM waist_entry") suspend fun clearWaists()
     @Query("DELETE FROM resting_hr_entry") suspend fun clearHeartRates()
 }
+
+/** Notes of how you felt. */
+@Dao
+interface FeelingDao {
+    @Insert suspend fun insert(entry: FeelingEntry): Long
+    @Update suspend fun update(entry: FeelingEntry)
+    @Delete suspend fun delete(entry: FeelingEntry)
+
+    @Query("SELECT * FROM feeling_entry WHERE epochDay = :day ORDER BY timestamp, id")
+    fun observeDay(day: Long): Flow<List<FeelingEntry>>
+
+    /** The days with an entry. */
+    @Query("SELECT DISTINCT epochDay FROM feeling_entry")
+    fun observeDays(): Flow<List<Long>>
+
+    // Backup
+    @Query("SELECT * FROM feeling_entry ORDER BY id") suspend fun all(): List<FeelingEntry>
+    @Insert suspend fun insertAll(entries: List<FeelingEntry>)
+    @Query("DELETE FROM feeling_entry") suspend fun clear()
+}

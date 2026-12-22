@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
  * button text at least 5:1, and accent on card colour at least 4.5:1, in light and dark mode
  * (checked with WCAG contrast; see scripts/check_theme_contrast.py).
  */
-enum class Section { CALORIES, MEALS, ACTIVITY, WEIGHT, HISTORY, NEUTRAL }
+enum class Section { CALORIES, MEALS, ACTIVITY, WEIGHT, HISTORY, FEELING, NEUTRAL }
 
 @Immutable
 data class SectionColours(
@@ -41,6 +41,7 @@ private val Light = mapOf(
     Section.ACTIVITY to SectionColours(Color(0xFFE6DFF8), Color(0xFF33245C), Color(0xFF6650AE), Color.White, Color(0xFFF7F4FD)),
     Section.WEIGHT to SectionColours(Color(0xFFD6E8F7), Color(0xFF15395A), Color(0xFF2D6A99), Color.White, Color(0xFFF3F8FD)),
     Section.HISTORY to SectionColours(Color(0xFFFCEDBE), Color(0xFF47380A), Color(0xFF7E6210), Color.White, Color(0xFFFEFAEE)),
+    Section.FEELING to SectionColours(Color(0xFFFADCE4), Color(0xFF5A1A30), Color(0xFFA63D60), Color.White, Color(0xFFFEF6F8)),
     Section.NEUTRAL to SectionColours(Color(0xFFEDE7DF), Color(0xFF3A322A), Color(0xFF276B4B), Color.White, Color(0xFFFBF8F3)),
 )
 
@@ -50,6 +51,7 @@ private val Dark = mapOf(
     Section.ACTIVITY to SectionColours(Color(0xFF352D4E), Color(0xFFE4DBFB), Color(0xFFC6B6F7), Color(0xFF2A1A5A), Color(0xFF18161E)),
     Section.WEIGHT to SectionColours(Color(0xFF22374A), Color(0xFFCFE4F7), Color(0xFF9DC9EE), Color(0xFF0D3150), Color(0xFF13181E)),
     Section.HISTORY to SectionColours(Color(0xFF433819), Color(0xFFF8E8B6), Color(0xFFE5C76B), Color(0xFF3A2C00), Color(0xFF1B1912)),
+    Section.FEELING to SectionColours(Color(0xFF4A2631), Color(0xFFFBD9E2), Color(0xFFF2A9BD), Color(0xFF4D1127), Color(0xFF1E1518)),
     Section.NEUTRAL to SectionColours(Color(0xFF38332D), Color(0xFFEDE4D8), Color(0xFF8ED6AE), Color(0xFF0A3420), Color(0xFF171513)),
 )
 
