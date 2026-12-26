@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-26
+
+Alpha update.
+
 ### Fixed
 - 2026-12-26: **New day while the app is open** (GitHub #1): if Meal Tracker stayed open in the background overnight, Today could stay on the day before and entries could only be added there until the app was closed and restarted. The date is now checked whenever the app comes back into view and while it is open, and Today, Trends, the entry sheets and the Activities screen move to the new day (automatic activities and band data included). A past day picked on purpose stays, and anything half entered keeps the day it was started on.
 - 2026-12-26: **Keyboard when adding a meal** (GitHub #1): tapping outside the text box hides the keyboard, and the page can be scrolled above it, so the Claude and ChatGPT buttons can be reached.
