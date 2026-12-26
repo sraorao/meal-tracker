@@ -11,7 +11,7 @@ import app.mealtracker.domain.WeightParser
 import app.mealtracker.ui.body.ReadingKind
 import app.mealtracker.ui.body.ReadingsViewModel
 import app.mealtracker.ui.common.QuickEntry
-import app.mealtracker.ui.common.display
+import app.mealtracker.ui.common.label
 import app.mealtracker.ui.theme.AppIcons
 import app.mealtracker.ui.theme.Section
 import java.time.LocalDate
@@ -43,7 +43,7 @@ fun weightEntry(vm: app.mealtracker.ui.weight.WeightViewModel, onSeeAll: () -> U
         onUnit = { vm.inputUnit = WEIGHT_UNITS[it].first },
         date = vm.date, onDate = vm::onDate,
         previous = entries.firstOrNull()?.let {
-            "Last: ${UnitConversions.formatWeight(it.weightKg, shownUnit)}, ${LocalDate.ofEpochDay(it.epochDay).display()}"
+            "Last: ${UnitConversions.formatWeight(it.weightKg, shownUnit)}, ${LocalDate.ofEpochDay(it.epochDay).label()}"
         },
         onSave = vm::save,
         seeAllLabel = "All weigh-ins",
@@ -77,7 +77,7 @@ fun readingEntry(vm: ReadingsViewModel, onSeeAll: () -> Unit): QuickEntry {
         unitIndex = LENGTH_UNITS.indexOfFirst { it.first == inputUnit },
         onUnit = { vm.inputHeightUnit = LENGTH_UNITS[it].first },
         date = vm.date, onDate = vm::onDate,
-        previous = entries.firstOrNull()?.let { "Last: ${kind.format(it.value, settings)}, ${it.date.display()}" },
+        previous = entries.firstOrNull()?.let { "Last: ${kind.format(it.value, settings)}, ${it.date.label()}" },
         onSave = vm::save,
         seeAllLabel = if (waist) "All waist measurements" else "All heart rates",
         onSeeAll = onSeeAll,

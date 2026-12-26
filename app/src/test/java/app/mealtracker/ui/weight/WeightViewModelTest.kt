@@ -80,4 +80,11 @@ class WeightViewModelTest {
         vm.delete(vm.entries.value.single())
         waitForMain { vm.entries.value.isEmpty() }
     }
+
+    @Test fun anEmptyEntryMovesToTheNewDayButATypedOrPastOneDoesNot() {
+        val next = today.plusDays(1)
+        assertEquals(next, vm().apply { onToday(next) }.date)
+        assertEquals(today, vm().apply { onInput("72.4"); onToday(next) }.date)
+        assertEquals(today.minusDays(3), vm().apply { onDate(today.minusDays(3)); onToday(next) }.date)
+    }
 }

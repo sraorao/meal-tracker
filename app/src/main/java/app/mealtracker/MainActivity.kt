@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,7 +47,9 @@ import app.mealtracker.ui.theme.MealTrackerTheme
 import app.mealtracker.ui.theme.Section
 import app.mealtracker.ui.theme.SectionTheme
 import app.mealtracker.ui.theme.AppIcons
+import app.mealtracker.ui.common.LocalToday
 import app.mealtracker.ui.common.QuickEntrySheet
+import app.mealtracker.ui.common.rememberToday
 import app.mealtracker.ui.home.readingEntry
 import app.mealtracker.ui.home.MealStart
 import app.mealtracker.ui.home.weightEntry
@@ -115,6 +118,8 @@ fun AppRoot(container: AppContainer) {
         return
     }
 
+    // Kept right across midnight, including when the app was in the background overnight.
+    val today = rememberToday()
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
     val here = current?.destination
@@ -130,6 +135,7 @@ fun AppRoot(container: AppContainer) {
         else -> here?.hasRoute<SettingsRoute>() == true
     }
     val showBar = topLevel.any { isHere(it.first) }
+    CompositionLocalProvider(LocalToday provides today) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
@@ -176,6 +182,9 @@ fun AppRoot(container: AppContainer) {
             val weightVm = viewModel(key = "quickWeight") { WeightViewModel(container.settings, container.database.weightDao()) }
             val waistVm = viewModel(key = "quickWaist") { ReadingsViewModel(container.settings, ReadingKind.Waist(container.database.bodyDao())) }
             val heartVm = viewModel(key = "quickHeart") { ReadingsViewModel(container.settings, ReadingKind.HeartRate(container.database.bodyDao())) }
+            LaunchedEffect(today) {
+                vm.onToday(today); weightVm.onToday(today); waistVm.onToday(today); heartVm.onToday(today)
+            }
             var sheet by rememberSaveable { mutableStateOf<String?>(null) }
             fun open(which: String) {
                 // Logged for the day shown.
@@ -193,8 +202,8 @@ fun AppRoot(container: AppContainer) {
                 "heart" -> QuickEntrySheet(readingEntry(heartVm) { nav.navigate(HeartRateRoute) }) { sheet = null }
             }
             state?.let {
-                HomeScreen(it, photoPath = { f -> java.io.File(container.photoDir, f).path }, onLogWeight = { open("weight") },
-                    onActivities = { nav.navigate(ActivitiesRoute(it.day.toEpochDay())) },
+                HomeScreen(it, today = today, photoPath = { f -> java.io.File(container.photoDir, f).path }, onLogWeight = { open("weight") },
+                    onActivities = { nav.navigate(ActivitiesRoute(it.day.takeIf { d -> d != today }?.toEpochDay())) },
                     onMeal = { how -> nav.navigate(AddMealRoute(epochDay = it.day.toEpochDay(), start = how.name)) },
                     onSelectDay = vm::selectDay,
                     onOpenMeal = { id -> nav.navigate(AddMealRoute(id)) },
@@ -233,6 +242,7 @@ fun AppRoot(container: AppContainer) {
                         container.stepSync, container.settings, heartRateSync = container.heartRateSync,
                     )
                 }
+                LaunchedEffect(today) { vm.onToday(today) }
                 ActivitiesScreen(vm, onBack = { nav.popBackStack() }, bandCard = {
                     BandCard(band, onCheck = { nav.navigate(BandCheckRoute) })
                 })
@@ -273,12 +283,14 @@ fun AppRoot(container: AppContainer) {
         composable<WeightRoute> {
             SectionTheme(Section.WEIGHT) {
                 val vm = viewModel { WeightViewModel(container.settings, container.database.weightDao()) }
+                LaunchedEffect(today) { vm.onToday(today) }
                 WeightScreen(vm, onBack = { nav.popBackStack() })
             }
         }
         composable<WaistRoute> {
             SectionTheme(Section.WEIGHT) {
                 val vm = viewModel { ReadingsViewModel(container.settings, ReadingKind.Waist(container.database.bodyDao())) }
+                LaunchedEffect(today) { vm.onToday(today) }
                 ReadingsScreen(
                     vm, onBack = { nav.popBackStack() },
                     intro = "Measure round your middle, level with your belly button, after breathing out normally. " +
@@ -289,6 +301,7 @@ fun AppRoot(container: AppContainer) {
         composable<HeartRateRoute> {
             SectionTheme(Section.ACTIVITY) {
                 val vm = viewModel { ReadingsViewModel(container.settings, ReadingKind.HeartRate(container.database.bodyDao())) }
+                LaunchedEffect(today) { vm.onToday(today) }
                 ReadingsScreen(
                     vm, onBack = { nav.popBackStack() },
                     intro = "Your resting heart rate is your pulse after sitting or lying still for a few minutes; " +
@@ -307,6 +320,7 @@ fun AppRoot(container: AppContainer) {
                         initialDate = route.epochDay?.let(LocalDate::ofEpochDay),
                     )
                 }
+                LaunchedEffect(today) { vm.onToday(today) }
                 AddMealScreen(
                     vm, container.aiSharer, container.replyInbox,
                     start = route.start?.let { runCatching { MealStart.valueOf(it) }.getOrNull() },
@@ -323,6 +337,7 @@ fun AppRoot(container: AppContainer) {
                         body = container.database.bodyDao(), feelings = container.database.feelingDao(),
                     )
                 }
+                LaunchedEffect(today) { vm.onToday(today) }
                 HistoryScreen(vm, onBack = null, onOpenDay = { nav.navigate(DayRoute(it.toEpochDay())) })
             }
         }
@@ -357,6 +372,7 @@ fun AppRoot(container: AppContainer) {
             }
             ProfileScreen(vm, onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() })
         }
+    }
     }
     }
 

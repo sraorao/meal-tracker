@@ -15,8 +15,10 @@ import app.mealtracker.data.db.ActivityPreset
 import app.mealtracker.data.db.ActivitySource
 import app.mealtracker.domain.CalorieEngine
 import app.mealtracker.data.deleteUndoably
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -39,15 +41,25 @@ class ActivitiesViewModel(
     private val logger: ActivityLogger,
     private val dao: ActivityDao,
     /** The day shown (activities are listed and logged for it). */
-    private val today: () -> LocalDate = LocalDate::now,
+    today: () -> LocalDate = LocalDate::now,
     /** The actual date, for automatic activities. */
     private val realToday: () -> LocalDate = today,
 ) : ViewModel() {
     /** The day activities are listed and logged for. */
-    val day: LocalDate get() = today()
+    var day by mutableStateOf(today())
+        private set
+    private val shownDay = MutableStateFlow(day)
+    private var knownToday = realToday()
 
+    /** The date may have changed while the app stayed open: today's list moves on, unless an activity is half entered. */
+    fun onToday(d: LocalDate) {
+        if (day == knownToday && input.isBlank() && selected == null) { day = d; shownDay.value = d }
+        knownToday = d
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val entries: StateFlow<List<ActivityEntry>> =
-        dao.observeDay(today().toEpochDay()).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        shownDay.flatMapLatest { dao.observeDay(it.toEpochDay()) }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val presets: StateFlow<List<ActivityPreset>> =
         dao.observePresets().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -105,8 +117,9 @@ class ActivitiesViewModel(
         val a = selected
         val m = minutes.toInt()
         val description = a?.name ?: input.trim().ifBlank { "Activity" }
+        val d = day
         viewModelScope.launch {
-            logger.log(description, a?.met ?: 0.0, m, today(), kcalOverride = manualKcal.toDoubleOrNull())
+            logger.log(description, a?.met ?: 0.0, m, d, kcalOverride = manualKcal.toDoubleOrNull())
             message = "Added $description"
             input = ""; matches = emptyList(); selected = null; minutes = ""; manualKcal = ""
         }
@@ -120,7 +133,7 @@ class ActivitiesViewModel(
     }
 
     fun addPresetNow(p: ActivityPreset) = viewModelScope.launch {
-        logger.logPreset(p, today(), ActivitySource.PRESET_TAP)
+        logger.logPreset(p, day, ActivitySource.PRESET_TAP)
         message = "Added ${p.name}"
     }
 

@@ -83,4 +83,19 @@ class ActivitiesViewModelTest {
         assertEquals(6.8, vm.presets.value.single().met, 1e-9)
         assertEquals("Cycle to work", vm.entries.value.single().description)
     }
+
+    @Test fun activitiesGoToTheNewDayAfterMidnight() {
+        val tuesday = monday.plusDays(1)
+        vm.onToday(tuesday)
+        vm.onInput("40 min brisk walking")
+        vm.add()
+        waitForMain { vm.entries.value.size == 1 }
+        assertEquals(tuesday.toEpochDay(), vm.entries.value.single().epochDay)
+    }
+
+    @Test fun anActivityHalfEnteredAtMidnightKeepsItsDay() {
+        vm.onInput("40 min brisk walking")
+        vm.onToday(monday.plusDays(1))
+        assertEquals(monday, vm.day)
+    }
 }

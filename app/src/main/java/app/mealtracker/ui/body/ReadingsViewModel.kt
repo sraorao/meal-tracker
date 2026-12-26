@@ -136,6 +136,14 @@ class ReadingsViewModel(
     fun onInput(text: String) { input = text; message = null }
     fun onDate(d: LocalDate) { date = d }
 
+    private var knownToday = today()
+
+    /** The date may have changed while the app stayed open: an entry not started yet moves to the new day. */
+    fun onToday(d: LocalDate) {
+        if (editing == null && input.isBlank() && date == knownToday) date = d
+        knownToday = d
+    }
+
     fun startEdit(r: Reading) {
         editing = r
         input = kind.format(r.value, settings.value)

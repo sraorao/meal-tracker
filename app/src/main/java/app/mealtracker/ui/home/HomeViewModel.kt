@@ -75,10 +75,10 @@ class HomeViewModel(
     private val weights: WeightDao,
     private val meals: MealDao,
     private val activities: ActivityDao,
-    logger: ActivityLogger? = null,
+    private val logger: ActivityLogger? = null,
     today: LocalDate = LocalDate.now(),
     /** Reads recent days' steps and heart rate from the band (Health Connect). */
-    bandSync: (suspend (LocalDate) -> Unit)? = null,
+    private val bandSync: (suspend (LocalDate) -> Unit)? = null,
     private val body: BodyDao? = null,
     /** Where meal photos are kept (a deleted meal's photo goes once Undo has passed). */
     private val photoDir: java.io.File? = null,
@@ -107,7 +107,7 @@ class HomeViewModel(
         val d = selected.value
         val old = feelingForm.editing
         // Now for today; midday for past days, as for meals and readings.
-        val time = if (d == realToday) now() else d.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val time = if (d == realToday.value) now() else d.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         val e = (old ?: FeelingEntry(epochDay = d.toEpochDay(), timestamp = time)).copy(
             physical = feelingForm.physical.trim().ifEmpty { null },
             mental = feelingForm.mental.trim().ifEmpty { null },
@@ -122,12 +122,12 @@ class HomeViewModel(
         viewModelScope.launch { deleted = dao.deleteUndoably(e) }
     }
 
-    init {
-        // Automatic default activities for today and any days since the app was last opened.
-        viewModelScope.launch {
-            logger?.catchUp(today)
-            bandSync?.let { sync -> runCatching { sync(today) } }
-        }
+    init { catchUp(today) }
+
+    /** Automatic default activities for [today] and any days since the app was last opened, then the band. */
+    private fun catchUp(today: LocalDate) = viewModelScope.launch {
+        logger?.catchUp(today)
+        bandSync?.let { sync -> runCatching { sync(today) } }
     }
 
     private data class Month(
@@ -135,25 +135,41 @@ class HomeViewModel(
         val waists: List<WaistEntry>, val heartRates: List<RestingHeartRate>,
     )
 
-    private val realToday = today
+    private val realToday = MutableStateFlow(today)
     private val selected = MutableStateFlow(today)
 
     /** The day the cards show: today unless another was picked from the week strip or calendar. */
     val day: StateFlow<LocalDate> = selected
 
+    /**
+     * The date may have changed while the app stayed open (e.g. overnight in the background).
+     * The cards move on to the new day if they showed the old one, unless a feeling is still being
+     * written, which belongs to the day it was started on. A past day picked on purpose stays.
+     */
+    fun onToday(today: LocalDate) {
+        val old = realToday.value
+        if (today == old) return
+        realToday.value = today
+        val writing = feelingForm.canSave || feelingForm.editing != null
+        if (selected.value.isAfter(today) || (selected.value == old && !writing)) selectDay(today)
+        catchUp(today)
+    }
+
     fun selectDay(d: LocalDate) {
-        val next = if (d.isAfter(realToday)) realToday else d
+        val today = realToday.value
+        val next = if (d.isAfter(today)) today else d
         if (next != selected.value) feelingForm.clear()  // it was about the other day
         selected.value = next
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val state: StateFlow<HomeState?> = selected.flatMapLatest { d -> stateFor(d) }
+    val state: StateFlow<HomeState?> = combine(selected, realToday, ::Pair)
+        .flatMapLatest { (d, today) -> stateFor(d, today) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Everything the cards show for day [d], as it stood that day (weight, waist and heart rate as of then). */
-    private fun stateFor(d: LocalDate): Flow<HomeState> {
-        val end = WeekStrip.end(d, realToday).toEpochDay()
+    private fun stateFor(d: LocalDate, today: LocalDate): Flow<HomeState> {
+        val end = WeekStrip.end(d, today).toEpochDay()
         val month = combine(
             weights.observeAll(),
             meals.observeDailyKcal(end - 40, end),

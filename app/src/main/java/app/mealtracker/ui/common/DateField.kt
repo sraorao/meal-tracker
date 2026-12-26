@@ -70,12 +70,13 @@ fun DateField(
 @Composable
 fun DateChip(value: LocalDate, onPick: (LocalDate) -> Unit, modifier: Modifier = Modifier, yearsBack: Int = 5) {
     var open by rememberSaveable { mutableStateOf(false) }
+    val shown = value.label()
     androidx.compose.material3.AssistChip(
         onClick = { open = true },
-        label = { Text(value.display()) },
+        label = { Text(shown) },
         leadingIcon = { androidx.compose.material3.Icon(app.mealtracker.ui.theme.AppIcons.Calendar, contentDescription = null, modifier = Modifier.size(18.dp)) },
         trailingIcon = { androidx.compose.material3.Icon(app.mealtracker.ui.theme.AppIcons.ChevronDown, contentDescription = null, modifier = Modifier.size(18.dp)) },
-        modifier = modifier.semantics { contentDescription = "Date: ${value.display()}. Tap to change." }.testTag("dateChip"),
+        modifier = modifier.semantics { contentDescription = "Date: $shown. Tap to change." }.testTag("dateChip"),
     )
     if (open) PickDate(value, yearsBack, onPick) { open = false }
 }

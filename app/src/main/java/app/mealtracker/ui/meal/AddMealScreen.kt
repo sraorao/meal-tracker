@@ -4,9 +4,11 @@ import android.content.ActivityNotFoundException
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -67,6 +69,7 @@ import app.mealtracker.meal.ItemDraft
 import app.mealtracker.speech.SpeechTextField
 import app.mealtracker.ui.common.DateField
 import app.mealtracker.ui.common.Thumbnail
+import app.mealtracker.ui.common.hideKeyboardOnTapOutside
 import app.mealtracker.ui.common.rememberPhotoPicker
 import java.io.File
 
@@ -131,6 +134,7 @@ fun AddMealScreen(
     }
 
     Scaffold(
+        modifier = Modifier.hideKeyboardOnTapOutside(),
         bottomBar = { if (vm.stage == MealStage.REVIEW) ReviewBar(vm) },
         topBar = {
             TopAppBar(
@@ -140,7 +144,8 @@ fun AddMealScreen(
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+            // The keyboard shortens the page, so everything below the box can be scrolled into view.
+            Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (!vm.isEdit) Steps(vm.stage, vm.aiName ?: vm.target.label, skipped = vm.stage == MealStage.REVIEW && vm.aiName == null)

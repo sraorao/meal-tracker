@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
@@ -35,7 +36,10 @@ class HistoryViewModel(
 ) : ViewModel() {
     val range = MutableStateFlow(HistoryRange.MONTH)
 
-    private val end = today.toEpochDay()
+    private val today = MutableStateFlow(today)
+
+    /** The date may have changed while the app stayed open. */
+    fun onToday(d: LocalDate) { today.value = d }
 
     private val bodyReadings = combine(
         body?.observeWaists() ?: kotlinx.coroutines.flow.flowOf(emptyList()),
@@ -43,16 +47,24 @@ class HistoryViewModel(
         feelings?.observeDays() ?: kotlinx.coroutines.flow.flowOf(emptyList()),
     ) { w, hr, f -> Triple(w, hr, f.toSet()) }
 
-    private val records = combine(
-        weights.observeAll(),
-        meals.observeDailyKcal(0, end),
-        activities.observeDailyKcal(0, end),
-    ) { w, m, a -> Triple(w, m, a) }
+    private class Records(
+        val today: LocalDate, val weights: List<WeightEntry>,
+        val meals: List<app.mealtracker.data.db.DayKcal>, val activities: List<app.mealtracker.data.db.DayKcal>,
+    )
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val records = this.today.flatMapLatest { d ->
+        combine(
+            weights.observeAll(),
+            meals.observeDailyKcal(0, d.toEpochDay()),
+            activities.observeDailyKcal(0, d.toEpochDay()),
+        ) { w, m, a -> Records(d, w, m, a) }
+    }
 
     val state: StateFlow<HistoryState?> = combine(
         settings.settings, records, bodyReadings, range,
-    ) { s, (w, m, a), (waists, rates, feelingDays), r ->
-        HistoryState(s, HistoryBuilder.build(s, w, m, a, r, today, waists, rates, feelingDays))
+    ) { s, rec, (waists, rates, feelingDays), r ->
+        HistoryState(s, HistoryBuilder.build(s, rec.weights, rec.meals, rec.activities, r, rec.today, waists, rates, feelingDays))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 

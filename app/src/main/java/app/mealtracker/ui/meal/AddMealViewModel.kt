@@ -58,7 +58,10 @@ class AddMealViewModel(
         private set
 
     var draft by mutableStateOf(MealDraft()); private set
-    var date by mutableStateOf(handle.get<Long>(K_DATE)?.let(LocalDate::ofEpochDay) ?: initialDate ?: today()); private set
+    /** What "today" was when this meal was started; kept so a restart after midnight can tell. */
+    private var knownToday: LocalDate =
+        handle.get<Long>(K_TODAY)?.let(LocalDate::ofEpochDay) ?: today().also { handle[K_TODAY] = it.toEpochDay() }
+    var date by mutableStateOf(handle.get<Long>(K_DATE)?.let(LocalDate::ofEpochDay) ?: initialDate ?: knownToday); private set
 
     /** Guidance or a problem with the answer, shown while waiting. */
     var message by mutableStateOf<String?>(null); private set
@@ -97,6 +100,13 @@ class AddMealViewModel(
     // ---- Compose ----
 
     val canSend get() = photoPath != null || note.isNotBlank()
+
+    /** The date may have changed while the app stayed open: a meal not started yet moves to the new day. */
+    fun onToday(d: LocalDate) {
+        if (isEdit || d == knownToday || stage != MealStage.COMPOSE || canSend) return
+        if (date == knownToday) pickDate(d)
+        knownToday = d; handle[K_TODAY] = d.toEpochDay()
+    }
 
     fun changeNote(text: String) { note = text; handle[K_NOTE] = text }
 
@@ -268,7 +278,7 @@ class AddMealViewModel(
     }
 
     private fun clearPending() {
-        listOf(K_STAGE, K_PHOTO, K_PHOTO_INFO, K_NOTE, K_REPLY, K_SOURCE, K_DATE).forEach { handle.remove<Any>(it) }
+        listOf(K_STAGE, K_PHOTO, K_PHOTO_INFO, K_NOTE, K_REPLY, K_SOURCE, K_DATE, K_TODAY).forEach { handle.remove<Any>(it) }
     }
 
     private fun moveTo(s: MealStage) { stage = s; handle[K_STAGE] = s.name }
@@ -284,5 +294,6 @@ class AddMealViewModel(
         private const val K_REPLY = "reply"
         private const val K_SOURCE = "source"
         private const val K_DATE = "date"
+        private const val K_TODAY = "today"
     }
 }

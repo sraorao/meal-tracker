@@ -97,4 +97,12 @@ class HistoryViewModelTest {
         assertEquals(250.0, s.plan!!.activityKcal, 0.0)
         assertEquals(1, s.weights.size)
     }
+
+    @Test fun trendsMoveOnWithTheDay() {
+        val vm = HistoryViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), today)
+        vm.state.launchIn(CoroutineScope(Dispatchers.Main))
+        waitForMain { vm.state.value != null }
+        vm.onToday(today.plusDays(1))
+        waitForMain { vm.state.value!!.history.days.any { it.date == today.plusDays(1) } }
+    }
 }

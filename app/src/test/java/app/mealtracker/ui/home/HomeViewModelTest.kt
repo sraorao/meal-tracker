@@ -96,4 +96,37 @@ class HomeViewModelTest {
         assertEquals(today.minusDays(7), WeekStrip.end(today.minusDays(10), today))
         assertEquals((8..14).map { LocalDate.of(2026, 12, it) }, WeekStrip.days(today, today))
     }
+
+    @Test fun leftOpenOvernightTheCardsMoveToTheNewDay() {
+        val synced = mutableListOf<LocalDate>()
+        val vm = HomeViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), today = today, bandSync = { synced += it })
+        vm.state.launchIn(CoroutineScope(Dispatchers.Main))
+        waitForMain { vm.state.value?.day == today }
+
+        val next = today.plusDays(1)
+        vm.onToday(next)
+        waitForMain { vm.state.value?.day == next && synced == listOf(today, next) }
+        // The old day and the new one can both be picked.
+        vm.selectDay(today)
+        assertEquals(today, vm.day.value)
+        vm.selectDay(next)
+        assertEquals(next, vm.day.value)
+    }
+
+    @Test fun aPastDayPickedOnPurposeStaysWhenTheDayChanges() {
+        val vm = HomeViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), today = today)
+        vm.selectDay(today.minusDays(2))
+        vm.onToday(today.plusDays(1))
+        assertEquals(today.minusDays(2), vm.day.value)
+        vm.selectDay(today.plusDays(1))
+        assertEquals(today.plusDays(1), vm.day.value)
+    }
+
+    @Test fun aFeelingBeingWrittenKeepsItsDay() {
+        val vm = HomeViewModel(settings, db.weightDao(), db.mealDao(), db.activityDao(), today = today)
+        vm.feelingForm.physical = "Tired"
+        vm.onToday(today.plusDays(1))
+        assertEquals(today, vm.day.value)
+        assertEquals("Tired", vm.feelingForm.physical)
+    }
 }

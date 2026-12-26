@@ -1,5 +1,7 @@
 package app.mealtracker.ui.meal
 
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -79,5 +81,18 @@ class AddMealFlowTest {
         compose.onNodeWithTag("grams0").performScrollTo().performTextClearance()
         compose.onNodeWithTag("grams0").performTextInput("100")
         compose.onNodeWithTag("total").assertTextEquals("150", "kcal")
+    }
+
+    @Test fun tappingOutsideTheDescriptionHidesTheKeyboard() {
+        compose.onNodeWithTag("note").performClick().performTextInput("porridge")
+        compose.onNodeWithTag("note").assertIsFocused()
+        compose.onNodeWithText("Estimate with").performClick()  // plain text, not a control
+        compose.onNodeWithTag("note").assertIsNotFocused()
+        assertEquals("porridge", vm.note)
+
+        // Tapping the box again brings it back, and buttons work on the first tap.
+        compose.onNodeWithTag("note").performClick().assertIsFocused()
+        compose.onNodeWithText("Enter calories myself").performScrollTo().performClick()
+        compose.onNodeWithTag("mealName").assertExists()
     }
 }

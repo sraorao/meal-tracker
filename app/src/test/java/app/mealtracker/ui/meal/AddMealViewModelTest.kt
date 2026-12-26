@@ -171,4 +171,21 @@ class AddMealViewModelTest {
         assertEquals(MealStage.WAITING, vm.stage)
         assertNotNull(vm.message)
     }
+
+    @Test fun aMealNotStartedMovesToTheNewDayButOneInProgressDoesNot() {
+        val next = today.plusDays(1)
+        val empty = vm()
+        empty.onToday(next)
+        assertEquals(next, empty.date)
+
+        val handle = SavedStateHandle()
+        val started = vm(handle)
+        started.changeNote("late supper")
+        started.onToday(next)
+        assertEquals(today, started.date)
+        // Also after Android stopped the app and it is reopened the next day.
+        val reopened = AddMealViewModel(handle, settings, db.mealDao(), photoDir, today = { next })
+        reopened.onToday(next)
+        assertEquals(today, reopened.date)
+    }
 }

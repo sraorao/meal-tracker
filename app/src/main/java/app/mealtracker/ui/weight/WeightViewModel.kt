@@ -51,6 +51,14 @@ class WeightViewModel(
     fun onInput(text: String) { input = text; message = null }
     fun onDate(d: LocalDate) { date = d }
 
+    private var knownToday = today()
+
+    /** The date may have changed while the app stayed open: an entry not started yet moves to the new day. */
+    fun onToday(d: LocalDate) {
+        if (editing == null && input.isBlank() && date == knownToday) date = d
+        knownToday = d
+    }
+
     fun startEdit(entry: WeightEntry) {
         editing = entry
         input = app.mealtracker.domain.UnitConversions.formatWeight(entry.weightKg, unit)

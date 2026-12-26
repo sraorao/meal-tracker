@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.mealtracker.domain.CalorieEngine
 import app.mealtracker.domain.UnitConversions
-import app.mealtracker.ui.common.display
+import app.mealtracker.ui.common.label
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -43,7 +43,7 @@ fun DayScreen(vm: DayViewModel, onBack: () -> Unit, onOpenMeal: (Long) -> Unit, 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(vm.date.display()) },
+                title = { Text(vm.date.label()) },
                 navigationIcon = { app.mealtracker.ui.common.BackButton(onBack) },
             )
         },

@@ -79,4 +79,11 @@ class ReadingsViewModelTest {
         waitForMain { vm.entries.value.size == 1 }
         assertEquals(setOf("rhr:2026-12-14", "rhr:2026-12-13"), runBlocking { db.bodyDao().dismissedIds() }.toSet())
     }
+
+    @Test fun anEmptyEntryMovesToTheNewDayButATypedOneDoesNot() {
+        val next = today.plusDays(1)
+        fun vm() = ReadingsViewModel(settings, ReadingKind.Waist(db.bodyDao()), today = { today }, now = { 1L })
+        assertEquals(next, vm().apply { onToday(next) }.date)
+        assertEquals(today, vm().apply { onInput("94"); onToday(next) }.date)
+    }
 }

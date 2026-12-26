@@ -35,7 +35,7 @@ import app.mealtracker.domain.UnitConversions
 import app.mealtracker.domain.WeightParser
 import app.mealtracker.speech.SpeechTextField
 import app.mealtracker.ui.common.DateField
-import app.mealtracker.ui.common.display
+import app.mealtracker.ui.common.label
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -143,7 +143,7 @@ private fun WeightRow(e: WeightEntry, older: WeightEntry?, unit: WeightUnit, onE
             Text(UnitConversions.formatWeight(e.weightKg, unit), style = MaterialTheme.typography.bodyLarge)
             val change = older?.let { e.weightKg - it.weightKg }
             Text(
-                LocalDate.ofEpochDay(e.epochDay).display() + (change?.let {
+                LocalDate.ofEpochDay(e.epochDay).label() + (change?.let {
                     val sign = if (it > 0) "+" else if (it < 0) "−" else "±"
                     "  ·  $sign${UnitConversions.formatWeight(kotlin.math.abs(it), if (unit == WeightUnit.STONE) WeightUnit.LB else unit)}"
                 } ?: ""),

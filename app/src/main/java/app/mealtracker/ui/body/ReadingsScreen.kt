@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import app.mealtracker.domain.Parsed
 import app.mealtracker.speech.SpeechTextField
 import app.mealtracker.ui.common.DateField
-import app.mealtracker.ui.common.display
+import app.mealtracker.ui.common.label
 import kotlin.math.abs
 
 /** Waist measurements or resting heart rates: an entry form, then every reading, newest first. */
@@ -102,7 +102,7 @@ fun ReadingsScreen(vm: ReadingsViewModel, onBack: () -> Unit, intro: String? = n
                         val change = older?.let { r.value - it.value }?.takeIf { abs(it) >= 0.05 }
                         Text(
                             listOfNotNull(
-                                r.date.display(),
+                                r.date.label(),
                                 change?.let { (if (it > 0) "+" else "−") + kind.format(abs(it), settings) },
                                 r.origin,
                             ).joinToString("  ·  "),

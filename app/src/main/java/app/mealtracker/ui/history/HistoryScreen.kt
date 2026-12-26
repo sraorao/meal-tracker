@@ -51,7 +51,7 @@ import app.mealtracker.history.CalorieBar
 import app.mealtracker.history.DaySummary
 import app.mealtracker.history.History
 import app.mealtracker.history.HistoryRange
-import app.mealtracker.ui.common.display
+import app.mealtracker.ui.common.label
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -307,7 +307,7 @@ private fun ChartCard(title: String, content: @Composable () -> Unit) {
 private fun DayRow(d: DaySummary, unit: WeightUnit, lengthUnit: HeightUnit, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp).testTag("day${d.date}")) {
         Row(Modifier.fillMaxWidth()) {
-            Text(d.date.display(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(d.date.label(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(
                 d.eatenKcal?.let { e -> kcal(e) + (d.targetKcal?.let { " of ${kcal(it)}" } ?: "") } ?: "no meals",
                 style = MaterialTheme.typography.bodyMedium,
